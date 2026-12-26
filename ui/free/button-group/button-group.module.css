@@ -1,0 +1,105 @@
+.bar {
+  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  background: var(--ms-free-surface);
+  border-radius: var(--studio-round);
+  border: 1px solid var(--ms-free-border);
+  overflow: auto;
+  max-width: 100%;
+  --height: var(--studio-normal);
+}
+.bar[data-flow="vertical"] {
+  flex-direction: column;
+}
+.bar[data-size="sm"] {
+  --height: var(--studio-small);
+}
+.bar[data-fill="solid"] {
+  color: var(--studio-on);
+  border-color: transparent;
+  background: var(--studio-fill);
+}
+.bar .action {
+  background: none;
+  color: inherit;
+  position: relative;
+  border: 0;
+  padding: 0 14px;
+  height: calc(var(--height) - 2px);
+  display: grid;
+  place-items: center;
+  flex: none;
+  text-decoration: none;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.action:focus-visible {
+  outline-offset: -3px;
+}
+.action + .action:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 14px;
+  background: currentColor;
+  opacity: 0.22;
+}
+.bar[data-flow="vertical"] .action:before {
+  width: 60%;
+  height: 1px;
+  top: 0;
+  left: 20%;
+}
+.pointer {
+  position: absolute;
+  inset: 3px;
+  border-radius: calc(var(--studio-round) - 4px);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+.inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  animation: enter var(--ms-duration-standard, 180ms) ease-out;
+}
+.action:active .inner {
+  transform: scale(0.97);
+}
+.text {
+  white-space: nowrap;
+  display: grid;
+  grid-template-areas: "word";
+}
+.text span {
+  visibility: hidden;
+  grid-area: word;
+}
+.text {
+  grid-auto-flow: column;
+  grid-template-columns: 1fr;
+}
+.extra {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+@keyframes enter {
+  from {
+    opacity: 0.15;
+    transform: translateY(2px);
+  }
+}
+@media (max-width: 360px) {
+  .text[data-collapse="true"] {
+    display: none;
+  }
+}
+.text b {
+  grid-area: word;
+  font-weight: inherit;
+}

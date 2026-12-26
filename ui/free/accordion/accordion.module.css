@@ -1,0 +1,49 @@
+.stack {
+  border-top: 1px solid var(--ms-free-border);
+  width: 100%;
+}
+.row {
+  border-bottom: 1px solid var(--ms-free-border);
+}
+.stack .heading {
+  height: auto;
+  margin: 0;
+}
+.stack .prompt {
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 8px 0;
+  background: transparent;
+  color: inherit;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.prompt svg {
+  color: var(--ms-free-text-muted);
+  transition: transform var(--ms-duration-considered, 280ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.prompt[data-state="open"] svg {
+  color: var(--studio-fill);
+  transform: rotate(180deg);
+}
+.clip {
+  overflow: hidden;
+}
+.answer {
+  color: var(--ms-free-text-secondary);
+  padding: 0 24px 18px 0;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.stack[data-size="lg"] .prompt {
+  min-height: 64px;
+  font-size: var(--ms-text-lg, 16px);
+}
+.stack[data-size="lg"] .answer {
+  font-size: var(--ms-text-base, 14px);
+}

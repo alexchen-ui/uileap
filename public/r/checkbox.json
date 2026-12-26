@@ -1,0 +1,95 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "type": "registry:component",
+  "title": "UILeap Checkbox",
+  "description": "A React checkbox with a text label, supporting description and animated mixed state for group selection.",
+  "categories": [
+    "Toggles"
+  ],
+  "docs": "Read https://uileap.dev/components/checkbox/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Toggles",
+      "checkbox"
+    ],
+    "docs": "https://uileap.dev/components/checkbox",
+    "markdown": "https://uileap.dev/components/checkbox/markdown",
+    "whenToUse": "Select independent options or control a list with Select all.",
+    "whenNotToUse": "Use radio buttons for mutually exclusive choices.",
+    "keyboard": "Space — Toggle the focused checkbox.",
+    "motion": "The mark draws on selection and switches to a dash for the mixed state.",
+    "accessibility": "Give each option a unique name. Mixed selection is announced via aria-checked.",
+    "performance": "A small SVG path handles the change without swapping icons.",
+    "responsive": "The label and description can wrap without moving the check mark.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "—",
+        "description": "Clickable text."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "initial": "—",
+        "description": "Additional help linked to the control."
+      },
+      {
+        "name": "checked",
+        "type": "boolean | indeterminate",
+        "initial": "—",
+        "description": "Controlled selection."
+      },
+      {
+        "name": "defaultChecked",
+        "type": "boolean | indeterminate",
+        "initial": "false",
+        "description": "Initial selection."
+      },
+      {
+        "name": "onCheckedChange",
+        "type": "(state: CheckedState) => void",
+        "initial": "—",
+        "description": "Handle a new checked state."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Disable selection."
+      }
+    ]
+  },
+  "dependencies": [
+    "@radix-ui/react-checkbox"
+  ],
+  "files": [
+    {
+      "path": "ui/free/checkbox/checkbox.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/checkbox/checkbox.tsx",
+      "content": "\"use client\";\nimport * as Check from \"@radix-ui/react-checkbox\";\nimport { useId, type ComponentProps } from \"react\";\nimport \"../foundation.css\";\nimport styles from \"./checkbox.module.css\";\nexport function Checkbox({\n  label,\n  description,\n  id,\n  className = \"\",\n  ...input\n}: ComponentProps<typeof Check.Root> & {\n  label?: string;\n  description?: string;\n}) {\n  const uid = useId(),\n    field = id ?? uid;\n  return (\n    <div className={\"ms-format \" + styles.row}>\n      <Check.Root\n        {...input}\n        id={field}\n        aria-describedby={\n          description ? uid + \"-help\" : input[\"aria-describedby\"]\n        }\n        className={styles.target + \" \" + className}\n      >\n        <span className={styles.box}>\n          <Check.Indicator className={styles.mark}>\n            <svg\n              viewBox=\"0 0 16 16\"\n              width=\"16\"\n              height=\"16\"\n              aria-hidden\n              fill=\"none\"\n              stroke=\"currentColor\"\n              strokeLinecap=\"round\"\n            >\n              <path pathLength=\"1\" d=\"M3 8l3 3 7-7\" />\n              <path d=\"M4 8h8\" />\n            </svg>\n          </Check.Indicator>\n        </span>\n      </Check.Root>\n      <div>\n        {label && <label htmlFor={field}>{label}</label>}\n        {description && <div id={uid + \"-help\"}>{description}</div>}\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/checkbox/checkbox.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/checkbox/checkbox.module.css",
+      "content": ".row {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n}\n.row label {\n  cursor: pointer;\n  font: var(--ms-type-label);\n  letter-spacing: var(--ms-type-label-tracking);\n}\n.row label + div {\n  color: var(--ms-free-text-secondary);\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n.target {\n  font: inherit;\n  display: grid;\n  place-items: center;\n  width: var(--studio-normal);\n  height: var(--studio-normal);\n  padding: 0;\n  background: none;\n  border: 0;\n  border-radius: 10px;\n}\n.box {\n  display: grid;\n  place-items: center;\n  height: 18px;\n  width: 18px;\n  border-radius: 5px;\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-text-muted);\n  transition:\n    transform var(--ms-duration-fast, 140ms),\n    background-color var(--ms-duration-fast, 140ms);\n}\n.target:active .box {\n  transform: scale(0.87);\n}\n.target:not([data-state=\"unchecked\"]) .box {\n  background: var(--studio-fill);\n  color: var(--studio-on);\n  border-color: transparent;\n}\n.mark {\n  display: flex;\n}\n.mark[data-state=\"checked\"] path:last-child,\n.mark[data-state=\"indeterminate\"] path:first-child {\n  display: none;\n}\n.mark path:first-child {\n  stroke-dasharray: 1;\n  animation: draw var(--ms-duration-standard, 180ms) ease-out;\n}\n@keyframes draw {\n  from {\n    stroke-dashoffset: 1;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .box,\n  .mark path {\n    animation: none;\n    transition: none;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

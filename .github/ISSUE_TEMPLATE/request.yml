@@ -1,0 +1,9 @@
+name: Component request
+description: Suggest a reusable interaction
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: Which workflow, platform and states should this support?
+    validations:
+      required: true

@@ -1,0 +1,108 @@
+.outer {
+  width: min(420px, 100%);
+  text-align: left;
+  min-width: 0;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.value {
+  margin-left: auto;
+  color: var(--ms-free-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.control {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: pointer;
+}
+.line,
+.fill {
+  height: 6px;
+  border-radius: 12px;
+  background: var(--ms-free-border);
+}
+.line {
+  flex: 1;
+  position: relative;
+  margin: 0 11px;
+}
+.fill {
+  position: absolute;
+  background: var(--studio-fill);
+}
+.knob {
+  display: grid;
+  place-items: center;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0002;
+  position: relative;
+  transition: box-shadow var(--ms-duration-fast, 140ms);
+}
+.knob:focus {
+  outline: 0;
+  box-shadow: 0 0 0 2px var(--studio-fill);
+}
+.knob span {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  padding: 5px 10px;
+  white-space: nowrap;
+  color: var(--studio-on);
+  background: var(--studio-fill);
+  border-radius: 20px;
+  opacity: 0;
+  transform: translateY(6px) scale(0.8);
+  transition:
+    transform var(--ms-duration-smooth, 240ms) var(--ms-ease-rebound, cubic-bezier(0.2, 1.3, 0.4, 1)),
+    opacity var(--ms-duration-fast, 140ms);
+  pointer-events: none;
+  z-index: 3;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.knob:is(:focus, :hover) span {
+  opacity: 1;
+  transform: none;
+}
+.control[data-disabled] {
+  opacity: 0.5;
+}
+.marks {
+  position: relative;
+  margin: 0 14px;
+  height: 18px;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.marks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.knob span[data-edge=start]{left:-8px}
+.knob span[data-edge=end]{right:-8px}
+
+@media(prefers-reduced-motion:no-preference){
+  .knob{transition:transform var(--ms-duration-smooth, 240ms) var(--ms-ease-rebound, cubic-bezier(0.2, 1.3, 0.4, 1)),box-shadow var(--ms-duration-fast, 140ms)}
+  .control[data-tracking] .knob:focus{
+    transform:translateX(var(--pull,0px)) scale(1.13);
+    transition:transform var(--ms-duration-tracking, 75ms) ease-out;
+  }
+  .control:not([data-tracking])>span:has(>.knob),.control:not([data-tracking]) .fill{
+    transition:left var(--ms-duration-standard, 180ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),right var(--ms-duration-standard, 180ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+}

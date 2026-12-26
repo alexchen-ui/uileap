@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "UILeap",
+    "slug": "studio-expo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "bundleIdentifier": "studio.motion.example" },
+    "android": { "package": "studio.motion.example" }
+  }
+}

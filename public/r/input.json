@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "type": "registry:component",
+  "title": "UILeap Input",
+  "description": "A single-line React input with a visible label, animated hints and accessible validation feedback.",
+  "categories": [
+    "Text"
+  ],
+  "docs": "Read https://uileap.dev/components/input/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Text",
+      "input"
+    ],
+    "docs": "https://uileap.dev/components/input",
+    "markdown": "https://uileap.dev/components/input/markdown",
+    "whenToUse": "Collect a name, address or short identifier.",
+    "whenNotToUse": "Use a textarea for paragraphs.",
+    "keyboard": "Tab — Focus the field. Home / End — Move to a text boundary.",
+    "motion": "The message height animates and replacement text rises into focus.",
+    "accessibility": "The label and message are associated by ID. Use a specific error that tells the user what to enter.",
+    "performance": "Keep expensive validation outside the keystroke handler.",
+    "responsive": "The field fills up to 540px. Touch inputs use a 16px font.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "Required",
+        "description": "Visible field name."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "initial": "—",
+        "description": "Help below the field."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "initial": "—",
+        "description": "Replaces the hint and marks the field invalid."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "initial": "—",
+        "description": "Pair a controlled value with onChange."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "initial": "—",
+        "description": "Starting text for an uncontrolled field."
+      },
+      {
+        "name": "onChange",
+        "type": "ChangeEventHandler",
+        "initial": "—",
+        "description": "Read event.currentTarget.value."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/input/input.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/input/input.tsx",
+      "content": "\"use client\";\nimport { useId, type ComponentProps } from \"react\";\nimport { Field, type FieldProps } from \"../field\";\nimport css from \"../field.module.css\";\nexport function Input({\n  id,\n  label,\n  hint,\n  error,\n  className = \"\",\n  ...props\n}: FieldProps & ComponentProps<\"input\">) {\n  const generated = useId(),\n    key = id ?? generated;\n  return (\n    <Field id={key} label={label} hint={hint} error={error}>\n      <input\n        {...props}\n        className={css.control + \" \" + className}\n        id={key}\n        aria-invalid={error ? true : props[\"aria-invalid\"]}\n        aria-describedby={[props[\"aria-describedby\"], key + \"-info\"]\n          .filter(Boolean)\n          .join(\" \")}\n      />\n    </Field>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/field.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/field.tsx",
+      "content": "\"use client\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { useReducedMotion } from \"../use-reduced-motion\";\nimport { durations, presets } from \"../motion\";\nimport type { ReactNode } from \"react\";\nimport \"./foundation.css\";\nimport css from \"./field.module.css\";\nexport type FieldProps = { label: string; hint?: string; error?: string };\nexport type Choice = {\n  label: string;\n  value: string;\n  icon?: ReactNode;\n  disabled?: boolean;\n  description?: string;\n};\nexport type ListProps = {\n  label: string;\n  options: Choice[];\n  value?: string;\n  defaultValue?: string;\n  onValueChange?: (key: string) => void;\n  placeholder?: string;\n  disabled?: boolean;\n  name?: string;\n};\nexport function Field({\n  label,\n  hint,\n  error,\n  id,\n  children,\n}: FieldProps & { id: string; children: ReactNode }) {\n  const reduce = useReducedMotion();\n  const message = error || hint;\n  return (\n    <div className={\"ms-format \" + css.field}>\n      <label htmlFor={id}>{label}</label>\n      {children}\n      <div id={id + \"-info\"} aria-live=\"polite\">\n        <AnimatePresence initial={false}>\n          {message && (\n            <motion.div\n              className={css.note}\n              data-error={!!error}\n              initial={{ height: 0 }}\n              animate={{ height: \"auto\" }}\n              exit={{ height: 0 }}\n              transition={reduce ? { duration: 0 } : presets.smooth}\n            >\n              <motion.div\n                key={message}\n                initial={\n                  reduce ? false : { opacity: 0, y: 4, filter: \"blur(2px)\" }\n                }\n                animate={{ opacity: 1, y: 0, filter: \"none\" }}\n                transition={{ duration: reduce ? 0 : durations.snappy }}\n              >\n                {message}\n              </motion.div>\n            </motion.div>\n          )}\n        </AnimatePresence>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/field.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/field.module.css",
+      "content": ".field {\n  width: min(100%, 540px);\n  text-align: left;\n  min-width: 0;\n}\n.field > label {\n  display: block;\n  margin: 0 0 6px;\n  font: var(--ms-type-label);\n  letter-spacing: var(--ms-type-label-tracking);\n}\n.field .control {\n  width: 100%;\n  height: var(--studio-normal);\n  padding: 0 12px;\n  border: 1px solid var(--ms-free-border);\n  border-radius: var(--studio-round);\n  color: var(--ms-free-foreground);\n  background: var(--ms-free-surface);\n  box-shadow: var(--ms-free-shadow-resting);\n  transition:\n    box-shadow var(--ms-duration-fast, 140ms),\n    border-color var(--ms-duration-fast, 140ms);\n  font: var(--ms-type-field);\n  letter-spacing: var(--ms-type-field-tracking);\n}\n.field .control:is(:focus, :focus-within, [aria-expanded=\"true\"]) {\n  outline: none;\n  border-color: var(--studio-fill);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-fill) 10%, transparent);\n}\n.field .control[aria-invalid=\"true\"] {\n  border-color: var(--ms-danger, #be3131);\n}\n.note {\n  overflow: hidden;\n  color: var(--ms-free-text-secondary);\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n.note > div {\n  padding-top: 6px;\n}\n.note[data-error=\"true\"] {\n  color: var(--ms-danger, #be3131);\n}\n.option {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  min-height: 34px;\n  padding: 6px 10px;\n  border-radius: 10px;\n  cursor: pointer;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n.option:is([data-highlighted], [data-active=\"true\"]) {\n  background: var(--ms-free-surface-muted);\n  outline: none;\n}\n.option:is([data-disabled], [aria-disabled=\"true\"]) {\n  opacity: 0.45;\n  cursor: default;\n}\n.option > svg:last-child {\n  margin-left: auto;\n}\n@media (pointer: coarse), (max-width: 560px) {\n  .field :is(input, textarea).control {\n    font-size: var(--ms-text-lg, 16px);\n  }\n  .option {\n    min-height: 44px;\n  }\n}\n.field ::selection{color:var(--studio-on);background:var(--studio-fill)}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

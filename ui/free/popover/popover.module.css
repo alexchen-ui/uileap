@@ -1,0 +1,29 @@
+.panel {
+  position: relative;
+  z-index: 1600;
+  width: min(264px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  border: 1px solid var(--ms-free-border);
+  border-radius: 20px;
+  background: var(--ms-free-surface);
+  padding: 16px;
+  box-shadow: var(--studio-depth);
+  animation: show var(--ms-duration-smooth, 240ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+.panel[data-state="closed"] {
+  animation: hide var(--ms-duration-fast, 140ms) ease-in;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.97);
+  }
+}
+@keyframes hide {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}

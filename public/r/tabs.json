@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tabs",
+  "type": "registry:component",
+  "title": "UILeap Tabs",
+  "description": "React tabs with a sliding selection indicator, directional content transitions and scrollable triggers.",
+  "categories": [
+    "Navigation"
+  ],
+  "docs": "Read https://uileap.dev/components/tabs/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Navigation",
+      "tabs"
+    ],
+    "docs": "https://uileap.dev/components/tabs",
+    "markdown": "https://uileap.dev/components/tabs/markdown",
+    "whenToUse": "Switch between related views of the same project.",
+    "whenNotToUse": "Use links for independent destinations with their own URLs.",
+    "keyboard": "Left / Right — Move between horizontal tabs. Home / End — Focus the first or last tab. Enter / Space — Activate in manual mode.",
+    "motion": "The selected background slides between triggers. Panel direction follows tab order.",
+    "accessibility": "Label TabsList and keep a clear heading in each panel.",
+    "performance": "Keep large datasets outside the animated panel and load expensive views on demand.",
+    "responsive": "Scroll the tab strip to reveal more tabs. Keep labels concise.",
+    "props": [
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "initial": "—",
+        "description": "Initial panel."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "initial": "—",
+        "description": "Controlled active panel."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string) => void",
+        "initial": "—",
+        "description": "Handle selection."
+      },
+      {
+        "name": "activationMode",
+        "type": "automatic | manual",
+        "initial": "automatic",
+        "description": "Choose focus or explicit activation."
+      },
+      {
+        "name": "TabsTrigger.value",
+        "type": "string",
+        "initial": "Required",
+        "description": "Unique tab ID."
+      },
+      {
+        "name": "TabsContent.value",
+        "type": "string",
+        "initial": "Required",
+        "description": "Matching tab ID."
+      }
+    ]
+  },
+  "dependencies": [
+    "@radix-ui/react-tabs",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/tabs/tabs.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/tabs/tabs.tsx",
+      "content": "\"use client\";\nimport * as Nav from \"@radix-ui/react-tabs\";\nimport { LayoutGroup, motion } from \"motion/react\";\nimport {\n  createContext,\n  useContext,\n  useId,\n  useRef,\n  useState,\n  type ComponentProps,\n} from \"react\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport { durations, presets } from \"../../motion\";\nimport \"../foundation.css\";\nimport styles from \"./tabs.module.css\";\nconst Active = createContext({ key: \"\", direction: 1 });\nexport function Tabs({\n  value,\n  defaultValue = \"\",\n  onValueChange,\n  children,\n  className = \"\",\n  ...props\n}: ComponentProps<typeof Nav.Root>) {\n  const [local, update] = useState(defaultValue),\n    [direction, move] = useState(1);\n  const key = value ?? local;\n  const root = useRef<HTMLDivElement>(null);\n  const id = useId();\n  function change(next: string) {\n    const order = Array.from(\n      root.current?.querySelectorAll<HTMLElement>(\"[role=tab]\") ?? [],\n      (button) => button.dataset.key,\n    );\n    move(order.indexOf(next) < order.indexOf(key) ? -1 : 1);\n    update(next);\n    onValueChange?.(next);\n  }\n  return (\n    <Active.Provider value={{ key, direction }}>\n      <LayoutGroup id={id}>\n        <Nav.Root\n          {...props}\n          ref={root}\n          value={key}\n          onValueChange={change}\n          className={\"ms-format \" + styles.tabs + \" \" + className}\n        >\n          {children}\n        </Nav.Root>\n      </LayoutGroup>\n    </Active.Provider>\n  );\n}\nexport function TabsList({\n  className = \"\",\n  ...props\n}: ComponentProps<typeof Nav.List>) {\n  return <Nav.List {...props} className={styles.rail + \" \" + className} />;\n}\nexport function TabsTrigger({\n  children,\n  className = \"\",\n  value,\n  onFocus,\n  ...props\n}: ComponentProps<typeof Nav.Trigger>) {\n  const { key } = useContext(Active);\n  const reduced = useReducedMotion();\n  return (\n    <Nav.Trigger\n      {...props}\n      value={value}\n      data-key={value}\n      className={styles.tab + \" \" + className}\n      onFocus={(event) => {\n        event.currentTarget.scrollIntoView({\n          block: \"nearest\",\n          inline: \"nearest\",\n          behavior: \"instant\",\n        });\n        onFocus?.(event);\n      }}\n    >\n      {key === value && (\n        <motion.span\n          layoutId=\"pill\"\n          aria-hidden\n          transition={reduced ? { duration: 0 } : presets.morph}\n          className={styles.pill}\n        />\n      )}\n      <span className={styles.caption}>{children}</span>\n    </Nav.Trigger>\n  );\n}\nexport function TabsContent({\n  children,\n  className = \"\",\n  ...props\n}: ComponentProps<typeof Nav.Content>) {\n  const { direction } = useContext(Active),\n    reduced = useReducedMotion();\n  return (\n    <Nav.Content {...props} className={styles.panel + \" \" + className}>\n      <motion.div\n        initial={reduced ? false : { opacity: 0, x: direction * 10 }}\n        animate={{ opacity: 1, x: 0 }}\n        transition={{ duration: reduced ? 0 : durations.standard }}\n      >\n        {children}\n      </motion.div>\n    </Nav.Content>\n  );\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/tabs/tabs.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/tabs/tabs.module.css",
+      "content": ".tabs {\n  max-width: 100%;\n}\n.rail {\n  display: inline-flex;\n  max-width: 100%;\n  overflow-x: auto;\n  scrollbar-width: none;\n  padding: 2px;\n  background: var(--ms-free-surface-muted);\n  border-radius: var(--studio-round);\n  border: 1px solid var(--ms-free-border);\n  vertical-align: top;\n}\n.rail .tab {\n  position: relative;\n  flex: none;\n  min-height: var(--studio-small);\n  background: none;\n  padding: 0 12px;\n  border: 0;\n  border-radius: 12px;\n  color: var(--ms-free-text-secondary);\n  outline-offset: -2px;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.tab[data-state=\"active\"] {\n  color: var(--ms-tab-active-ink, var(--studio-fill));\n}\n.caption {\n  position: relative;\n}\n.pill {\n  background: var(--ms-tab-active-bg, var(--ms-free-surface));\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  box-shadow: var(--ms-free-shadow-resting);\n}\n.panel {\n  margin-top: 12px;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n.rail[aria-orientation=\"vertical\"] {\n  flex-direction: column;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

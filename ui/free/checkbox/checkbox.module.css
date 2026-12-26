@@ -1,0 +1,69 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.row label {
+  cursor: pointer;
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+.row label + div {
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.target {
+  font: inherit;
+  display: grid;
+  place-items: center;
+  width: var(--studio-normal);
+  height: var(--studio-normal);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+}
+.box {
+  display: grid;
+  place-items: center;
+  height: 18px;
+  width: 18px;
+  border-radius: 5px;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-text-muted);
+  transition:
+    transform var(--ms-duration-fast, 140ms),
+    background-color var(--ms-duration-fast, 140ms);
+}
+.target:active .box {
+  transform: scale(0.87);
+}
+.target:not([data-state="unchecked"]) .box {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  border-color: transparent;
+}
+.mark {
+  display: flex;
+}
+.mark[data-state="checked"] path:last-child,
+.mark[data-state="indeterminate"] path:first-child {
+  display: none;
+}
+.mark path:first-child {
+  stroke-dasharray: 1;
+  animation: draw var(--ms-duration-standard, 180ms) ease-out;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .box,
+  .mark path {
+    animation: none;
+    transition: none;
+  }
+}

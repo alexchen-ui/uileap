@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.0.2
+
+- Restored the original README introduction.
+
+## 1.0.1
+
+- Updated the README introduction.
+
+## 1.0.0
+
+- Initial public distribution with 21 React components and shared motion and style files.
+- Trip details and Seat picker for Expo SDK 54.
+- One public agent skill with two installation targets.
+- Registry checks, a runnable preferences example and installation tests.

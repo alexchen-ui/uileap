@@ -1,0 +1,30 @@
+body {
+  background: var(--ms-free-background, Canvas);
+  color: var(--ms-free-foreground);
+  font: var(--ms-free-text-base) / 1.55 var(--ms-free-font-body);
+  margin: 0;
+}
+main {
+  max-width: 32rem;
+  margin: 8vh auto;
+  padding: 1.25rem;
+}
+main > a {
+  color: inherit;
+  font-weight: 600;
+}
+main > section {
+  margin: 2rem 0;
+  border-block: 1px solid var(--ms-free-border);
+}
+main > section > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

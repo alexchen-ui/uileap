@@ -1,0 +1,95 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tooltip",
+  "type": "registry:component",
+  "title": "UILeap Tooltip",
+  "description": "A keyboard-accessible React tooltip with a short hover delay and instant transitions between nearby controls.",
+  "categories": [
+    "Overlays"
+  ],
+  "docs": "Read https://uileap.dev/components/tooltip/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Overlays",
+      "tooltip"
+    ],
+    "docs": "https://uileap.dev/components/tooltip",
+    "markdown": "https://uileap.dev/components/tooltip/markdown",
+    "whenToUse": "Clarify an icon or show a shortcut.",
+    "whenNotToUse": "Put essential instructions inline. Interactive content belongs in a popover.",
+    "keyboard": "Tab — Focus the trigger and show its hint. Esc — Dismiss the hint.",
+    "motion": "Hover waits 180 ms. Moving to another trigger within 300 ms skips the initial delay.",
+    "accessibility": "Name the trigger independently so touch and screen reader users can identify it.",
+    "performance": "Nearby instances share a short delay window.",
+    "responsive": "The hint moves away from viewport edges. Provide text alternatives on touch devices.",
+    "props": [
+      {
+        "name": "content",
+        "type": "ReactNode",
+        "initial": "Required",
+        "description": "Brief non-interactive hint."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Controlled visibility."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Initial visibility."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "initial": "—",
+        "description": "Receive visibility requests."
+      },
+      {
+        "name": "children",
+        "type": "ReactElement",
+        "initial": "Required",
+        "description": "Single trigger."
+      },
+      {
+        "name": "side",
+        "type": "top | right | bottom | left",
+        "initial": "top",
+        "description": "Preferred placement before collision handling."
+      }
+    ]
+  },
+  "dependencies": [
+    "@radix-ui/react-tooltip"
+  ],
+  "files": [
+    {
+      "path": "ui/free/tooltip/tooltip.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/tooltip/tooltip.tsx",
+      "content": "\"use client\";\nimport * as Hint from \"@radix-ui/react-tooltip\";\nimport { useState, type ReactElement, type ReactNode } from \"react\";\nimport \"../foundation.css\";\nimport styles from \"./tooltip.module.css\";\nlet lastDismissal = 0;\nexport function Tooltip({\n  content,\n  children,\n  side = \"top\",\n  open: controlled,\n  defaultOpen = false,\n  onOpenChange,\n}: {\n  children: ReactElement;\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  content: ReactNode;\n  side?: \"top\" | \"left\" | \"bottom\" | \"right\";\n}) {\n  const [local, setLocal] = useState(defaultOpen),\n    open = controlled ?? local;\n  function toggle(v: boolean) {\n    if (controlled === undefined) setLocal(v);\n    onOpenChange?.(v);\n  }\n  const [delay, wait] = useState(180);\n  return (\n    <Hint.Provider>\n      <Hint.Root\n        delayDuration={delay}\n        open={open}\n        onOpenChange={(v) => {\n          if (!v) lastDismissal = Date.now();\n          toggle(v);\n        }}\n      >\n        <Hint.Trigger\n          asChild\n          onPointerEnter={() =>\n            wait(Date.now() - lastDismissal < 300 ? 0 : 180)\n          }\n          onPointerUp={(e) => {\n            if (\n              e.pointerType === \"touch\" &&\n              !e.currentTarget.matches(\"button,a\")\n            )\n              toggle(true);\n          }}\n        >\n          {children}\n        </Hint.Trigger>\n        <Hint.Portal>\n          <Hint.Content\n            side={side}\n            sideOffset={8}\n            collisionPadding={10}\n            className={\"ms-format \" + styles.note}\n          >\n            {content}\n          </Hint.Content>\n        </Hint.Portal>\n      </Hint.Root>\n    </Hint.Provider>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/tooltip/tooltip.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/tooltip/tooltip.module.css",
+      "content": ".note {\n  padding: 8px 12px;\n  max-width: min(300px, calc(100vw - 28px));\n  background: var(--ms-free-foreground);\n  color: var(--ms-free-surface);\n  box-shadow: var(--studio-depth);\n  border-radius: 14px;\n  z-index: 1900;\n  transform-origin: var(--radix-tooltip-content-transform-origin);\n  animation: hint var(--ms-duration-fast, 140ms) ease-out;\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n.note[data-state=\"closed\"] {\n  animation: hint var(--ms-duration-instant, 100ms) ease-in reverse;\n}\n@keyframes hint {\n  from {\n    opacity: 0;\n    transform: scale(0.92);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

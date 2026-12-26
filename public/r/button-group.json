@@ -1,0 +1,145 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-group",
+  "type": "registry:component",
+  "title": "UILeap Button group",
+  "description": "Group related React buttons in a horizontal or vertical toolbar with a moving highlight and optional menu.",
+  "categories": [
+    "Buttons"
+  ],
+  "docs": "Read https://uileap.dev/components/button-group/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Buttons",
+      "button-group"
+    ],
+    "docs": "https://uileap.dev/components/button-group",
+    "markdown": "https://uileap.dev/components/button-group/markdown",
+    "whenToUse": "Place related commands such as Undo and Redo together.",
+    "whenNotToUse": "Use tabs when selecting an action replaces a content panel.",
+    "keyboard": "Arrow keys — Move along the group. Enter / Space — Activate the focused button.",
+    "motion": "The highlight follows pointer or keyboard focus. Updated labels fade in.",
+    "accessibility": "Name the group by purpose. Icon-only entries still need specific labels.",
+    "performance": "The highlight moves between controls using a shared layout animation. Avoid rebuilding items on every pointer move.",
+    "responsive": "Use icons for items that may collapse. Try vertical orientation in narrow sidebars.",
+    "props": [
+      {
+        "name": "items",
+        "type": "ButtonGroupItem[]",
+        "initial": "Required",
+        "description": "Each item needs id and label. Add icon, onSelect or href."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "Required",
+        "description": "Names the group."
+      },
+      {
+        "name": "menu",
+        "type": "ButtonGroupMenu",
+        "initial": "—",
+        "description": "Append a menu with label and items."
+      },
+      {
+        "name": "orientation",
+        "type": "horizontal | vertical",
+        "initial": "horizontal",
+        "description": "Set the direction of the controls."
+      },
+      {
+        "name": "variant",
+        "type": "outline | solid",
+        "initial": "outline",
+        "description": "Choose the surface."
+      },
+      {
+        "name": "size",
+        "type": "sm | md",
+        "initial": "md",
+        "description": "Control height."
+      },
+      {
+        "name": "collapseLabels",
+        "type": "boolean",
+        "initial": "true",
+        "description": "Hide eligible labels when space runs out."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Disable the group."
+      }
+    ]
+  },
+  "dependencies": [
+    "@radix-ui/react-dropdown-menu",
+    "lucide-react",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/button-group/button-group.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/button-group/button-group.tsx",
+      "content": "\"use client\";\nimport { useId, useState, type ReactNode } from \"react\";\nimport { LayoutGroup, motion } from \"motion/react\";\nimport { presets } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport {\n  DropdownMenu,\n  type DropdownMenuProps,\n} from \"../dropdown-menu/dropdown-menu\";\nimport \"../foundation.css\";\nimport styles from \"./button-group.module.css\";\nexport type ButtonGroupItem = {\n  id: string;\n  label: string;\n  onSelect?: () => void;\n  href?: string;\n  icon?: ReactNode;\n  iconOnly?: boolean;\n  disabled?: boolean;\n  reserve?: string[];\n};\nexport type ButtonGroupMenu = DropdownMenuProps;\nexport interface ButtonGroupProps {\n  items: ButtonGroupItem[];\n  label: string;\n  menu?: ButtonGroupMenu;\n  orientation?: \"horizontal\" | \"vertical\";\n  variant?: \"outline\" | \"solid\";\n  size?: \"sm\" | \"md\";\n  collapseLabels?: boolean;\n  disabled?: boolean;\n}\nexport function ButtonGroup({\n  items,\n  label,\n  menu,\n  orientation = \"horizontal\",\n  variant = \"outline\",\n  size = \"md\",\n  collapseLabels = true,\n  disabled,\n}: ButtonGroupProps) {\n  const [over, set] = useState<string>();\n  const id = useId(),\n    reduced = useReducedMotion();\n  return (\n    <LayoutGroup id={id}>\n      <div\n        className={\"ms-format \" + styles.bar}\n        role=\"group\"\n        aria-label={label}\n        data-flow={orientation}\n        data-fill={variant}\n        data-size={size}\n        onPointerLeave={() => set(undefined)}\n        onBlur={() => set(undefined)}\n        onKeyDown={(e) => {\n          const direction =\n            orientation === \"horizontal\"\n              ? [\"ArrowLeft\", \"ArrowRight\"]\n              : [\"ArrowUp\", \"ArrowDown\"];\n          const steps = direction.indexOf(e.key);\n          if (steps < 0) return;\n          const buttons = Array.from(\n            e.currentTarget.querySelectorAll<HTMLElement>(\n              \"a[href],button:not(:disabled)\",\n            ),\n          );\n          if (!buttons.length) return;\n          e.preventDefault();\n          buttons[\n            (buttons.indexOf(e.target as HTMLElement) +\n              buttons.length +\n              (steps ? 1 : -1)) %\n              buttons.length\n          ].focus();\n        }}\n      >\n        {items.map((item) => {\n          const blocked = disabled || item.disabled;\n          const control = {\n            className: styles.action,\n            \"aria-label\": item.label,\n            \"aria-disabled\": blocked,\n            onClick: blocked ? undefined : item.onSelect,\n            onPointerEnter: () => set(blocked ? undefined : item.id),\n            onFocus: () => set(item.id),\n          };\n          const body = (\n            <>\n              {over === item.id && (\n                <motion.span\n                  aria-hidden\n                  className={styles.pointer}\n                  layoutId=\"cursor\"\n                  transition={reduced ? { duration: 0 } : presets.morph}\n                />\n              )}\n              <span key={item.label} className={styles.inner}>\n                {item.icon}\n                {!item.iconOnly && (\n                  <span\n                    className={styles.text}\n                    data-collapse={!!item.icon && collapseLabels}\n                  >\n                    <b>{item.label}</b>\n                    {item.reserve?.map((word) => (\n                      <span aria-hidden key={word}>\n                        {word}\n                      </span>\n                    ))}\n                  </span>\n                )}\n              </span>\n            </>\n          );\n          return item.href ? (\n            <a\n              key={item.id}\n              {...control}\n              href={blocked ? undefined : item.href}\n            >\n              {body}\n            </a>\n          ) : (\n            <button type=\"button\" key={item.id} {...control} disabled={blocked}>\n              {body}\n            </button>\n          );\n        })}\n        {menu && (\n          <fieldset disabled={disabled} className={styles.extra}>\n            <DropdownMenu {...menu} />\n          </fieldset>\n        )}\n      </div>\n    </LayoutGroup>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/dropdown-menu/dropdown-menu.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/dropdown-menu/dropdown-menu.tsx",
+      "content": "\"use client\";\nimport * as Menu from \"@radix-ui/react-dropdown-menu\";\nimport { Fragment, type ReactNode } from \"react\";\nimport { ChevronDown } from \"lucide-react\";\nimport { Button } from \"../button/button\";\nimport styles from \"./dropdown-menu.module.css\";\nexport interface DropdownItem {\n  label: string;\n  icon?: ReactNode;\n  disabled?: boolean;\n  destructive?: boolean;\n  separatorBefore?: boolean;\n  onSelect?: () => void;\n}\nexport interface DropdownMenuProps {\n  label: string;\n  icon?: ReactNode;\n  items: DropdownItem[];\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n}\nexport function DropdownMenu({\n  label,\n  items,\n  icon,\n  open,\n  defaultOpen,\n  onOpenChange,\n}: DropdownMenuProps) {\n  return (\n    <Menu.Root\n      open={open}\n      defaultOpen={defaultOpen}\n      onOpenChange={onOpenChange}\n    >\n      <Menu.Trigger asChild>\n        <Button className={styles.handle} size=\"sm\" variant=\"secondary\">\n          {icon}\n          {label}\n          <ChevronDown aria-hidden size={16} />\n        </Button>\n      </Menu.Trigger>\n      <Menu.Portal>\n        <Menu.Content\n          sideOffset={6}\n          align=\"end\"\n          collisionPadding={10}\n          className={\"ms-format \" + styles.list}\n        >\n          {items.map(\n            (\n              { label, icon, disabled, destructive, separatorBefore, onSelect },\n              index,\n            ) => (\n              <Fragment key={index}>\n                {separatorBefore && <Menu.Separator className={styles.rule} />}\n                <Menu.Item\n                  disabled={disabled}\n                  data-warning={destructive}\n                  onSelect={onSelect}\n                  className={styles.entry}\n                >\n                  {icon}\n                  {label}\n                </Menu.Item>\n              </Fragment>\n            ),\n          )}\n        </Menu.Content>\n      </Menu.Portal>\n    </Menu.Root>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/button/button.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/button/button.tsx",
+      "content": "\"use client\";\nimport { forwardRef, type ReactNode } from \"react\";\nimport { motion, AnimatePresence, type HTMLMotionProps } from \"motion/react\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport { durations, presets, pressScale } from \"../../motion\";\nimport \"../foundation.css\";\nimport styles from \"./button.module.css\";\nexport type ButtonProps = Omit<HTMLMotionProps<\"button\">, \"children\"> & {\n  children: ReactNode;\n  size?: \"sm\" | \"md\" | \"lg\";\n  variant?: \"primary\" | \"secondary\" | \"danger\" | \"ghost\";\n  loading?: boolean;\n  loadingLabel?: string;\n  iconOnly?: boolean;\n};\nexport const Button = forwardRef<HTMLButtonElement, ButtonProps>(\n  function Button(\n    {\n      children,\n      loading = false,\n      loadingLabel = \"Working…\",\n      size = \"md\",\n      variant = \"primary\",\n      iconOnly,\n      className = \"\",\n      disabled,\n      onClick,\n      type = \"button\",\n      ...attrs\n    },\n    ref,\n  ) {\n    const reduced = useReducedMotion();\n    const locked =\n      loading ||\n      disabled ||\n      attrs[\"aria-disabled\"] === true ||\n      attrs[\"aria-disabled\"] === \"true\";\n    const title = Array.isArray(children)\n      ? children.find((item) => typeof item === \"string\")\n      : typeof children === \"string\"\n        ? children\n        : undefined;\n    return (\n      <motion.button\n        {...attrs}\n        ref={ref}\n        type={type}\n        disabled={disabled}\n        data-ms-control=\"\"\n        data-tone={variant}\n        data-scale={size}\n        data-square={iconOnly || undefined}\n        className={`ms-format ${styles.root} ${className}`}\n        aria-label={loading ? loadingLabel : (attrs[\"aria-label\"] ?? title)}\n        aria-busy={loading || attrs[\"aria-busy\"]}\n        aria-disabled={loading || attrs[\"aria-disabled\"]}\n        whileTap={\n          locked || reduced || attrs[\"aria-haspopup\"]\n            ? undefined\n            : { scale: pressScale }\n        }\n        layout={reduced ? false : \"size\"}\n        layoutDependency={title}\n        transition={presets.snappy}\n        onClick={(event) => {\n          if (locked) {\n            event.preventDefault();\n            event.stopPropagation();\n            return;\n          }\n          onClick?.(event);\n        }}\n      >\n        <motion.span\n          className={styles.line}\n          animate={{ opacity: loading ? 0 : 1 }}\n          initial={false}\n          transition={{ duration: reduced ? 0 : durations.fast }}\n        >\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            <motion.span\n              key={title ?? \"static\"}\n              className={styles.line}\n              initial={{ opacity: 0, y: reduced ? 0 : 4 }}\n              animate={{ opacity: 1, y: 0 }}\n              exit={{ opacity: 0, y: reduced ? 0 : -3 }}\n              transition={{ duration: reduced ? 0 : durations.fast }}\n            >\n              {children}\n            </motion.span>\n          </AnimatePresence>\n        </motion.span>\n        {loading && <span className={styles.busy} aria-hidden />}\n      </motion.button>\n    );\n  },\n);\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/button/button.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/button/button.module.css",
+      "content": ".root {\n  --h: var(--studio-normal);\n  display: inline-grid;\n  place-items: center;\n  position: relative;\n  padding: 0 16.5px;\n  min-height: var(--h);\n  border: 1px solid transparent;\n  border-radius: var(--studio-round);\n  white-space: nowrap;\n  background: var(--studio-fill);\n  color: var(--studio-on);\n  transition:\n    filter var(--ms-duration-fast, 140ms),\n    background-color var(--ms-duration-fast, 140ms);\n}\n.root[data-scale=\"sm\"] {\n  --h: var(--studio-small);\n  padding-inline: 10.5px;\n  border-radius: 12px;\n}\n.root[data-scale=\"lg\"] {\n  --h: var(--studio-large);\n  padding-inline: 20px;\n}\n.root[data-square] {\n  width: var(--h);\n  padding: 0;\n}\n.root[data-tone=\"secondary\"],\n.root[data-tone=\"danger\"] {\n  color: var(--ms-free-foreground);\n  background: var(--ms-free-surface);\n  border-color: var(--ms-free-border);\n  box-shadow: var(--ms-free-shadow-resting);\n}\n.root[data-tone=\"danger\"] {\n  color: var(--ms-danger, #ba2730);\n}\n.root[data-tone=\"ghost\"] {\n  background: none;\n  color: var(--ms-free-text-secondary);\n}\n.root[data-tone=\"primary\"]:hover {\n  background: color-mix(in srgb, var(--studio-fill) 83%, var(--studio-on));\n  color: var(--studio-on);\n}\n.root:not([data-tone=\"primary\"]):hover {\n  background: var(--ms-free-surface-muted);\n}\n.root[aria-busy=\"true\"] {\n  cursor: progress;\n}\n.line {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  justify-content: center;\n}\n.busy {\n  position: absolute;\n  width: 16px;\n  height: 16px;\n  border: 2px solid;\n  border-top-color: transparent;\n  border-radius: 100%;\n  animation: turn var(--ms-duration-spin, 800ms) linear infinite;\n}\n@keyframes turn {\n  to {\n    transform: rotate(1turn);\n  }\n}\n@media (max-width: 520px), (pointer: coarse) {\n  .root[data-scale=\"sm\"] {\n    --h: 44px;\n  }\n}\n"
+    },
+    {
+      "path": "ui/free/dropdown-menu/dropdown-menu.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/dropdown-menu/dropdown-menu.module.css",
+      "content": ".handle svg:last-child {\n  transition: transform var(--ms-duration-standard, 180ms);\n  color: var(--ms-free-text-muted);\n}\n.handle[data-state=\"open\"] svg:last-child {\n  transform: rotate(180deg);\n  color: var(--studio-fill);\n}\n.list {\n  z-index: 1500;\n  background: var(--ms-free-surface);\n  width: max-content;\n  min-width: 176px;\n  max-height: var(--radix-dropdown-menu-content-available-height);\n  overflow: auto;\n  padding: 4px;\n  border: 1px solid var(--ms-free-border);\n  box-shadow: var(--studio-depth);\n  border-radius: 16px;\n  transform-origin: var(--radix-dropdown-menu-content-transform-origin);\n  animation: appear var(--ms-duration-standard, 180ms) ease-out;\n}\n.list[data-state=\"closed\"] {\n  animation: appear var(--ms-duration-fast, 140ms) ease-in reverse;\n}\n.entry {\n  display: flex;\n  align-items: center;\n  gap: 9px;\n  padding: 0 9px;\n  min-height: 30px;\n  border-radius: 10px;\n  cursor: pointer;\n  transition: background-color var(--ms-duration-instant, 100ms);\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n.entry[data-highlighted] {\n  outline: none;\n  background: var(--ms-free-surface-muted);\n}\n.entry[data-disabled] {\n  opacity: 0.45;\n  cursor: default;\n}\n.entry[data-warning=\"true\"] {\n  color: var(--ms-danger, #c12835);\n}\n.rule {\n  height: 1px;\n  margin: 4px;\n  background: var(--ms-free-border);\n}\n@keyframes appear {\n  from {\n    opacity: 0;\n    transform: scale(0.95) translateY(-4px);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n@media (pointer: coarse) {\n  .entry {\n    min-height: 44px;\n  }\n}\n"
+    },
+    {
+      "path": "ui/free/button-group/button-group.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/button-group/button-group.module.css",
+      "content": ".bar {\n  display: inline-flex;\n  position: relative;\n  isolation: isolate;\n  background: var(--ms-free-surface);\n  border-radius: var(--studio-round);\n  border: 1px solid var(--ms-free-border);\n  overflow: auto;\n  max-width: 100%;\n  --height: var(--studio-normal);\n}\n.bar[data-flow=\"vertical\"] {\n  flex-direction: column;\n}\n.bar[data-size=\"sm\"] {\n  --height: var(--studio-small);\n}\n.bar[data-fill=\"solid\"] {\n  color: var(--studio-on);\n  border-color: transparent;\n  background: var(--studio-fill);\n}\n.bar .action {\n  background: none;\n  color: inherit;\n  position: relative;\n  border: 0;\n  padding: 0 14px;\n  height: calc(var(--height) - 2px);\n  display: grid;\n  place-items: center;\n  flex: none;\n  text-decoration: none;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.action:focus-visible {\n  outline-offset: -3px;\n}\n.action + .action:before {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  width: 1px;\n  height: 14px;\n  background: currentColor;\n  opacity: 0.22;\n}\n.bar[data-flow=\"vertical\"] .action:before {\n  width: 60%;\n  height: 1px;\n  top: 0;\n  left: 20%;\n}\n.pointer {\n  position: absolute;\n  inset: 3px;\n  border-radius: calc(var(--studio-round) - 4px);\n  background: color-mix(in srgb, currentColor 16%, transparent);\n  pointer-events: none;\n  z-index: -1;\n}\n.inner {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  position: relative;\n  animation: enter var(--ms-duration-standard, 180ms) ease-out;\n}\n.action:active .inner {\n  transform: scale(0.97);\n}\n.text {\n  white-space: nowrap;\n  display: grid;\n  grid-template-areas: \"word\";\n}\n.text span {\n  visibility: hidden;\n  grid-area: word;\n}\n.text {\n  grid-auto-flow: column;\n  grid-template-columns: 1fr;\n}\n.extra {\n  padding: 0;\n  margin: 0;\n  border: 0;\n}\n@keyframes enter {\n  from {\n    opacity: 0.15;\n    transform: translateY(2px);\n  }\n}\n@media (max-width: 360px) {\n  .text[data-collapse=\"true\"] {\n    display: none;\n  }\n}\n.text b {\n  grid-area: word;\n  font-weight: inherit;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

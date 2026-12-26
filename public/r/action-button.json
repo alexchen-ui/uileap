@@ -1,0 +1,120 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-button",
+  "type": "registry:component",
+  "title": "UILeap Action button",
+  "description": "A React action button that shows progress, confirms success and permits retry after an error.",
+  "categories": [
+    "Buttons"
+  ],
+  "docs": "Read https://uileap.dev/components/action-button/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Buttons",
+      "action-button"
+    ],
+    "docs": "https://uileap.dev/components/action-button",
+    "markdown": "https://uileap.dev/components/action-button/markdown",
+    "whenToUse": "Save a draft or submit a short request in place.",
+    "whenNotToUse": "For uploads with measurable progress, show a progress bar.",
+    "keyboard": "Enter / Space — Start the action unless it is pending.",
+    "motion": "The label resizes and the arrow changes into a spinner and check. Reduced motion removes the spin.",
+    "accessibility": "A polite live region announces label changes. Report failures in a persistent alert.",
+    "performance": "Pending state blocks repeat activation. The reset timer is cleared on unmount.",
+    "responsive": "Reserve space for the longest translated label.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "Required",
+        "description": "Idle action text."
+      },
+      {
+        "name": "onAction",
+        "type": "() => void | Promise<void>",
+        "initial": "Required",
+        "description": "Run once per accepted activation."
+      },
+      {
+        "name": "pendingLabel",
+        "type": "string",
+        "initial": "Saving",
+        "description": "Label while waiting."
+      },
+      {
+        "name": "successLabel",
+        "type": "string",
+        "initial": "Saved",
+        "description": "Confirmation text."
+      },
+      {
+        "name": "resetAfterMs",
+        "type": "number",
+        "initial": "2400",
+        "description": "Set to zero to keep confirmation visible."
+      },
+      {
+        "name": "onActionError",
+        "type": "(error: unknown) => void",
+        "initial": "—",
+        "description": "Report failure and offer retry."
+      }
+    ]
+  },
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/action-button/action-button.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/action-button/action-button.tsx",
+      "content": "\"use client\";\nimport { useEffect, useRef, useState } from \"react\";\nimport { ArrowRight, Check, LoaderCircle } from \"lucide-react\";\nimport { Button, type ButtonProps } from \"../button/button\";\nimport styles from \"./action-button.module.css\";\nexport type ActionButtonProps = Omit<\n  ButtonProps,\n  \"onClick\" | \"loading\" | \"children\"\n> & {\n  label: string;\n  pendingLabel?: string;\n  successLabel?: string;\n  resetAfterMs?: number;\n  onAction: () => void | Promise<void>;\n  onActionError?: (error: unknown) => void;\n};\nexport function ActionButton({\n  label,\n  pendingLabel = \"Saving\",\n  successLabel = \"Saved\",\n  resetAfterMs = 2400,\n  onAction,\n  onActionError,\n  ...props\n}: ActionButtonProps) {\n  const [stage, show] = useState<\"idle\" | \"pending\" | \"success\">(\"idle\");\n  const active = useRef(false);\n  useEffect(() => {\n    if (stage !== \"success\" || resetAfterMs <= 0) return;\n    const timer = setTimeout(() => show(\"idle\"), resetAfterMs);\n    return () => clearTimeout(timer);\n  }, [stage, resetAfterMs]);\n  async function run() {\n    if (active.current) return;\n    active.current = true;\n    show(\"pending\");\n    try {\n      await onAction();\n      show(\"success\");\n    } catch (error) {\n      show(\"idle\");\n      onActionError?.(error);\n    } finally {\n      active.current = false;\n    }\n  }\n  const waiting = stage === \"pending\";\n  const Glyph = waiting\n    ? LoaderCircle\n    : stage === \"success\"\n      ? Check\n      : ArrowRight;\n  return (\n    <Button\n      {...props}\n      data-state={stage}\n      aria-live=\"polite\"\n      aria-disabled={waiting || props[\"aria-disabled\"]}\n      aria-busy={waiting}\n      onClick={run}\n    >\n      {waiting ? pendingLabel : stage === \"success\" ? successLabel : label}\n      <Glyph\n        aria-hidden\n        size={16}\n        className={waiting ? styles.spin : undefined}\n      />\n    </Button>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/button/button.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/button/button.tsx",
+      "content": "\"use client\";\nimport { forwardRef, type ReactNode } from \"react\";\nimport { motion, AnimatePresence, type HTMLMotionProps } from \"motion/react\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport { durations, presets, pressScale } from \"../../motion\";\nimport \"../foundation.css\";\nimport styles from \"./button.module.css\";\nexport type ButtonProps = Omit<HTMLMotionProps<\"button\">, \"children\"> & {\n  children: ReactNode;\n  size?: \"sm\" | \"md\" | \"lg\";\n  variant?: \"primary\" | \"secondary\" | \"danger\" | \"ghost\";\n  loading?: boolean;\n  loadingLabel?: string;\n  iconOnly?: boolean;\n};\nexport const Button = forwardRef<HTMLButtonElement, ButtonProps>(\n  function Button(\n    {\n      children,\n      loading = false,\n      loadingLabel = \"Working…\",\n      size = \"md\",\n      variant = \"primary\",\n      iconOnly,\n      className = \"\",\n      disabled,\n      onClick,\n      type = \"button\",\n      ...attrs\n    },\n    ref,\n  ) {\n    const reduced = useReducedMotion();\n    const locked =\n      loading ||\n      disabled ||\n      attrs[\"aria-disabled\"] === true ||\n      attrs[\"aria-disabled\"] === \"true\";\n    const title = Array.isArray(children)\n      ? children.find((item) => typeof item === \"string\")\n      : typeof children === \"string\"\n        ? children\n        : undefined;\n    return (\n      <motion.button\n        {...attrs}\n        ref={ref}\n        type={type}\n        disabled={disabled}\n        data-ms-control=\"\"\n        data-tone={variant}\n        data-scale={size}\n        data-square={iconOnly || undefined}\n        className={`ms-format ${styles.root} ${className}`}\n        aria-label={loading ? loadingLabel : (attrs[\"aria-label\"] ?? title)}\n        aria-busy={loading || attrs[\"aria-busy\"]}\n        aria-disabled={loading || attrs[\"aria-disabled\"]}\n        whileTap={\n          locked || reduced || attrs[\"aria-haspopup\"]\n            ? undefined\n            : { scale: pressScale }\n        }\n        layout={reduced ? false : \"size\"}\n        layoutDependency={title}\n        transition={presets.snappy}\n        onClick={(event) => {\n          if (locked) {\n            event.preventDefault();\n            event.stopPropagation();\n            return;\n          }\n          onClick?.(event);\n        }}\n      >\n        <motion.span\n          className={styles.line}\n          animate={{ opacity: loading ? 0 : 1 }}\n          initial={false}\n          transition={{ duration: reduced ? 0 : durations.fast }}\n        >\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            <motion.span\n              key={title ?? \"static\"}\n              className={styles.line}\n              initial={{ opacity: 0, y: reduced ? 0 : 4 }}\n              animate={{ opacity: 1, y: 0 }}\n              exit={{ opacity: 0, y: reduced ? 0 : -3 }}\n              transition={{ duration: reduced ? 0 : durations.fast }}\n            >\n              {children}\n            </motion.span>\n          </AnimatePresence>\n        </motion.span>\n        {loading && <span className={styles.busy} aria-hidden />}\n      </motion.button>\n    );\n  },\n);\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/button/button.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/button/button.module.css",
+      "content": ".root {\n  --h: var(--studio-normal);\n  display: inline-grid;\n  place-items: center;\n  position: relative;\n  padding: 0 16.5px;\n  min-height: var(--h);\n  border: 1px solid transparent;\n  border-radius: var(--studio-round);\n  white-space: nowrap;\n  background: var(--studio-fill);\n  color: var(--studio-on);\n  transition:\n    filter var(--ms-duration-fast, 140ms),\n    background-color var(--ms-duration-fast, 140ms);\n}\n.root[data-scale=\"sm\"] {\n  --h: var(--studio-small);\n  padding-inline: 10.5px;\n  border-radius: 12px;\n}\n.root[data-scale=\"lg\"] {\n  --h: var(--studio-large);\n  padding-inline: 20px;\n}\n.root[data-square] {\n  width: var(--h);\n  padding: 0;\n}\n.root[data-tone=\"secondary\"],\n.root[data-tone=\"danger\"] {\n  color: var(--ms-free-foreground);\n  background: var(--ms-free-surface);\n  border-color: var(--ms-free-border);\n  box-shadow: var(--ms-free-shadow-resting);\n}\n.root[data-tone=\"danger\"] {\n  color: var(--ms-danger, #ba2730);\n}\n.root[data-tone=\"ghost\"] {\n  background: none;\n  color: var(--ms-free-text-secondary);\n}\n.root[data-tone=\"primary\"]:hover {\n  background: color-mix(in srgb, var(--studio-fill) 83%, var(--studio-on));\n  color: var(--studio-on);\n}\n.root:not([data-tone=\"primary\"]):hover {\n  background: var(--ms-free-surface-muted);\n}\n.root[aria-busy=\"true\"] {\n  cursor: progress;\n}\n.line {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  justify-content: center;\n}\n.busy {\n  position: absolute;\n  width: 16px;\n  height: 16px;\n  border: 2px solid;\n  border-top-color: transparent;\n  border-radius: 100%;\n  animation: turn var(--ms-duration-spin, 800ms) linear infinite;\n}\n@keyframes turn {\n  to {\n    transform: rotate(1turn);\n  }\n}\n@media (max-width: 520px), (pointer: coarse) {\n  .root[data-scale=\"sm\"] {\n    --h: 44px;\n  }\n}\n"
+    },
+    {
+      "path": "ui/free/action-button/action-button.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/action-button/action-button.module.css",
+      "content": ".spin {\n  animation: rotate var(--ms-duration-spin, 800ms) linear infinite;\n}\n@keyframes rotate {\n  to {\n    transform: rotate(360deg);\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

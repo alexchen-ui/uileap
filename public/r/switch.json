@@ -1,0 +1,89 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "type": "registry:component",
+  "title": "UILeap Switch",
+  "description": "An accessible React switch with a sliding thumb for settings that take effect immediately.",
+  "categories": [
+    "Toggles"
+  ],
+  "docs": "Read https://uileap.dev/components/switch/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Toggles",
+      "switch"
+    ],
+    "docs": "https://uileap.dev/components/switch",
+    "markdown": "https://uileap.dev/components/switch/markdown",
+    "whenToUse": "Turn a persistent preference on or off.",
+    "whenNotToUse": "Use a checkbox for choices applied together on submit.",
+    "keyboard": "Space — Toggle the focused switch. Tab — Move to the next setting.",
+    "motion": "The thumb stretches on press and glides to the opposite edge. Reduced motion snaps to the new position.",
+    "accessibility": "Keep the label stable. The switch exposes its on or off state to assistive technology.",
+    "performance": "Only the thumb and track change. The outer control keeps its footprint.",
+    "responsive": "Allow the label to wrap beside the fixed track.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "—",
+        "description": "Visible setting name."
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Controlled state."
+      },
+      {
+        "name": "defaultChecked",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Initial state."
+      },
+      {
+        "name": "onCheckedChange",
+        "type": "(value: boolean) => void",
+        "initial": "—",
+        "description": "Respond to a toggle."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Block interaction."
+      }
+    ]
+  },
+  "dependencies": [
+    "@radix-ui/react-switch"
+  ],
+  "files": [
+    {
+      "path": "ui/free/switch/switch.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/switch/switch.tsx",
+      "content": "\"use client\";\nimport * as Toggle from \"@radix-ui/react-switch\";\nimport type { ComponentProps } from \"react\";\nimport \"../foundation.css\";\nimport styles from \"./switch.module.css\";\nexport function Switch({\n  label,\n  className = \"\",\n  ...settings\n}: ComponentProps<typeof Toggle.Root> & { label?: string }) {\n  return (\n    <Toggle.Root\n      {...settings}\n      aria-label={settings[\"aria-label\"] ?? label}\n      className={`ms-format ${styles.toggle} ${className}`}\n    >\n      <span className={styles.track}>\n        <Toggle.Thumb className={styles.dot} />\n      </span>\n      {label}\n    </Toggle.Root>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/switch/switch.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/switch/switch.module.css",
+      "content": ".toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  min-height: var(--studio-normal);\n  padding: 0;\n  border: none;\n  background: none;\n}\n.track {\n  display: block;\n  width: 42px;\n  height: 24px;\n  padding: 3px;\n  background: color-mix(in srgb, currentColor 20%, transparent);\n  border-radius: 50px;\n  transition: background-color var(--ms-duration-fast, 140ms);\n}\n.dot {\n  display: block;\n  width: 18px;\n  height: 18px;\n  background: white;\n  border-radius: inherit;\n  box-shadow: 0 1px 3px #0003;\n  transition:\n    transform var(--ms-duration-smooth, 240ms) var(--ms-ease-rebound, cubic-bezier(0.2, 1.3, 0.4, 1)),\n    width var(--ms-duration-fast, 140ms);\n}\n.toggle[data-state=\"checked\"] .track {\n  background: var(--studio-fill);\n}\n.toggle[data-state=\"checked\"] .dot {\n  transform: translateX(18px);\n  background: var(--studio-on);\n}\n.toggle:active .dot {\n  width: 22px;\n}\n.toggle:active[data-state=\"checked\"] .dot {\n  transform: translateX(14px);\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

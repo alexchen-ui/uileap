@@ -1,0 +1,40 @@
+.trigger.trigger {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.trigger span[data-up] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: swap var(--ms-duration-standard, 180ms) ease-out;
+  --offset: 5px;
+}
+.trigger span[data-up="false"] {
+  --offset: -5px;
+}
+.trigger > svg {
+  transition: transform var(--ms-duration-standard, 180ms);
+}
+.trigger[data-state="open"] > svg {
+  transform: rotate(180deg);
+}
+.menu {
+  z-index: 1800;
+  border: 1px solid var(--ms-free-border);
+  padding: 5px;
+  border-radius: 17px;
+  width: var(--radix-select-trigger-width);
+  max-height: min(300px, var(--radix-select-content-available-height));
+  box-shadow: var(--studio-depth);
+  background: var(--ms-free-surface);
+  animation: swap var(--ms-duration-snappy, 160ms) ease-out;
+  --offset: -4px;
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateY(var(--offset));
+  }
+}

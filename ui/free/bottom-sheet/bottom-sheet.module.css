@@ -1,0 +1,104 @@
+.sheet,
+.scrim {
+  position: fixed;
+  z-index: 1800;
+}
+.sheet[data-contained="true"],
+.scrim[data-contained="true"] {
+  position: absolute;
+}
+.scrim {
+  inset: 0;
+  background: #0004;
+  animation: dim var(--ms-duration-standard, 180ms) ease;
+}
+.sheet {
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100% - 32px));
+  height: 45%;
+  max-height: 95%;
+  border-radius: 24px 24px 0 0;
+  background: var(--ms-free-surface);
+  text-align: left;
+  box-shadow: var(--studio-depth);
+  animation: arrive var(--ms-duration-sheet, 320ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+  transition: height var(--ms-duration-sheet, 320ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.sheet[data-expanded="true"] {
+  height: 92%;
+}
+.sheet[data-state="closed"] {
+  animation: leave var(--ms-duration-standard, 180ms) ease-in;
+}
+.scrim[data-state="closed"] {
+  animation: dim var(--ms-duration-standard, 180ms) reverse;
+}
+.sheet .grip,
+.sheet .close {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.sheet .grip {
+  height: 32px;
+  flex: none;
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.grip span {
+  height: 6px;
+  width: 44px;
+  border-radius: 9px;
+  background: var(--ms-free-border);
+}
+.sheet .close {
+  position: absolute;
+  top: 33px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.sheet .title {
+  margin: 0 52px 0 20px;
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.sheet .description {
+  margin: 0 52px 0 20px;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px max(20px, env(safe-area-inset-bottom));
+  min-height: 0;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes leave {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

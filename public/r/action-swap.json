@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-swap",
+  "type": "registry:component",
+  "title": "UILeap Action swap",
+  "description": "Switch labels and icons in place with a smooth width transition.",
+  "categories": [
+    "Buttons"
+  ],
+  "docs": "Read https://uileap.dev/components/action-swap/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Buttons",
+      "action-swap"
+    ],
+    "docs": "https://uileap.dev/components/action-swap",
+    "markdown": "https://uileap.dev/components/action-swap/markdown",
+    "whenToUse": "Keep a related action and its result in the same position.",
+    "whenNotToUse": "Use a dialog for irreversible changes.",
+    "keyboard": "Enter / Space — Activate the focused button. Tab — Move to the next control.",
+    "motion": "The button width follows a morph spring. Labels fade and slide as a unit. Reduced motion switches immediately.",
+    "accessibility": "Follow and mute expose pressed state. Copy reports success or failure in a live region.",
+    "performance": "Only the current and exiting labels animate. Timers clear when the scene changes.",
+    "responsive": "Mute reserves the wider label. Keep both labels short.",
+    "props": [
+      {
+        "name": "scene",
+        "type": "follow | copy | mute | delete",
+        "initial": "follow",
+        "description": "Choose the interaction."
+      },
+      {
+        "name": "value",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Controlled follow, mute or removal state."
+      },
+      {
+        "name": "onChange",
+        "type": "(active: boolean) => void",
+        "initial": "—",
+        "description": "Observe changes. Only confirmed removal sets true."
+      },
+      {
+        "name": "link",
+        "type": "string",
+        "initial": "Current URL",
+        "description": "Link to copy."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Block activation."
+      },
+      {
+        "name": "translate",
+        "type": "(text: string) => string",
+        "initial": "Identity",
+        "description": "Localize labels."
+      }
+    ]
+  },
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/action-swap/action-swap.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/action-swap/action-swap.tsx",
+      "content": "\"use client\";\nimport { useEffect, useRef, useState } from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { UserPlus, Check, Copy, Volume2, VolumeX, Trash2, Undo2 } from \"lucide-react\";\nimport { presets, pressScale, instant, durations, easeOut, blur } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport styles from \"./action-swap.module.css\";\n\nexport type ActionSwapProps = {\n  scene?: \"follow\" | \"copy\" | \"mute\" | \"delete\";\n  value?: boolean;\n  onChange?: (value: boolean) => void;\n  link?: string;\n  disabled?: boolean;\n  translate?: (s:string) => string;\n};\nconst actions = {\n  follow: [[UserPlus,\"Follow\"],[Check,\"Following\"]],\n  copy: [[Copy,\"Copy link\"],[Check,\"Copied\"]],\n  mute: [[Volume2,\"Mute\"],[VolumeX,\"Unmute\"]],\n  delete: [[Trash2,\"Delete\"],[Check,\"Confirm delete\"],[Undo2,\"Undo\"]],\n} as const;\n\nexport function ActionSwap(props: ActionSwapProps) {\n  return <Action key={props.scene} {...props}/>;\n}\nfunction Action({scene=\"follow\",value,onChange,link,disabled,translate=(s)=>s}:ActionSwapProps){\n  const [active,set]=useState(false);\n  const [armed,arm]=useState(false);\n  const [error,fail]=useState(false);\n  const [busy,wait]=useState(false);\n  const timer=useRef<number|undefined>(undefined);\n  const alive=useRef(true);\n  const reduced=useReducedMotion();\n  const copy=scene===\"copy\",remove=scene===\"delete\";\n  const selected=copy?active:(value??active);\n  const step=selected?(remove?2:1):remove&&armed?1:0;\n  const [Icon,label]=actions[scene][step] ?? actions[scene][0];\n  const direction=step?1:-1;\n  useEffect(()=>{\n    alive.current=true;\n    return ()=>{alive.current=false;window.clearTimeout(timer.current)};\n  },[]);\n  function change(next:boolean){set(next);onChange?.(next)}\n  async function run(){\n    if(disabled||busy)return;\n    window.clearTimeout(timer.current);\n    if(copy){\n      wait(true);fail(false);\n      try{\n        await navigator.clipboard.writeText(link??window.location.href);\n        if(!alive.current)return;\n        change(true);\n        timer.current=window.setTimeout(()=>change(false),1800);\n      }catch{if(alive.current){set(false);fail(true)}}\n      finally{if(alive.current)wait(false)}\n    }else if(remove&&step===0){\n      arm(true);timer.current=window.setTimeout(()=>arm(false),3000);\n    }else{arm(false);change(!selected)}\n  }\n  return <span className={styles.wrap}>\n    <motion.button className={'ms-format '+styles.button} type=\"button\" disabled={disabled}\n      aria-label={translate(label)} aria-busy={busy||undefined}\n      aria-pressed={remove||copy?undefined:selected} onClick={run}\n      layout={reduced?false:\"size\"} transition={reduced?instant:presets.morph}\n      whileTap={disabled||reduced?undefined:{scale:pressScale}}>\n      {scene===\"mute\"&&actions.mute.map(([Glyph,text])=>\n        <span className={styles.measure} aria-hidden key={text}><Glyph size={16}/>{translate(text)}</span>)}\n      <AnimatePresence initial={false} mode=\"popLayout\" custom={direction}>\n        <motion.span key={step} aria-hidden custom={direction}\n          variants={{enter:(d:number)=>({opacity:0,y:d*10,filter:\"blur(\"+blur.soft+\"px)\"}),\n                     leave:(d:number)=>({opacity:0,y:-d*10,filter:\"blur(\"+blur.soft+\"px)\"})}}\n          initial={reduced?false:\"enter\"} exit={reduced?{opacity:0}:\"leave\"}\n          animate={{opacity:1,y:0,filter:\"blur(0px)\"}}\n          transition={reduced?instant:{duration:durations.swap,ease:easeOut}}>\n          <Icon size={16} strokeWidth={1.8}/>{translate(label)}\n        </motion.span>\n      </AnimatePresence>\n    </motion.button>\n    <span className={styles.status} role=\"status\">{error?translate(\"Copy failed\"):remove&&selected?translate(\"Demo item removed\"):copy&&selected?translate(\"Copied\"):null}</span>\n  </span>\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/action-swap/action-swap.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/action-swap/action-swap.module.css",
+      "content": ".wrap {position:relative;display:inline-grid;justify-items:center}\n.button {\n position:relative;display:inline-grid;align-items:center;justify-items:center;\n padding:0 18px;min-height:var(--studio-normal);overflow:hidden;\n background:var(--studio-fill);color:var(--studio-on);border:0;\n border-radius:var(--studio-round);cursor:pointer;\n transition:background-color var(--ms-duration-standard,180ms),color var(--ms-duration-fast,140ms);\n}\n.button>span{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}\n.measure{visibility:hidden}\n.button:disabled{opacity:.45;cursor:default}\n.button:focus-visible{outline:2px solid var(--ms-free-foreground);outline-offset:3px}\n.status{position:absolute;top:calc(100% + 12px);white-space:nowrap;font:var(--ms-type-caption);letter-spacing:var(--ms-type-caption-tracking);color:var(--ms-free-text-secondary)}\n@media(hover:hover){.button:enabled:hover{filter:brightness(.94)}}\n@media(prefers-reduced-motion:reduce){.button{transition:none}}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

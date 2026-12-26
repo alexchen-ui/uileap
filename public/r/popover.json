@@ -1,0 +1,83 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover",
+  "type": "registry:component",
+  "title": "UILeap Popover",
+  "description": "A React popover with anchored positioning, focus return and a compact animated panel.",
+  "categories": [
+    "Overlays"
+  ],
+  "docs": "Read https://uileap.dev/components/popover/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Overlays",
+      "popover"
+    ],
+    "docs": "https://uileap.dev/components/popover",
+    "markdown": "https://uileap.dev/components/popover/markdown",
+    "whenToUse": "Explain a status or offer a small contextual action.",
+    "whenNotToUse": "Use Dialog for blocking decisions.",
+    "keyboard": "Enter / Space — Toggle the panel. Tab — Reach the action. Esc — Close the panel.",
+    "motion": "The panel scales from its anchor and exits in 140ms.",
+    "accessibility": "Use a button trigger and keep the close action reachable.",
+    "performance": "The portal mounts only while needed.",
+    "responsive": "Collision handling keeps the panel inside the viewport.",
+    "props": [
+      {
+        "name": "open / defaultOpen",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Control the Popover root or its initial visibility."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "initial": "—",
+        "description": "Observe visibility."
+      },
+      {
+        "name": "align",
+        "type": "start, center or end",
+        "initial": "start",
+        "description": "Align the panel."
+      },
+      {
+        "name": "sideOffset",
+        "type": "number",
+        "initial": "6",
+        "description": "Gap in pixels."
+      }
+    ]
+  },
+  "dependencies": [
+    "@radix-ui/react-popover"
+  ],
+  "files": [
+    {
+      "path": "ui/free/popover/popover.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/popover/popover.tsx",
+      "content": "\"use client\";\nimport * as Pop from \"@radix-ui/react-popover\";\nimport type { ComponentProps } from \"react\";\nimport \"../foundation.css\";\nimport css from \"./popover.module.css\";\nexport const Popover = Pop.Root;\nexport const PopoverTrigger = Pop.Trigger;\nexport const PopoverClose = Pop.Close;\nexport function PopoverContent({\n  className = \"\",\n  align = \"start\",\n  ...props\n}: ComponentProps<typeof Pop.Content>) {\n  return (\n    <Pop.Portal>\n      <Pop.Content\n        align={align}\n        sideOffset={6}\n        collisionPadding={10}\n        className={\"ms-format \" + css.panel + \" \" + className}\n        {...props}\n      />\n    </Pop.Portal>\n  );\n}\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n.ms-format {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n}\n"
+    },
+    {
+      "path": "ui/free/popover/popover.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/popover/popover.module.css",
+      "content": ".panel {\n  position: relative;\n  z-index: 1600;\n  width: min(264px, calc(100vw - 24px));\n  max-height: var(--radix-popover-content-available-height);\n  overflow: auto;\n  border: 1px solid var(--ms-free-border);\n  border-radius: 20px;\n  background: var(--ms-free-surface);\n  padding: 16px;\n  box-shadow: var(--studio-depth);\n  animation: show var(--ms-duration-smooth, 240ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));\n  transform-origin: var(--radix-popover-content-transform-origin);\n}\n.panel[data-state=\"closed\"] {\n  animation: hide var(--ms-duration-fast, 140ms) ease-in;\n}\n@keyframes show {\n  from {\n    opacity: 0;\n    transform: translateY(-5px) scale(0.97);\n  }\n}\n@keyframes hide {\n  to {\n    opacity: 0;\n    transform: scale(0.97);\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+name: Bug report
+description: Report a reproducible problem in the public release
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Component, tag and browser or Expo version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected behavior and actual result
+      description: Remove credentials and private data. Use SECURITY.md for vulnerabilities.
+    validations:
+      required: true

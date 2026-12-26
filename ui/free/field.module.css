@@ -1,0 +1,77 @@
+.field {
+  width: min(100%, 540px);
+  text-align: left;
+  min-width: 0;
+}
+.field > label {
+  display: block;
+  margin: 0 0 6px;
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+.field .control {
+  width: 100%;
+  height: var(--studio-normal);
+  padding: 0 12px;
+  border: 1px solid var(--ms-free-border);
+  border-radius: var(--studio-round);
+  color: var(--ms-free-foreground);
+  background: var(--ms-free-surface);
+  box-shadow: var(--ms-free-shadow-resting);
+  transition:
+    box-shadow var(--ms-duration-fast, 140ms),
+    border-color var(--ms-duration-fast, 140ms);
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+.field .control:is(:focus, :focus-within, [aria-expanded="true"]) {
+  outline: none;
+  border-color: var(--studio-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--studio-fill) 10%, transparent);
+}
+.field .control[aria-invalid="true"] {
+  border-color: var(--ms-danger, #be3131);
+}
+.note {
+  overflow: hidden;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.note > div {
+  padding-top: 6px;
+}
+.note[data-error="true"] {
+  color: var(--ms-danger, #be3131);
+}
+.option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.option:is([data-highlighted], [data-active="true"]) {
+  background: var(--ms-free-surface-muted);
+  outline: none;
+}
+.option:is([data-disabled], [aria-disabled="true"]) {
+  opacity: 0.45;
+  cursor: default;
+}
+.option > svg:last-child {
+  margin-left: auto;
+}
+@media (pointer: coarse), (max-width: 560px) {
+  .field :is(input, textarea).control {
+    font-size: var(--ms-text-lg, 16px);
+  }
+  .option {
+    min-height: 44px;
+  }
+}
+.field ::selection{color:var(--studio-on);background:var(--studio-fill)}
