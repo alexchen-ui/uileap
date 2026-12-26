@@ -1,0 +1,245 @@
+/* UILeap Free — Brush chart */
+
+.root {
+  --bc-anno: #8b5cf6;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  user-select: none;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border: 1px dashed var(--ms-free-border);
+  border-radius: 12px;
+  color: var(--ms-free-text-muted);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.plotWrap {
+  position: relative;
+  width: 100%;
+  outline: none;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+
+.plotWrap:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ms-free-surface),
+    0 0 0 4px var(--studio-fill);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.gridLine {
+  stroke: color-mix(in srgb, var(--ms-free-foreground) 8%, transparent);
+  stroke-width: 1;
+}
+
+.axisLabel {
+  fill: var(--ms-free-text-muted);
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.seriesLine {
+  fill: none;
+  stroke: var(--studio-fill);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.trendBand {
+  fill: color-mix(in srgb, var(--studio-fill) 16%, transparent);
+  stroke: none;
+}
+
+.annoLine {
+  stroke: color-mix(in srgb, var(--bc-anno) 38%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.annoDot {
+  fill: var(--bc-anno);
+  stroke: var(--ms-free-surface);
+  stroke-width: 1.5;
+}
+
+.annoDotSmall {
+  fill: var(--bc-anno);
+}
+
+.annoLabel {
+  fill: var(--bc-anno);
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.crosshair {
+  stroke: color-mix(in srgb, var(--ms-free-foreground) 32%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.activeDot {
+  fill: var(--studio-fill);
+  stroke: var(--ms-free-surface);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 10;
+  min-width: 158px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+}
+
+.tooltipDate {
+  color: var(--ms-free-text-muted);
+  margin-bottom: 2px;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.tooltipVal {
+  color: var(--ms-free-foreground);
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.tooltipDelta {
+  color: var(--ms-free-text-secondary);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+/* Overview brush strip */
+.overviewWrap {
+  position: relative;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.overviewTrack {
+  fill: var(--ms-free-surface-muted);
+  stroke: var(--ms-free-border);
+  stroke-width: 1;
+}
+
+.overviewLineMuted {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ms-free-foreground) 22%, transparent);
+  stroke-width: 1.25;
+}
+
+.selectionFill {
+  fill: color-mix(in srgb, var(--studio-fill) 12%, transparent);
+  stroke: var(--studio-fill);
+  stroke-width: 1.5;
+}
+
+.overviewLineActive {
+  fill: none;
+  stroke: var(--studio-fill);
+  stroke-width: 1.4;
+}
+
+.windowHit {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  cursor: grab;
+  border-radius: 7px;
+  outline: none;
+}
+
+.windowHit:active {
+  cursor: grabbing;
+}
+
+.windowHit:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ms-free-surface),
+    0 0 0 4px var(--studio-fill);
+}
+
+.handleHit {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: ew-resize;
+  outline: none;
+}
+
+.handlePill {
+  width: 8px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ms-free-surface);
+  border: 1.5px solid
+    color-mix(in srgb, var(--ms-free-foreground) 26%, transparent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition:
+    border-color var(--ms-duration-exit, 140ms) ease,
+    transform var(--ms-duration-exit, 140ms) ease;
+}
+
+.handleHit:hover .handlePill,
+.handleHit:focus-visible .handlePill {
+  border-color: var(--studio-fill);
+  transform: scaleY(1.06);
+}
+
+.handleHit:focus-visible .handlePill {
+  box-shadow:
+    0 0 0 2px var(--ms-free-surface),
+    0 0 0 4px var(--studio-fill);
+}
+
+.reduced * {
+  transition-duration: var(--ms-duration-tracking, 75ms) !important;
+  animation-duration: var(--ms-duration-tracking, 75ms) !important;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

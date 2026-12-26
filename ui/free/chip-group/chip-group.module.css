@@ -1,0 +1,104 @@
+.group {
+  --chip-surface: var(--ms-free-surface, oklch(1 0 0));
+  --chip-muted: var(--ms-free-surface-muted, oklch(0.972 0 0));
+  --chip-border: var(--ms-free-border, oklch(0.944 0 0));
+  --chip-fg: var(--ms-free-text-secondary, oklch(0.44 0 0));
+  --chip-accent: var(--studio-fill, oklch(0.54 0.2 259));
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+:global(:root[data-theme="dark"]) .group {
+  --chip-surface: var(--ms-free-surface, #18181b);
+  --chip-muted: var(--ms-free-surface-muted, #24242a);
+  --chip-border: var(--ms-free-border, oklch(0.28 0 0));
+  --chip-fg: var(--ms-free-text-secondary, #b4b4bc);
+}
+
+.chip {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  height: 32px;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--chip-fg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--chip-accent);
+  outline-offset: 2px;
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-surface);
+  transition:
+    background-color var(--ms-duration-snappy, 160ms)
+      var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),
+    border-color var(--ms-duration-snappy, 160ms)
+      var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.chip[data-selected="true"] .surface {
+  border-color: color-mix(in oklab, var(--chip-accent) 42%, transparent);
+  background: color-mix(in oklab, var(--chip-accent) 11%, var(--chip-surface));
+}
+
+.chip[data-selected="true"] {
+  color: var(--chip-accent);
+}
+
+.moreChip {
+  color: var(--ms-free-text-muted, oklch(0.52 0 0));
+}
+
+.moreChip .surface {
+  background: var(--chip-muted);
+}
+
+.body {
+  position: relative;
+  z-index: 1;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 5px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.label {
+  white-space: nowrap;
+}

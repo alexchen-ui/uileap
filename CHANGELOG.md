@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- Add 36 free React components, including date and color pickers, chat, charts and billing controls.
+- Update the dropdown menu and shared styles.
+
 ## 1.0.2
 
 - Restored the original README introduction.

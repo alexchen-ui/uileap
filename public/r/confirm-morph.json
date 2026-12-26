@@ -1,0 +1,234 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "confirm-morph",
+  "type": "registry:component",
+  "title": "UILeap Confirm morph",
+  "description": "Confirm a reversible destructive action inline.",
+  "categories": [
+    "Buttons"
+  ],
+  "docs": "Read https://uileap.dev/components/confirm-morph/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Buttons",
+      "confirm-morph"
+    ],
+    "docs": "https://uileap.dev/components/confirm-morph",
+    "markdown": "https://uileap.dev/components/confirm-morph/markdown",
+    "whenToUse": "Confirm a reversible destructive action inline.",
+    "whenNotToUse": "Use a dialog for complex consequences.",
+    "keyboard": "Tab — Focus the next available control.",
+    "motion": "The confirm morph uses the shared motion settings. Respect reduced motion when adding transitions.",
+    "accessibility": "Keep cancel and undo within reach. Check the confirm morph with a screen reader.",
+    "performance": "Run the mutation only after confirmation and handle rejection.",
+    "responsive": "Reserve room for both Cancel and Delete after expansion.",
+    "props": [
+      {
+        "name": "label",
+        "type": "React.ReactNode",
+        "initial": "Required",
+        "description": "label"
+      },
+      {
+        "name": "icon",
+        "type": "React.ReactNode",
+        "initial": "—",
+        "description": "icon"
+      },
+      {
+        "name": "prompt",
+        "type": "React.ReactNode",
+        "initial": "—",
+        "description": "prompt"
+      },
+      {
+        "name": "confirmLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "confirm label"
+      },
+      {
+        "name": "cancelLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "cancel label"
+      },
+      {
+        "name": "pendingLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "pending label"
+      },
+      {
+        "name": "doneLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "done label"
+      },
+      {
+        "name": "errorLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "error label"
+      },
+      {
+        "name": "retryLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "retry label"
+      },
+      {
+        "name": "undoLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "undo label"
+      },
+      {
+        "name": "undoingLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "undoing label"
+      },
+      {
+        "name": "tone",
+        "type": "ConfirmMorphTone",
+        "initial": "—",
+        "description": "tone"
+      },
+      {
+        "name": "confirmMode",
+        "type": "ConfirmMorphMode",
+        "initial": "—",
+        "description": "confirm mode"
+      },
+      {
+        "name": "holdDuration",
+        "type": "number",
+        "initial": "—",
+        "description": "hold duration"
+      },
+      {
+        "name": "countdown",
+        "type": "number",
+        "initial": "—",
+        "description": "countdown"
+      },
+      {
+        "name": "countdownLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "countdown label"
+      },
+      {
+        "name": "onConfirm",
+        "type": "() => void | Promise<unknown>",
+        "initial": "—",
+        "description": "on confirm"
+      },
+      {
+        "name": "onUndo",
+        "type": "() => void | Promise<unknown>",
+        "initial": "—",
+        "description": "on undo"
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "initial": "—",
+        "description": "on cancel"
+      },
+      {
+        "name": "state",
+        "type": "ConfirmMorphState",
+        "initial": "—",
+        "description": "state"
+      },
+      {
+        "name": "defaultState",
+        "type": "ConfirmMorphState",
+        "initial": "—",
+        "description": "default state"
+      },
+      {
+        "name": "onStateChange",
+        "type": "(state: ConfirmMorphState) => void",
+        "initial": "—",
+        "description": "on state change"
+      },
+      {
+        "name": "confirmTimeout",
+        "type": "number",
+        "initial": "—",
+        "description": "confirm timeout"
+      },
+      {
+        "name": "resultTimeout",
+        "type": "number",
+        "initial": "—",
+        "description": "result timeout"
+      },
+      {
+        "name": "cancelOnOutsidePress",
+        "type": "boolean",
+        "initial": "—",
+        "description": "cancel on outside press"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "initial": "—",
+        "description": "disabled"
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "class name"
+      }
+    ]
+  },
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/confirm-morph/confirm-morph.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/confirm-morph/confirm-morph.tsx",
+      "content": "\"use client\";\nimport * as motionBase from \"../../motion\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { AlertCircle, Check, Loader2 } from \"lucide-react\";\nimport { presets, timing } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport styles from \"./confirm-morph.module.css\";\n\nexport type ConfirmMorphState =\n  | \"idle\"\n  | \"confirming\"\n  | \"pending\"\n  | \"done\"\n  | \"error\";\nexport type ConfirmMorphMode = \"press\" | \"hold\" | \"countdown\";\nexport type ConfirmMorphTone = \"danger\" | \"neutral\";\n\nexport interface ConfirmMorphProps {\n  label: React.ReactNode;\n  icon?: React.ReactNode;\n  prompt?: React.ReactNode;\n  confirmLabel?: string;\n  cancelLabel?: string;\n  pendingLabel?: string;\n  doneLabel?: string;\n  errorLabel?: string;\n  retryLabel?: string;\n  undoLabel?: string;\n  undoingLabel?: string;\n  tone?: ConfirmMorphTone;\n  confirmMode?: ConfirmMorphMode;\n  holdDuration?: number;\n  countdown?: number;\n  countdownLabel?: string;\n  onConfirm?: () => void | Promise<unknown>;\n  onUndo?: () => void | Promise<unknown>;\n  onCancel?: () => void;\n  state?: ConfirmMorphState;\n  defaultState?: ConfirmMorphState;\n  onStateChange?: (state: ConfirmMorphState) => void;\n  confirmTimeout?: number;\n  resultTimeout?: number;\n  cancelOnOutsidePress?: boolean;\n  disabled?: boolean;\n  className?: string;\n}\n\nconst ARM_GUARD_MS = 280;\n\nexport const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(\n  function ConfirmMorph(\n    {\n      label,\n      icon,\n      prompt,\n      confirmLabel = \"Delete\",\n      cancelLabel = \"Cancel\",\n      pendingLabel = \"Deleting\",\n      doneLabel = \"Deleted\",\n      errorLabel = \"Couldn’t finish\",\n      retryLabel = \"Retry\",\n      undoLabel = \"Undo\",\n      undoingLabel = \"Restoring\",\n      tone = \"danger\",\n      confirmMode = \"press\",\n      holdDuration = 1000,\n      countdown = 3,\n      countdownLabel,\n      onConfirm,\n      onUndo,\n      onCancel,\n      state: controlledState,\n      defaultState = \"idle\",\n      onStateChange,\n      confirmTimeout = 6000,\n      resultTimeout = 5000,\n      cancelOnOutsidePress = true,\n      disabled = false,\n      className,\n    },\n    forwardedRef,\n  ) {\n    const reduced = useReducedMotion();\n    const isControlled = controlledState !== undefined;\n    const [internalState, setInternalState] =\n      React.useState<ConfirmMorphState>(defaultState);\n    const currentState = isControlled ? controlledState : internalState;\n\n    const [isCounting, setIsCounting] = React.useState(false);\n    const [secondsLeft, setSecondsLeft] = React.useState(countdown);\n    const retryUndo = React.useRef(false);\n    const [isUndoing, setIsUndoing] = React.useState(false);\n    const [holdProgress, setHoldProgress] = React.useState(0);\n    const [announcement, setAnnouncement] = React.useState(\"\");\n    const [hovered, setHovered] = React.useState(false);\n    const [capsuleWidth, setCapsuleWidth] = React.useState<number | \"auto\">(\n      \"auto\",\n    );\n    const [shrinking, setShrinking] = React.useState(false);\n\n    const rootRef = React.useRef<HTMLDivElement>(null);\n    const faceRef = React.useRef<HTMLDivElement>(null);\n    const triggerBtnRef = React.useRef<HTMLButtonElement>(null);\n    const confirmBtnRef = React.useRef<HTMLButtonElement>(null);\n    const undoBtnRef = React.useRef<HTMLButtonElement>(null);\n    const retryBtnRef = React.useRef<HTMLButtonElement>(null);\n\n    const armedAtRef = React.useRef(0);\n    const holdRafRef = React.useRef<number | null>(null);\n    const holdStartRef = React.useRef<number | null>(null);\n    const prevWidthRef = React.useRef<number>(0);\n\n    const promptId = React.useId();\n\n    const setRootRef = React.useCallback(\n      (node: HTMLDivElement | null) => {\n        rootRef.current = node;\n        if (typeof forwardedRef === \"function\") forwardedRef(node);\n        else if (forwardedRef) forwardedRef.current = node;\n      },\n      [forwardedRef],\n    );\n\n    const setState = React.useCallback(\n      (next: ConfirmMorphState) => {\n        if (!isControlled) setInternalState(next);\n        onStateChange?.(next);\n      },\n      [isControlled, onStateChange],\n    );\n\n    const visualFaceKey = isCounting\n      ? \"counting\"\n      : currentState === \"pending\" && isUndoing\n        ? \"undoing\"\n        : currentState;\n\n    // Measure natural width of current face for leading-edge spring morph\n    React.useLayoutEffect(() => {\n      const el = faceRef.current;\n      if (!el) return;\n      const measure = () => {\n        const w = Math.ceil(el.getBoundingClientRect().width);\n        if (w > 0) {\n          setShrinking(prevWidthRef.current > 0 && w < prevWidthRef.current);\n          prevWidthRef.current = w;\n          setCapsuleWidth(w);\n        }\n      };\n      measure();\n      if (typeof ResizeObserver === \"undefined\") return;\n      const ro = new ResizeObserver(measure);\n      ro.observe(el);\n      return () => ro.disconnect();\n    }, [visualFaceKey, label, prompt, confirmLabel, doneLabel, errorLabel]);\n\n    // Manage focus across morph transitions\n    React.useEffect(() => {\n      if (currentState === \"confirming\" && !isCounting) {\n        armedAtRef.current = performance.now();\n        confirmBtnRef.current?.focus();\n      } else if (isCounting || currentState === \"pending\") {\n        rootRef.current?.focus();\n      } else if (currentState === \"done\") {\n        if (onUndo) undoBtnRef.current?.focus();\n      } else if (currentState === \"error\") {\n        retryBtnRef.current?.focus();\n      }\n    }, [currentState, isCounting, onUndo]);\n\n    const cancelConfirm = React.useCallback(() => {\n      if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);\n      holdStartRef.current = null;\n      setHoldProgress(0);\n      setIsCounting(false);\n      setSecondsLeft(countdown);\n      setState(\"idle\");\n      setAnnouncement(\"\");\n      onCancel?.();\n      window.requestAnimationFrame(() => triggerBtnRef.current?.focus());\n    }, [countdown, onCancel, setState]);\n\n    const executeConfirm = React.useCallback(async () => {\n      setIsCounting(false);\n      setHoldProgress(0);\n      setIsUndoing(false);\n      retryUndo.current = false;\n      if (!onConfirm) {\n        setState(\"done\");\n        setAnnouncement(\n          onUndo ? `${doneLabel}. Undo is available.` : doneLabel,\n        );\n        return;\n      }\n      try {\n        const maybePromise = onConfirm();\n        if (\n          maybePromise &&\n          typeof (maybePromise as Promise<unknown>).then === \"function\"\n        ) {\n          setState(\"pending\");\n          setAnnouncement(pendingLabel);\n          await maybePromise;\n        }\n        setState(\"done\");\n        setAnnouncement(\n          onUndo ? `${doneLabel}. Undo is available.` : doneLabel,\n        );\n      } catch {\n        setState(\"error\");\n        setAnnouncement(errorLabel);\n      }\n    }, [doneLabel, errorLabel, onConfirm, onUndo, pendingLabel, setState]);\n\n    const executeUndo = React.useCallback(async () => {\n      if (!onUndo) return;\n      try {\n        const maybePromise = onUndo();\n        if (\n          maybePromise &&\n          typeof (maybePromise as Promise<unknown>).then === \"function\"\n        ) {\n          setIsUndoing(true);\n          setState(\"pending\");\n          setAnnouncement(undoingLabel);\n          await maybePromise;\n        }\n        setIsUndoing(false);\n        retryUndo.current = false;\n        setAnnouncement(\"Action undone.\");\n        setState(\"idle\");\n        window.requestAnimationFrame(() => triggerBtnRef.current?.focus());\n      } catch {\n        setIsUndoing(false);\n        retryUndo.current = true;\n        setState(\"error\");\n        setAnnouncement(errorLabel);\n      }\n    }, [errorLabel, onUndo, setState, undoingLabel]);\n\n    // Outside pointerdown cancellation\n    React.useEffect(() => {\n      if (!cancelOnOutsidePress || currentState !== \"confirming\" || isCounting)\n        return;\n      const onPointerDown = (e: PointerEvent) => {\n        const target = e.target as Node | null;\n        if (!target || !rootRef.current) return;\n        if (!rootRef.current.contains(target)) {\n          cancelConfirm();\n        }\n      };\n      document.addEventListener(\"pointerdown\", onPointerDown);\n      return () => document.removeEventListener(\"pointerdown\", onPointerDown);\n    }, [cancelConfirm, cancelOnOutsidePress, currentState, isCounting]);\n\n    // Confirm auto-timeout (pauses on hover or hidden tab)\n    React.useEffect(() => {\n      if (\n        currentState !== \"confirming\" ||\n        isCounting ||\n        confirmTimeout <= 0 ||\n        hovered\n      )\n        return;\n      const timer = window.setTimeout(() => {\n        if (!document.hidden) cancelConfirm();\n      }, confirmTimeout);\n      return () => window.clearTimeout(timer);\n    }, [cancelConfirm, confirmTimeout, currentState, hovered, isCounting]);\n\n    // Result auto-reset timeout (pauses on hover)\n    React.useEffect(() => {\n      if (\n        (currentState !== \"done\" && currentState !== \"error\") ||\n        resultTimeout <= 0 ||\n        hovered\n      ) {\n        return;\n      }\n      const timer = window.setTimeout(() => {\n        if (!document.hidden) {\n          setAnnouncement(\"\");\n          setState(\"idle\");\n        }\n      }, resultTimeout);\n      return () => window.clearTimeout(timer);\n    }, [currentState, hovered, resultTimeout, setState]);\n\n    // Countdown tick\n    React.useEffect(() => {\n      if (!isCounting) return;\n      if (secondsLeft <= 0) {\n        void executeConfirm();\n        return;\n      }\n      const timer = window.setTimeout(() => {\n        setSecondsLeft((s) => s - 1);\n      }, 1000);\n      return () => window.clearTimeout(timer);\n    }, [executeConfirm, isCounting, secondsLeft]);\n\n    // Hold-to-confirm handlers\n    const startHold = () => {\n      if (performance.now() - armedAtRef.current < ARM_GUARD_MS) return;\n      if (holdStartRef.current !== null) return;\n      holdStartRef.current = performance.now();\n      const step = (now: number) => {\n        if (holdStartRef.current === null) return;\n        const pct = Math.min(\n          1,\n          (now - holdStartRef.current) / Math.max(150, holdDuration),\n        );\n        setHoldProgress(pct);\n        if (pct >= 1) {\n          holdStartRef.current = null;\n          holdRafRef.current = null;\n          void executeConfirm();\n          return;\n        }\n        holdRafRef.current = requestAnimationFrame(step);\n      };\n      holdRafRef.current = requestAnimationFrame(step);\n    };\n\n    const endHold = () => {\n      if (holdStartRef.current === null) return;\n      if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);\n      holdStartRef.current = null;\n      holdRafRef.current = null;\n      if (holdProgress > 0 && holdProgress < 1) {\n        setAnnouncement(\"Keep holding to confirm.\");\n      }\n      setHoldProgress(0);\n    };\n\n    const handleConfirmTrigger = () => {\n      if (performance.now() - armedAtRef.current < ARM_GUARD_MS) return;\n      if (confirmMode === \"countdown\") {\n        setSecondsLeft(countdown);\n        setIsCounting(true);\n        setAnnouncement(\n          `${countdownLabel ?? `${pendingLabel} in`} ${countdown}`,\n        );\n      } else if (confirmMode === \"press\") {\n        void executeConfirm();\n      }\n    };\n\n    const handleRootKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {\n      if (e.key === \"Escape\") {\n        if (currentState === \"confirming\" || isCounting) {\n          e.preventDefault();\n          cancelConfirm();\n        } else if (currentState === \"done\" || currentState === \"error\") {\n          e.preventDefault();\n          setAnnouncement(\"\");\n          setState(\"idle\");\n          window.requestAnimationFrame(() => triggerBtnRef.current?.focus());\n        }\n      } else if (\n        e.key === \"Enter\" &&\n        isCounting &&\n        !e.repeat &&\n        e.target === e.currentTarget\n      ) {\n        e.preventDefault();\n        void executeConfirm();\n      }\n    };\n\n    const resolvedPrompt =\n      prompt ?? (typeof label === \"string\" ? `${label}?` : label);\n    const resolvedCountdownLabel = countdownLabel ?? `${pendingLabel} in`;\n\n    return (\n      <div\n        ref={setRootRef}\n        tabIndex={isCounting || currentState === \"pending\" ? -1 : undefined}\n        aria-busy={currentState === \"pending\" || isCounting || undefined}\n        data-state={currentState}\n        data-mode={confirmMode}\n        data-tone={tone}\n        className={[styles.root, className ?? \"\"].filter(Boolean).join(\" \")}\n        onMouseEnter={() => setHovered(true)}\n        onMouseLeave={() => setHovered(false)}\n        onKeyDown={handleRootKeyDown}\n      >\n        <motion.div\n          className={styles.surface}\n          animate={\n            capsuleWidth === \"auto\" ? undefined : { width: capsuleWidth }\n          }\n          transition={\n            reduced\n              ? { duration: 0 }\n              : shrinking\n                ? motionBase.presets.responsive\n                : motionBase.presets.gentle\n          }\n        >\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.div\n              key={visualFaceKey}\n              ref={faceRef}\n              className={styles.face}\n              initial={reduced ? { opacity: 1 } : { opacity: 0 }}\n              animate={{ opacity: 1 }}\n              exit={reduced ? { opacity: 0 } : { opacity: 0 }}\n              transition={reduced ? { duration: 0 } : { duration: timing.fade }}\n            >\n              {currentState === \"idle\" ? (\n                <button\n                  ref={triggerBtnRef}\n                  type=\"button\"\n                  disabled={disabled}\n                  className={styles.trigger}\n                  onClick={() => {\n                    setState(\"confirming\");\n                    setAnnouncement(\n                      typeof resolvedPrompt === \"string\"\n                        ? resolvedPrompt\n                        : \"Confirm action\",\n                    );\n                  }}\n                >\n                  {icon ? (\n                    <span className={styles.icon} aria-hidden=\"true\">\n                      {icon}\n                    </span>\n                  ) : null}\n                  <span>{label}</span>\n                </button>\n              ) : null}\n\n              {currentState === \"confirming\" && !isCounting ? (\n                <div\n                  role=\"group\"\n                  aria-labelledby={promptId}\n                  className={styles.confirmRow}\n                >\n                  <span id={promptId} className={styles.prompt}>\n                    {resolvedPrompt}\n                  </span>\n                  <button\n                    type=\"button\"\n                    className={styles.secondary}\n                    onClick={cancelConfirm}\n                  >\n                    {cancelLabel}\n                  </button>\n                  <button\n                    ref={confirmBtnRef}\n                    type=\"button\"\n                    className={[\n                      styles.confirm,\n                      confirmMode === \"hold\" ? styles.confirmHold : \"\",\n                    ]\n                      .filter(Boolean)\n                      .join(\" \")}\n                    aria-description={\n                      confirmMode === \"hold\" ? \"Press and hold\" : undefined\n                    }\n                    onClick={\n                      confirmMode === \"hold\" ? undefined : handleConfirmTrigger\n                    }\n                    onBlur={confirmMode === \"hold\" ? endHold : undefined}\n                    onPointerDown={\n                      confirmMode === \"hold\"\n                        ? (e) => {\n                            if (e.button === 0 && e.isPrimary) startHold();\n                          }\n                        : undefined\n                    }\n                    onPointerUp={confirmMode === \"hold\" ? endHold : undefined}\n                    onPointerLeave={\n                      confirmMode === \"hold\" ? endHold : undefined\n                    }\n                    onPointerCancel={\n                      confirmMode === \"hold\" ? endHold : undefined\n                    }\n                    onKeyDown={(e) => {\n                      if (e.repeat) {\n                        e.preventDefault();\n                        return;\n                      }\n                      if (\n                        confirmMode === \"hold\" &&\n                        (e.key === \"Enter\" || e.key === \" \")\n                      ) {\n                        e.preventDefault();\n                        startHold();\n                      }\n                    }}\n                    onKeyUp={(e) => {\n                      if (\n                        confirmMode === \"hold\" &&\n                        (e.key === \"Enter\" || e.key === \" \")\n                      ) {\n                        endHold();\n                      }\n                    }}\n                  >\n                    <span className={styles.confirmText}>{confirmLabel}</span>\n                    {confirmMode === \"hold\" ? (\n                      <span\n                        className={styles.holdFill}\n                        style={{\n                          clipPath: `inset(0 ${(1 - holdProgress) * 100}% 0 0)`,\n                        }}\n                        aria-hidden=\"true\"\n                      >\n                        {confirmLabel}\n                      </span>\n                    ) : null}\n                  </button>\n                </div>\n              ) : null}\n\n              {isCounting ? (\n                <div className={styles.statusRow}>\n                  <span className={styles.countdownRing} aria-hidden=\"true\" />\n                  <span className={styles.prompt}>\n                    {resolvedCountdownLabel}{\" \"}\n                    <span className={styles.tabular}>{secondsLeft}</span>\n                  </span>\n                  <button\n                    type=\"button\"\n                    className={styles.secondary}\n                    onClick={cancelConfirm}\n                  >\n                    {cancelLabel}\n                  </button>\n                </div>\n              ) : null}\n\n              {currentState === \"pending\" ? (\n                <div className={styles.statusRow}>\n                  <Loader2\n                    className={styles.spinner}\n                    size={15}\n                    strokeWidth={2}\n                    aria-hidden=\"true\"\n                  />\n                  <span className={styles.statusText}>\n                    {isUndoing ? undoingLabel : pendingLabel}\n                  </span>\n                </div>\n              ) : null}\n\n              {currentState === \"done\" ? (\n                <div className={styles.statusRow}>\n                  <Check\n                    className={styles.doneIcon}\n                    size={15}\n                    strokeWidth={2.2}\n                    aria-hidden=\"true\"\n                  />\n                  <span className={styles.statusText}>{doneLabel}</span>\n                  {onUndo ? (\n                    <button\n                      ref={undoBtnRef}\n                      type=\"button\"\n                      className={styles.secondary}\n                      onClick={() => void executeUndo()}\n                    >\n                      {undoLabel}\n                    </button>\n                  ) : null}\n                </div>\n              ) : null}\n\n              {currentState === \"error\" ? (\n                <div className={styles.statusRow}>\n                  <AlertCircle\n                    className={styles.errorIcon}\n                    size={15}\n                    strokeWidth={2}\n                    aria-hidden=\"true\"\n                  />\n                  <span className={styles.statusText}>{errorLabel}</span>\n                  <button\n                    ref={retryBtnRef}\n                    type=\"button\"\n                    className={styles.confirm}\n                    onClick={() =>\n                      void (retryUndo.current\n                        ? executeUndo()\n                        : executeConfirm())\n                    }\n                  >\n                    {retryLabel}\n                  </button>\n                </div>\n              ) : null}\n            </motion.div>\n          </AnimatePresence>\n        </motion.div>\n\n        <span className={styles.srOnly} aria-live=\"polite\" aria-atomic=\"true\">\n          {announcement}\n        </span>\n      </div>\n    );\n  },\n);\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/confirm-morph/confirm-morph.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/confirm-morph/confirm-morph.module.css",
+      "content": ".root {\n  --cm-surface: var(--ms-free-surface, oklch(1 0 0));\n  --cm-border: var(--ms-free-border, oklch(0.944 0 0));\n  --cm-fg: var(--ms-free-foreground, oklch(0.205 0 0));\n  --cm-muted: var(--ms-free-text-secondary, oklch(0.44 0 0));\n  --cm-accent: var(--studio-fill, oklch(0.54 0.2 259));\n  --cm-danger: var(--ms-free-danger, oklch(0.58 0.22 22));\n  --cm-success: oklch(0.54 0.16 155);\n\n  display: inline-flex;\n  align-items: center;\n  outline: none;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n:global(:root[data-theme=\"dark\"]) .root {\n  --cm-surface: var(--ms-free-surface, #18181b);\n  --cm-border: var(--ms-free-border, oklch(0.27 0 0));\n  --cm-fg: var(--ms-free-foreground, #f4f4f5);\n  --cm-muted: var(--ms-free-text-secondary, #a1a1aa);\n}\n\n.surface {\n  position: relative;\n  height: 40px;\n  border-radius: 9999px;\n  background: var(--cm-surface);\n  border: 1px solid var(--cm-border);\n  overflow: hidden;\n  display: inline-flex;\n  align-items: center;\n}\n\n.face {\n  position: relative;\n  height: 40px;\n  display: inline-flex;\n  align-items: center;\n  white-space: nowrap;\n  padding: 0 4px;\n}\n\n.trigger {\n  appearance: none;\n  border: 1px solid transparent;\n  background: transparent;\n  height: 32px;\n  padding: 0 12px;\n  border-radius: 9999px;\n  color: var(--cm-muted);\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  transition:\n    color var(--ms-duration-exit, 140ms) ease,\n    background-color var(--ms-duration-exit, 140ms) ease;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n\n.trigger:hover:not(:disabled) {\n  color: var(--cm-fg);\n}\n\n.trigger:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n\n.trigger:focus-visible,\n.secondary:focus-visible,\n.confirm:focus-visible {\n  outline: 2px solid var(--cm-accent);\n  outline-offset: 1px;\n}\n\n.icon {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  flex-shrink: 0;\n}\n\n.confirmRow,\n.statusRow {\n  display: inline-flex;\n  align-items: center;\n  gap: 2px;\n}\n\n.prompt {\n  height: 40px;\n  padding: 0 8px 0 12px;\n  display: inline-flex;\n  align-items: center;\n  color: var(--cm-fg);\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.secondary {\n  appearance: none;\n  border: 1px solid transparent;\n  background: transparent;\n  height: 32px;\n  padding: 0 12px;\n  border-radius: 9999px;\n  color: var(--cm-muted);\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition:\n    color var(--ms-duration-exit, 140ms) ease,\n    background-color var(--ms-duration-exit, 140ms) ease;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.secondary:hover {\n  color: var(--cm-fg);\n  background: color-mix(in oklab, var(--cm-fg) 5%, transparent);\n}\n\n.confirm {\n  position: relative;\n  appearance: none;\n  height: 32px;\n  padding: 0 12px;\n  border-radius: 9999px;\n  border: 1px solid var(--cm-accent);\n  background: var(--cm-accent);\n  color: #ffffff;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  overflow: hidden;\n  user-select: none;\n  -webkit-user-select: none;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.confirmHold {\n  background: color-mix(in oklab, var(--cm-accent) 14%, var(--cm-surface));\n  color: var(--cm-accent);\n  border-color: color-mix(in oklab, var(--cm-accent) 40%, transparent);\n}\n\n.confirmText {\n  position: relative;\n  z-index: 1;\n}\n\n.holdFill {\n  position: absolute;\n  inset: 0;\n  z-index: 2;\n  background: var(--cm-accent);\n  color: #ffffff;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  pointer-events: none;\n}\n\n.statusText {\n  padding: 0 10px 0 6px;\n  color: var(--cm-fg);\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.spinner {\n  margin-left: 10px;\n  color: var(--cm-muted);\n  animation: cmSpin var(--ms-duration-spin, 800ms) linear infinite;\n}\n\n@keyframes cmSpin {\n  to {\n    transform: rotate(360deg);\n  }\n}\n\n.doneIcon {\n  margin-left: 10px;\n  color: var(--cm-success);\n}\n\n.errorIcon {\n  margin-left: 10px;\n  color: var(--cm-danger);\n}\n\n.countdownRing {\n  width: 14px;\n  height: 14px;\n  margin-left: 10px;\n  border-radius: 50%;\n  border: 2px solid color-mix(in oklab, var(--cm-accent) 25%, transparent);\n  border-top-color: var(--cm-accent);\n  animation: cmSpin var(--ms-duration-check, 1000ms) linear infinite;\n}\n\n.tabular {\n  display: inline-block;\n  min-width: 1ch;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n  margin-left: 4px;\n}\n\n.srOnly {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n  white-space: nowrap;\n  border: 0;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

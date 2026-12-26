@@ -29,7 +29,7 @@ export function DropdownMenu({
   onOpenChange,
 }: DropdownMenuProps) {
   return (
-    <Menu.Root
+    <Menu.Root modal={false}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}

@@ -35,23 +35,72 @@ For a carousel editor, review the proposed outline with agent-plan. Start jobs o
 - [button](https://uileap.dev/components/button/markdown) (free). Use for a single action such as saving edits or sending a form. Use a link to navigate to another page.
 - [action-button](https://uileap.dev/components/action-button/markdown) (free). Save a draft or submit a short request in place. For uploads with measurable progress, show a progress bar.
 - [button-group](https://uileap.dev/components/button-group/markdown) (free). Place related commands such as Undo and Redo together. Use tabs when selecting an action replaces a content panel.
+- [floating-button-group](https://uileap.dev/components/floating-button-group/markdown) (free). Switch tools without leaving the canvas. Keep primary navigation outside the toolbar.
+- [expanding-button-group](https://uileap.dev/components/expanding-button-group/markdown) (free). Reveal a compact action label on demand. Keep destructive actions explicit.
+- [copy-button](https://uileap.dev/components/copy-button/markdown) (free). Copy a specific string with immediate feedback. Use a download for files.
 - [action-swap](https://uileap.dev/components/action-swap/markdown) (free). Keep a related action and its result in the same position. Use a dialog for irreversible changes.
+- [confirm-morph](https://uileap.dev/components/confirm-morph/markdown) (free). Confirm a reversible destructive action inline. Use a dialog for complex consequences.
 
 ### Sliders
 
 - [slider](https://uileap.dev/components/slider/markdown) (free). Adjust volume or narrow a budget interval. Provide a numeric field when exact entry is essential.
+- [elastic-slider](https://uileap.dev/components/elastic-slider/markdown) (free). Adjust a bounded value with direct feedback. Offer numeric input when exact entry is essential.
+
+### Pickers
+
+- [calendar](https://uileap.dev/components/calendar/markdown) (free). Pick a day with the month always in view. Use a range picker for two endpoints.
+- [date-picker](https://uileap.dev/components/date-picker/markdown) (free). Set a single deadline from a compact field. Keep a calendar visible for repeated date entry.
+- [date-range-picker](https://uileap.dev/components/date-range-picker/markdown) (free). Select a reporting interval using presets or two dates. Use one date field for a deadline.
+- [color-picker](https://uileap.dev/components/color-picker/markdown) (free). Choose a color and inspect its contrast. Use named tokens when only fixed brand colors are allowed.
+
+### Editors
+
+- [file-dropzone](https://uileap.dev/components/file-dropzone/markdown) (free). Choose local files before upload. Keep server-side validation and storage in the application.
 
 ### Navigation
 
 - [tabs](https://uileap.dev/components/tabs/markdown) (free). Switch between related views of the same project. Use links for independent destinations with their own URLs.
+- [breadcrumb](https://uileap.dev/components/breadcrumb/markdown) (free). Navigate back through a hierarchy. Use tabs for views at the same level.
 - [mega-menu-morph](https://uileap.dev/components/mega-menu-morph/markdown) (pro). Offer several related destinations under a small number of top-level sections. Use a plain link when a section has a single destination.
 
 ### AI interactions
 
+- [agent-status](https://uileap.dev/components/agent-status/markdown) (pro). Keep a background task visible above a composer or in a header. Use Agent Run for the complete trace or Agent Approvals for a queue.
+- [tool-call](https://uileap.dev/components/tool-call/markdown) (pro). Show the tools used in a single assistant turn. Use Agent Run for the entire workflow or Agent Approvals for a queue.
 - [agent-plan](https://uileap.dev/components/agent-plan/markdown) (pro). Let a person confirm steps and pause execution. Do not use client state as an authorization check.
+- [agent-timeline](https://uileap.dev/components/agent-timeline/markdown) (pro). Trace a slow multi-agent job across workers. Choose Agent Run for a step list or Tool Call for arguments and results.
+- [context-window](https://uileap.dev/components/context-window/markdown) (pro). Explain token limits and automatic compaction in a model session. Use a usage meter for billing or a simple quota.
+- [source-cards](https://uileap.dev/components/source-cards/markdown) (pro). Let readers verify a generated answer against the pages that support it. Use a searchable list for large result sets or a single link for one reference.
+- [model-card](https://uileap.dev/components/model-card/markdown) (pro). Help developers estimate spend and choose a model for a workload. Use a model picker to switch a chat session without reviewing prices.
+- [ai-workflow](https://uileap.dev/components/ai-workflow/markdown) (pro). Route product feedback, review step outputs and retry failures. Use Agent Timeline for parallel runs or Agent Routines for schedules.
+- [code-suggestion](https://uileap.dev/components/code-suggestion/markdown) (pro). Preview a small patch before saving the file. Choose AI Inline Edit for prose or AI Answer for a read-only response.
 - [image-generation](https://uileap.dev/components/image-generation/markdown) (pro). Preview a set of images before choosing one to export. For a single static asset use an image element.
+- [dictation-button](https://uileap.dev/components/dictation-button/markdown) (pro). Add optional voice input to a chat or notes field. Use Voice Orb for an ongoing conversation.
+- [pii-redaction](https://uileap.dev/components/pii-redaction/markdown) (pro). Show what information reaches a support assistant. Use AI Composer for a conversation. This demo cannot guarantee detection or compliance.
+- [response-feedback](https://uileap.dev/components/response-feedback/markdown) (pro). Collect structured feedback on an individual answer. Use a rating scale when a binary vote is too coarse.
+- [llm-cost-calculator](https://uileap.dev/components/llm-cost-calculator/markdown) (pro). Compare workloads and inspect the selected model’s cost breakdown. Use Generation Stats for the cost of an actual response.
+- [generation-stats](https://uileap.dev/components/generation-stats/markdown) (pro). Show live throughput, latency and token charges for a single model call. Use Context Window for remaining capacity or a chart for historical spend.
 - [ai-translate](https://uileap.dev/components/ai-translate/markdown) (pro). Offer translations beside the source. Require human review for legally sensitive copy.
 - [connector-setup](https://uileap.dev/components/connector-setup/markdown) (pro). Authorize a workspace integration. Never put OAuth secrets or long-lived tokens in client props.
+- [enrich-column](https://uileap.dev/components/enrich-column/markdown) (pro). Enrich accounts or classify records with a separate result for each row. Use a data grid for spreadsheet editing or an answer panel for one question about an entire dataset.
+- [ticket-router](https://uileap.dev/components/ticket-router/markdown) (pro). Show a live support queue with intent, sentiment, confidence and round robin assignment. Use a table for bulk updates or a searchable helpdesk archive.
+- [ask-your-data](https://uileap.dev/components/ask-your-data/markdown) (pro). Embed an interactive query in an analytics dashboard or data assistant. Use a fixed chart for metrics that do not require a question.
+- [agent-cursor](https://uileap.dev/components/agent-cursor/markdown) (pro). Review suggested edits in a shared document. Use a diff viewer for code or a timeline for an agent run.
+- [provider-status](https://uileap.dev/components/provider-status/markdown) (pro). Give users context when a model is slow or unavailable. Use a monitoring backend for probes and alerts.
+- [training-run](https://uileap.dev/components/training-run/markdown) (pro). Inspect one running model job, recover a failure and review final metrics. Use a job table to compare many runs or a static chart for an archived report.
+
+### Charts
+
+- [bar-chart](https://uileap.dev/components/bar-chart/markdown) (free). Compare discrete totals over a short period. Use a line for a continuous trend.
+- [donut-chart](https://uileap.dev/components/donut-chart/markdown) (free). Compare a small number of shares in a total. Use bars for close values or many categories.
+- [brush-chart](https://uileap.dev/components/brush-chart/markdown) (free). Focus on a date window inside a longer series. Use a date picker for exact typed dates.
+- [gauge](https://uileap.dev/components/gauge/markdown) (free). Compare usage with a fixed capacity. Use a time series for historical change.
+- [activity-heatmap](https://uileap.dev/components/activity-heatmap/markdown) (free). Find streaks and gaps across weeks of activity. Select a day to inspect its details. Use a bar chart for precise comparisons or a calendar to pick a booking date.
+- [animated-counter](https://uileap.dev/components/animated-counter/markdown) (free). Show changing response counts, balances or other standalone totals. Use plain formatted text in dense tables or when comparing many values.
+
+### Concepts
+
+- [prompt-cache](https://uileap.dev/components/prompt-cache/markdown) (pro). Explain prefix matching, cache writes, reads and expiry in AI onboarding or pricing documentation. Use measured provider usage for billing or a live monitoring dashboard.
 
 ### Loading
 
@@ -61,9 +110,11 @@ For a carousel editor, review the proposed outline with agent-plan. Start jobs o
 
 - [input](https://uileap.dev/components/input/markdown) (free). Collect a name, address or short identifier. Use a textarea for paragraphs.
 - [textarea](https://uileap.dev/components/textarea/markdown) (free). Write review notes and comments with line breaks. Use a rich text editor for formatted content.
+- [expanding-search](https://uileap.dev/components/expanding-search/markdown) (free). Find a project without a permanent search field. Use a full search page for complex queries.
 
 ### Toggles
 
+- [billing-toggle](https://uileap.dev/components/billing-toggle/markdown) (free). Compare prices across billing periods. Keep plan selection separate from payment confirmation.
 - [checkbox](https://uileap.dev/components/checkbox/markdown) (free). Select independent options or control a list with Select all. Use radio buttons for mutually exclusive choices.
 - [radio-group](https://uileap.dev/components/radio-group/markdown) (free). Compare a handful of exclusive choices. Use checkboxes for independent settings.
 - [switch](https://uileap.dev/components/switch/markdown) (free). Turn a persistent preference on or off. Use a checkbox for choices applied together on submit.
@@ -71,9 +122,21 @@ For a carousel editor, review the proposed outline with agent-plan. Start jobs o
 ### Overlays
 
 - [dialog](https://uileap.dev/components/dialog/markdown) (free). Ask for a decision before changing the workspace. Use inline feedback for routine status updates.
+- [drawer](https://uileap.dev/components/drawer/markdown) (free). Review project details beside the current page. Use a full page for a long workflow.
 - [bottom-sheet](https://uileap.dev/components/bottom-sheet/markdown) (free). Reveal trip details without leaving the current page. Use a full route for long multi-step forms.
 - [popover](https://uileap.dev/components/popover/markdown) (free). Explain a status or offer a small contextual action. Use Dialog for blocking decisions.
 - [tooltip](https://uileap.dev/components/tooltip/markdown) (free). Clarify an icon or show a shortcut. Put essential instructions inline. Interactive content belongs in a popover.
+
+### Identity
+
+- [avatar](https://uileap.dev/components/avatar/markdown) (free). Show initials and presence when a profile image is unavailable. Do not rely on a status dot alone.
+- [avatar-group](https://uileap.dev/components/avatar-group/markdown) (free). Show who shares a document in limited space. Use a list when all members need equal visibility.
+- [badge](https://uileap.dev/components/badge/markdown) (free). Distinguish a published item from a draft. Use a control for an action.
+
+### Tables
+
+- [filter-toolbar](https://uileap.dev/components/filter-toolbar/markdown) (free). Search a list and remove active filters. Use a filter panel for complex conditions.
+- [code-block](https://uileap.dev/components/code-block/markdown) (free). Read and copy a formatted code sample. Use an editor for changing source code.
 
 ### Motion navigation
 
@@ -85,24 +148,44 @@ For a carousel editor, review the proposed outline with agent-plan. Start jobs o
 
 ### Notifications
 
+- [alert](https://uileap.dev/components/alert/markdown) (free). Keep a warning visible near the affected content until the user resolves it. Use a toast for brief feedback or a dialog for decisions that block the task.
 - [toast](https://uileap.dev/components/toast/markdown) (free). Confirm a noncritical background action. Keep blocking errors visible next to the relevant control.
+- [announcement-bar](https://uileap.dev/components/announcement-bar/markdown) (free). Share releases or limited-time events above a page. Keep critical errors and required decisions in the relevant workflow.
 
 ### Progress
 
 - [progress](https://uileap.dev/components/progress/markdown) (free). Report completed work when the total is known. Use a spinner for an unknown total.
+- [countdown](https://uileap.dev/components/countdown/markdown) (free). Count down to a scheduled event. Use a progress bar for unpredictable work.
 
 ### Selection
 
 - [select](https://uileap.dev/components/select/markdown) (free). Pick one team or a status from a fixed list. Use Combobox for typed filtering.
 - [combobox](https://uileap.dev/components/combobox/markdown) (free). Find an owner by typing part of a name. Use Input when arbitrary text is valid.
+- [chip-group](https://uileap.dev/components/chip-group/markdown) (free). Combine related filters in a small space. Use a searchable picker for a long list.
 
 ### Disclosure
 
 - [accordion](https://uileap.dev/components/accordion/markdown) (free). Reveal optional answers one at a time. Keep required instructions and error messages visible.
+- [expandable-card](https://uileap.dev/components/expandable-card/markdown) (free). Reveal secondary detail inside a summary. Keep required fields visible.
+- [expandable-text](https://uileap.dev/components/expandable-text/markdown) (free). Preview a long passage in limited space. Never truncate a required warning.
+
+### Cards
+
+- [card](https://uileap.dev/components/card/markdown) (free). Inspect a brief without leaving a list. Avoid nesting buttons in a single clickable surface.
+- [empty-state](https://uileap.dev/components/empty-state/markdown) (free). Offer a first action when a collection is empty. Show an error when retrieval failed.
 
 ### Menus
 
 - [dropdown-menu](https://uileap.dev/components/dropdown-menu/markdown) (free). Offer secondary actions for a single file or row. Use a select for a persisted form value.
+
+### Activity
+
+- [chat-thread](https://uileap.dev/components/chat-thread/markdown) (free). Read and reply to a team conversation. Keep the message transport in the application.
+
+### Media
+
+- [carousel](https://uileap.dev/components/carousel/markdown) (free). Browse ordered release notes one page at a time. Keep essential warnings outside a carousel.
+- [card-stack](https://uileap.dev/components/card-stack/markdown) (free). Review one proposal at a time. Use a table for side-by-side comparisons.
 
 ### Audio & video
 

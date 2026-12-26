@@ -1,0 +1,57 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.text {
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--ms-free-surface) 96%
+  );
+  pointer-events: none;
+}
+
+.toggle {
+  margin-top: 8px;
+  padding: 4px 2px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ms-free-foreground);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  outline: none;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.toggle:focus-visible {
+  box-shadow: 0 0 0 3px var(--uileap-ring, rgba(17, 17, 19, 0.14));
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--ms-free-text-secondary);
+}

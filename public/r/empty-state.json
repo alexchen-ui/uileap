@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-state",
+  "type": "registry:component",
+  "title": "UILeap Empty state",
+  "description": "Offer a first action when a collection is empty.",
+  "categories": [
+    "Cards"
+  ],
+  "docs": "Read https://uileap.dev/components/empty-state/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Cards",
+      "empty-state"
+    ],
+    "docs": "https://uileap.dev/components/empty-state",
+    "markdown": "https://uileap.dev/components/empty-state/markdown",
+    "whenToUse": "Offer a first action when a collection is empty.",
+    "whenNotToUse": "Show an error when retrieval failed.",
+    "keyboard": "None — The display itself does not capture keyboard input.",
+    "motion": "The empty state uses the shared motion settings. Respect reduced motion when adding transitions.",
+    "accessibility": "Explain what the first action creates. Check the empty state with a screen reader.",
+    "performance": "Wait for the request to settle before showing an empty state.",
+    "responsive": "Keep the primary action visible below the explanation.",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "initial": "Required",
+        "description": "title"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "initial": "Required",
+        "description": "description"
+      },
+      {
+        "name": "action",
+        "type": "React.ReactNode",
+        "initial": "—",
+        "description": "action"
+      },
+      {
+        "name": "icon",
+        "type": "React.ReactNode",
+        "initial": "—",
+        "description": "icon"
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "class name"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "—",
+        "description": "label"
+      }
+    ]
+  },
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/empty-state/empty-state.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/empty-state/empty-state.tsx",
+      "content": "\"use client\";\nimport * as motionBase from \"../../motion\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { Folder } from \"lucide-react\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport { presets } from \"../../motion\";\nimport \"../foundation.css\";\nimport styles from \"./empty-state.module.css\";\n\nexport interface EmptyStateProps {\n  title: string;\n  description: string;\n  action?: React.ReactNode;\n  icon?: React.ReactNode;\n  className?: string;\n  label?: string;\n}\n\nexport function EmptyState({\n  title,\n  description,\n  action,\n  icon,\n  className,\n  label,\n}: EmptyStateProps) {\n  const reduced = useReducedMotion();\n  const innerRef = React.useRef<HTMLDivElement>(null);\n  const [height, setHeight] = React.useState<number | \"auto\">(\"auto\");\n\n  React.useEffect(() => {\n    const el = innerRef.current;\n    if (!el || typeof ResizeObserver === \"undefined\") return;\n    const ro = new ResizeObserver((entries) => {\n      const h = entries[0]?.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight;\n      if (h > 0) setHeight(Math.ceil(h));\n    });\n    ro.observe(el);\n    return () => ro.disconnect();\n  }, []);\n\n  const iconNode = icon ?? <Folder size={22} />;\n  const iconKey = React.isValidElement(iconNode)\n    ? String(\n        iconNode.key ??\n          (typeof iconNode.type === \"string\"\n            ? iconNode.type\n            : ((iconNode.type as { displayName?: string; name?: string })\n                ?.displayName ??\n              (iconNode.type as { name?: string })?.name ??\n              \"icon\")),\n      )\n    : \"default-icon\";\n\n  return (\n    <motion.section\n      aria-label={label ?? title}\n      className={[styles.root, className].filter(Boolean).join(\" \")}\n      animate={{ height }}\n      transition={reduced ? { duration: 0 } : presets.smooth}\n    >\n      <div ref={innerRef} className={styles.inner}>\n        <div\n          className={[styles.iconWrap, reduced ? styles.noFloat : \"\"]\n            .filter(Boolean)\n            .join(\" \")}\n          aria-hidden=\"true\"\n        >\n          <AnimatePresence mode=\"wait\" initial={false}>\n            <motion.span\n              key={iconKey}\n              className={styles.iconSlot}\n              initial={\n                reduced\n                  ? { opacity: 0 }\n                  : { opacity: 0, scale: 0.82, filter: \"blur(4px)\" }\n              }\n              animate={\n                reduced\n                  ? { opacity: 1 }\n                  : { opacity: 1, scale: 1, filter: \"blur(0px)\" }\n              }\n              exit={\n                reduced\n                  ? { opacity: 0 }\n                  : { opacity: 0, scale: 0.86, filter: \"blur(3px)\" }\n              }\n              transition={\n                reduced\n                  ? { duration: motionBase.durations.instant }\n                  : {\n                      duration: motionBase.durations.swap,\n                      ease: [0.22, 1, 0.36, 1],\n                    }\n              }\n            >\n              {iconNode}\n            </motion.span>\n          </AnimatePresence>\n        </div>\n\n        <div className={styles.copySlot}>\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.h3\n              key={title}\n              className={styles.title}\n              initial={\n                reduced\n                  ? { opacity: 0 }\n                  : { opacity: 0, y: 8, filter: \"blur(2px)\" }\n              }\n              animate={\n                reduced\n                  ? { opacity: 1 }\n                  : { opacity: 1, y: 0, filter: \"blur(0px)\" }\n              }\n              exit={\n                reduced\n                  ? { opacity: 0 }\n                  : { opacity: 0, y: -8, filter: \"blur(2px)\" }\n              }\n              transition={\n                reduced\n                  ? { duration: motionBase.durations.instant }\n                  : {\n                      duration: motionBase.durations.swap,\n                      ease: [0.22, 1, 0.36, 1],\n                    }\n              }\n            >\n              {title}\n            </motion.h3>\n          </AnimatePresence>\n        </div>\n\n        <div className={styles.copySlot}>\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.p\n              key={description}\n              className={styles.description}\n              initial={\n                reduced\n                  ? { opacity: 0 }\n                  : { opacity: 0, y: 8, filter: \"blur(2px)\" }\n              }\n              animate={\n                reduced\n                  ? { opacity: 1 }\n                  : { opacity: 1, y: 0, filter: \"blur(0px)\" }\n              }\n              exit={\n                reduced\n                  ? { opacity: 0 }\n                  : { opacity: 0, y: -8, filter: \"blur(2px)\" }\n              }\n              transition={\n                reduced\n                  ? { duration: motionBase.durations.instant }\n                  : {\n                      duration: motionBase.durations.swap,\n                      ease: [0.22, 1, 0.36, 1],\n                    }\n              }\n            >\n              {description}\n            </motion.p>\n          </AnimatePresence>\n        </div>\n\n        {action ? <div className={styles.actions}>{action}</div> : null}\n      </div>\n    </motion.section>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/empty-state/empty-state.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/empty-state/empty-state.module.css",
+      "content": ".root {\n  box-sizing: border-box;\n  width: 100%;\n  border-radius: 14px;\n  border: 1px dashed var(--ms-free-text-muted);\n  background: var(--ms-free-surface-muted);\n  overflow: hidden;\n}\n\n.inner {\n  padding: clamp(2.1rem, 5.5vw, 3.25rem) clamp(1.25rem, 4vw, 2rem);\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  text-align: center;\n}\n\n.iconWrap {\n  width: 48px;\n  height: 48px;\n  border-radius: 13px;\n  background: var(--ms-free-surface-muted);\n  border: 1px solid var(--ms-free-border);\n  color: var(--ms-free-foreground);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  margin-bottom: 16px;\n  animation: iconFloat var(--ms-duration-ripple, 2000ms) ease-in-out infinite;\n}\n\n.noFloat {\n  animation: none;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .iconWrap {\n    animation: none;\n  }\n}\n\n@keyframes iconFloat {\n  0%,\n  100% {\n    transform: translateY(0px);\n  }\n  50% {\n    transform: translateY(-3px);\n  }\n}\n\n.iconSlot {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.copySlot {\n  position: relative;\n  width: 100%;\n  display: flex;\n  justify-content: center;\n}\n\n.title {\n  margin: 0 0 6px;\n  color: var(--ms-free-foreground);\n  font: var(--ms-type-heading);\n  letter-spacing: var(--ms-type-heading-tracking);\n}\n\n.description {\n  margin: 0;\n  max-width: 18rem;\n  color: var(--ms-free-text-secondary);\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.actions {\n  margin-top: 20px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  isolation: isolate;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.root[data-size="sm"] {
+  --ag-diameter: 28px;
+  --ag-font: 11px;
+}
+
+.root[data-size="md"] {
+  --ag-diameter: 36px;
+  --ag-font: 12px;
+}
+
+.root[data-size="lg"] {
+  --ag-diameter: 48px;
+  --ag-font: 13.5px;
+}
+
+.slot,
+.overflowSlot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  outline: none;
+}
+
+.slot {
+  z-index: 1;
+}
+
+.slot[data-active="true"] {
+  z-index: 20;
+}
+
+.ringWrap {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--ms-free-surface, #ffffff);
+  transition:
+    box-shadow var(--ms-duration-snappy, 160ms) ease,
+    transform var(--ms-duration-standard, 180ms)
+      var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.slot[data-active="true"] .ringWrap {
+  box-shadow:
+    0 0 0 2px var(--ms-free-surface, #ffffff),
+    0 0 0 3.5px var(--ms-free-foreground, #111111);
+}
+
+.root[data-expand="true"]:hover .slot:not(:last-child) {
+  margin-right: 4px;
+}
+
+.slot {
+  transition: margin-right var(--ms-duration-swap, 200ms)
+    var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.tooltip {
+  position: absolute;
+  left: calc(var(--ag-diameter, 36px) / 2);
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--ms-free-foreground, #111111);
+  color: var(--ms-free-surface, #ffffff);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  z-index: 30;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.overflowSlot {
+  z-index: 2;
+}
+
+.overflowBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ag-diameter, 36px);
+  height: var(--ag-diameter, 36px);
+  border-radius: 9999px;
+  background: var(--ms-free-surface-muted, #f4f4f5);
+  color: var(--ms-free-foreground, #111111);
+  border: 1px solid var(--ms-free-border, #e4e4e7);
+  box-shadow: 0 0 0 2px var(--ms-free-surface, #ffffff);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.overflowInteractive {
+  cursor: pointer;
+  transition:
+    background-color var(--ms-duration-exit, 140ms) ease,
+    transform var(--ms-duration-instant, 100ms) ease;
+}
+
+.overflowInteractive:hover {
+  background: var(--ms-free-border, #e4e4e7);
+}
+
+.overflowInteractive:active {
+  transform: scale(0.95);
+}
+
+.overflowInteractive:focus-visible {
+  outline: 2px solid var(--ms-free-foreground, #111111);
+  outline-offset: 2px;
+}
+
+.overflowPlus {
+  margin-right: 0.5px;
+}
+
+.countViewport {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.25em;
+  overflow: hidden;
+}
+
+.countDigit {
+  display: inline-block;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  min-width: 210px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--ms-free-surface, #ffffff);
+  border: 1px solid var(--ms-free-border, #e5e5e5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  z-index: 40;
+}
+
+.popoverHeader {
+  padding: 4px 8px 6px;
+  text-transform: uppercase;
+  color: var(--ms-free-text-muted, #707070);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.popoverList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.popoverItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.popoverItem:hover {
+  background: var(--ms-free-surface-muted, #f6f6f6);
+}
+
+.popoverInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.popoverName {
+  color: var(--ms-free-foreground, #111111);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.popoverRole {
+  color: var(--ms-free-text-muted, #707070);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}

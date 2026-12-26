@@ -1,0 +1,153 @@
+/* UILeap Free — Breadcrumb */
+
+.nav {
+  max-width: 100%;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.sizeMd {
+  --bc-font-size: 13.5px;
+  --bc-gap: 4px;
+  --bc-pad-x: 6px;
+  --bc-pad-y: 3px;
+}
+
+.sizeSm {
+  --bc-font-size: 12.5px;
+  --bc-gap: 3px;
+  --bc-pad-x: 5px;
+  --bc-pad-y: 2px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 6px;
+  column-gap: var(--bc-gap);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bc-gap);
+  min-width: 0;
+}
+
+.separator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ms-free-text-muted);
+  opacity: 0.65;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.sepIcon {
+  display: block;
+}
+
+.sepGlyph {
+  padding: 0 2px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.link,
+.current,
+.staticAncestor {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--bc-pad-y) var(--bc-pad-x);
+  border-radius: 6px;
+  white-space: nowrap;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+.link {
+  border: 0;
+  background: transparent;
+  color: var(--ms-free-text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  transition:
+    color var(--ms-duration-exit, 140ms) ease,
+    background-color var(--ms-duration-exit, 140ms) ease;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--ms-free-foreground);
+    background: var(--ms-free-surface-muted);
+  }
+}
+
+.link:focus-visible,
+.ellipsisBtn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ms-free-surface),
+    0 0 0 4px var(--studio-fill);
+}
+
+.current {
+  color: var(--studio-fill);
+  cursor: default;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+.staticAncestor {
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+.itemIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.ellipsisBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--ms-free-border);
+  border-radius: 6px;
+  background: var(--ms-free-surface-muted);
+  color: var(--ms-free-text-secondary);
+  cursor: pointer;
+  outline: none;
+  transition:
+    color var(--ms-duration-exit, 140ms) ease,
+    background-color var(--ms-duration-exit, 140ms) ease,
+    border-color var(--ms-duration-exit, 140ms) ease;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ellipsisBtn:hover {
+    color: var(--ms-free-foreground);
+    border-color: color-mix(
+      in srgb,
+      var(--ms-free-foreground) 22%,
+      transparent
+    );
+  }
+}

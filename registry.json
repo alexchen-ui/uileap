@@ -2273,6 +2273,4809 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "activity-heatmap",
+      "type": "registry:component",
+      "title": "UILeap Activity heatmap",
+      "description": "Explore daily contributions in a React calendar heatmap with keyboard navigation, intensity filters and selectable dates.",
+      "categories": [
+        "Charts"
+      ],
+      "docs": "Read https://uileap.dev/components/activity-heatmap/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Charts",
+          "activity-heatmap"
+        ],
+        "docs": "https://uileap.dev/components/activity-heatmap",
+        "markdown": "https://uileap.dev/components/activity-heatmap/markdown",
+        "whenToUse": "Find streaks and gaps across weeks of activity. Select a day to inspect its details.",
+        "whenNotToUse": "Use a bar chart for precise comparisons or a calendar to pick a booking date.",
+        "keyboard": "↑ / ↓ — Move one day. ← / → — Move one week or one legend level. Home / End — Jump to the first or last day or level. Enter / Space — Choose a day or toggle a level. Escape — Dismiss the tooltip or clear the legend focus filter.",
+        "motion": "Cells reveal in a short wave, totals count to the new value and one tooltip moves between dates. Reduced motion skips these transitions.",
+        "accessibility": "One tab stop for the grid and one for the legend. Each cell announces its date and count. The selected date has a ring. Give the grid a descriptive label.",
+        "performance": "Use a year at a time. Rendering and storage scale with the number of calendar days including gaps. Keep the days array stable.",
+        "responsive": "Weekdays stay in place when the calendar scrolls. Narrow cards start at the newest week and use a short caption.",
+        "props": [
+          {
+            "name": "days",
+            "type": "readonly HeatmapDay[]",
+            "initial": "Required",
+            "description": "ISO dates (YYYY-MM-DD) and nonnegative integer counts. Missing dates between endpoints are zero. Last valid duplicate wins."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Accessible grid name including the date range."
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "initial": "Required",
+            "description": "Time range in the summary."
+          },
+          {
+            "name": "unit",
+            "type": "{ one: string; other: string }",
+            "initial": "contribution / contributions",
+            "description": "Singular and plural count labels."
+          },
+          {
+            "name": "thresholds",
+            "type": "[number, number, number]",
+            "initial": "Automatic",
+            "description": "Ascending inclusive upper bounds for the three intermediate levels."
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "0 | 1",
+            "initial": "0",
+            "description": "Use Sunday or Monday as the top row."
+          },
+          {
+            "name": "selectedDate",
+            "type": "string | null",
+            "initial": "Uncontrolled",
+            "description": "Selected ISO date. Pass null for no selection."
+          },
+          {
+            "name": "onSelectDate",
+            "type": "(date: string) => void",
+            "initial": "—",
+            "description": "Receive the activated date."
+          },
+          {
+            "name": "actions",
+            "type": "ReactNode",
+            "initial": "—",
+            "description": "Controls beside the summary."
+          },
+          {
+            "name": "footer",
+            "type": "ReactNode",
+            "initial": "—",
+            "description": "Details below the grid."
+          },
+          {
+            "name": "cellSize",
+            "type": "number",
+            "initial": "Automatic",
+            "description": "Cell width and height clamped to 9–15 pixels."
+          },
+          {
+            "name": "cellRadius",
+            "type": "number",
+            "initial": "2",
+            "description": "Cell rounding in pixels."
+          },
+          {
+            "name": "showMonths",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Display month labels."
+          },
+          {
+            "name": "showWeekdays",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Display weekday labels."
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Display the interactive intensity key."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "en-US",
+            "description": "Locale used for dates and counts."
+          },
+          {
+            "name": "translate",
+            "type": "(message: string) => string",
+            "initial": "Identity",
+            "description": "Localize interface text and accessible labels."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Class on the card."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/activity-heatmap/activity-heatmap.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/activity-heatmap/activity-heatmap.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/activity-heatmap/activity-heatmap.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/activity-heatmap/activity-heatmap.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "alert",
+      "type": "registry:component",
+      "title": "UILeap Alert",
+      "description": "Show a persistent inline message that changes with the task and collapses when dismissed.",
+      "categories": [
+        "Notifications"
+      ],
+      "docs": "Read https://uileap.dev/components/alert/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Notifications",
+          "alert"
+        ],
+        "docs": "https://uileap.dev/components/alert",
+        "markdown": "https://uileap.dev/components/alert/markdown",
+        "whenToUse": "Keep a warning visible near the affected content until the user resolves it.",
+        "whenNotToUse": "Use a toast for brief feedback or a dialog for decisions that block the task.",
+        "keyboard": "Tab — Focus an action or the dismiss button. Enter / Space — Activate the focused button.",
+        "motion": "The icon scales into place, the title rises and the description fades. A spring adjusts height. Reduced motion uses brief fades.",
+        "accessibility": "Danger uses alert for urgent interruptions. Other tones use status. Only current text is announced. Return focus to a persistent control after dismissal.",
+        "performance": "One ResizeObserver measures the visible content and disconnects on close.",
+        "responsive": "Text wraps, with actions moving below the message in compact containers.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "initial": "Required",
+            "description": "Short status or action."
+          },
+          {
+            "name": "tone",
+            "type": "info | success | warning | danger | neutral",
+            "initial": "info",
+            "description": "Semantic icon and announcement priority."
+          },
+          {
+            "name": "appearance",
+            "type": "surface | tinted",
+            "initial": "surface",
+            "description": "Neutral or softly tinted background."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "initial": "—",
+            "description": "Details or recovery instructions."
+          },
+          {
+            "name": "action",
+            "type": "ReactNode",
+            "initial": "—",
+            "description": "Optional recovery control."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "initial": "Uncontrolled",
+            "description": "Pass true or false to own visibility."
+          },
+          {
+            "name": "onDismiss",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Enables dismissal. Fires immediately when controlled and after collapse otherwise."
+          },
+          {
+            "name": "dismissLabel",
+            "type": "string",
+            "initial": "Dismiss + title",
+            "description": "Accessible dismissal label."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Class on the message."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/alert/alert.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/alert/alert.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/alert/alert.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/alert/alert.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "animated-counter",
+      "type": "registry:component",
+      "title": "UILeap Animated counter",
+      "description": "Roll each digit as a total changes, including carries, decimals and thousands separators.",
+      "categories": [
+        "Charts"
+      ],
+      "docs": "Read https://uileap.dev/components/animated-counter/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Charts",
+          "animated-counter"
+        ],
+        "docs": "https://uileap.dev/components/animated-counter",
+        "markdown": "https://uileap.dev/components/animated-counter/markdown",
+        "whenToUse": "Show changing response counts, balances or other standalone totals.",
+        "whenNotToUse": "Use plain formatted text in dense tables or when comparing many values.",
+        "keyboard": "Tab — Focus the external control in the example. Enter / Space — Activate the focused control.",
+        "motion": "Increasing values roll up and decreasing values roll down. Columns enter and leave as digit counts change. Reduced motion switches immediately.",
+        "accessibility": "One formatted value is exposed to assistive technology. Animated digits are hidden. Add a polite live region only for updates worth announcing.",
+        "performance": "Each digit uses a wheel. Limit simultaneous counters and use simple text for large lists.",
+        "responsive": "The counter sizes to its content. Choose a smaller size for long totals in narrow containers.",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "initial": "Required",
+            "description": "The current numeric total."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Context shown above the value."
+          },
+          {
+            "name": "prefix",
+            "type": "string",
+            "initial": "—",
+            "description": "Text before the number."
+          },
+          {
+            "name": "suffix",
+            "type": "string",
+            "initial": "—",
+            "description": "Text following the number."
+          },
+          {
+            "name": "decimals",
+            "type": "number",
+            "initial": "0",
+            "description": "Fixed decimal places from 0 to 6."
+          },
+          {
+            "name": "animateOnView",
+            "type": "boolean",
+            "initial": "false",
+            "description": "Roll from zero once at 60% visibility."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "en-US",
+            "description": "Locale for grouping, digits and decimal separators."
+          },
+          {
+            "name": "size",
+            "type": "sm | md | lg | xl",
+            "initial": "md",
+            "description": "Display scale."
+          },
+          {
+            "name": "align",
+            "type": "start | center",
+            "initial": "center",
+            "description": "Align the number with its label."
+          },
+          {
+            "name": "showDelta",
+            "type": "boolean",
+            "initial": "false",
+            "description": "Briefly show the signed difference after an update."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Class on the root."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/animated-counter/animated-counter.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/animated-counter/animated-counter.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/animated-counter/animated-counter.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/animated-counter/animated-counter.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "announcement-bar",
+      "type": "registry:component",
+      "title": "UILeap Announcement bar",
+      "description": "Rotate short announcements with optional actions, countdowns and remembered dismissal.",
+      "categories": [
+        "Notifications"
+      ],
+      "docs": "Read https://uileap.dev/components/announcement-bar/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Notifications",
+          "announcement-bar"
+        ],
+        "docs": "https://uileap.dev/components/announcement-bar",
+        "markdown": "https://uileap.dev/components/announcement-bar/markdown",
+        "whenToUse": "Share releases or limited-time events above a page.",
+        "whenNotToUse": "Keep critical errors and required decisions in the relevant workflow.",
+        "keyboard": "Tab — Move among controls and pause rotation. Enter / Space — Activate a button. Enter — Follow a link.",
+        "motion": "Slides move vertically and the bar collapses on dismissal. Reduced motion disables automatic rotation and rolling digits.",
+        "accessibility": "Automatic changes stay silent. Focus and hover pause playback. A timer exposes remaining time without announcing every second.",
+        "performance": "The progress ring uses a motion value. Hidden tabs suspend rotation and the visible countdown uses wall time.",
+        "responsive": "Controls move below the message in containers up to 560px wide.",
+        "props": [
+          {
+            "name": "messages",
+            "type": "Announcement[]",
+            "initial": "Required",
+            "description": "Unique id, message, optional badge, action and countdown."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "initial": "—",
+            "description": "Remember dismissal locally by campaign in uncontrolled mode."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Control visibility."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Initial visibility."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "initial": "—",
+            "description": "Receive dismissal."
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "initial": "—",
+            "description": "Controlled slide."
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "initial": "0",
+            "description": "Initial slide."
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "initial": "—",
+            "description": "Receive requests to change slides."
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "initial": "6000",
+            "description": "Milliseconds per slide, minimum 1500."
+          },
+          {
+            "name": "autoPlay",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Rotate when idle."
+          },
+          {
+            "name": "controls",
+            "type": "boolean",
+            "initial": "false",
+            "description": "Show navigation and pause when rotating."
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Show close button."
+          },
+          {
+            "name": "tone",
+            "type": "neutral | inverted | accent",
+            "initial": "neutral",
+            "description": "Surface treatment."
+          },
+          {
+            "name": "onAction",
+            "type": "(item: Announcement) => void",
+            "initial": "—",
+            "description": "Runs after action.onClick."
+          },
+          {
+            "name": "onCountdownEnd",
+            "type": "(item: Announcement) => void",
+            "initial": "—",
+            "description": "Once per displayed deadline, including on return to an expired slide."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Announcements",
+            "description": "Accessible region name."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Root class."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/announcement-bar/announcement-bar.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/announcement-bar/announcement-bar.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/announcement-bar/announcement-bar.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/announcement-bar/announcement-bar.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "color-picker",
+      "type": "registry:component",
+      "title": "UILeap Color picker",
+      "description": "Choose a color and inspect its contrast.",
+      "categories": [
+        "Pickers"
+      ],
+      "docs": "Read https://uileap.dev/components/color-picker/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Pickers",
+          "color-picker"
+        ],
+        "docs": "https://uileap.dev/components/color-picker",
+        "markdown": "https://uileap.dev/components/color-picker/markdown",
+        "whenToUse": "Choose a color and inspect its contrast.",
+        "whenNotToUse": "Use named tokens when only fixed brand colors are allowed.",
+        "keyboard": "Alt + Left / Right — Move the focused swatch. Delete / Backspace — Remove the focused swatch. Escape — Discard an edit or close the picker.",
+        "motion": "The color picker uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Drag saved swatches to reorder or use Alt with the arrow keys. Keep the text field available when screen sampling is unsupported.",
+        "performance": "Keep hue updates local and defer network saves.",
+        "responsive": "Check the contrast readout and swatches at narrow widths.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "initial": "—",
+            "description": "Controlled color in hex, rgb(), hsl(), or oklch()."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "initial": "—",
+            "description": "Initial uncontrolled color. Defaults to `\"#2F6BFF\"`."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(hex: string) => void",
+            "initial": "—",
+            "description": "Called with uppercase hex (`#RRGGBB`, or `#RRGGBBAA` when alpha < 1)."
+          },
+          {
+            "name": "background",
+            "type": "string",
+            "initial": "—",
+            "description": "Background color used for the WCAG contrast readout. Defaults to `\"#FFFFFF\"`."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Swatch label (e.g. \"Accent\"). Defaults to `\"Color\"`."
+          },
+          {
+            "name": "swatches",
+            "type": "ColorSwatch[]",
+            "initial": "—",
+            "description": "Controlled saved swatches."
+          },
+          {
+            "name": "defaultSwatches",
+            "type": "ColorSwatch[]",
+            "initial": "—",
+            "description": "Initial uncontrolled saved swatches."
+          },
+          {
+            "name": "onSwatchesChange",
+            "type": "(swatches: ColorSwatch[]) => void",
+            "initial": "—",
+            "description": "Called when swatches are added, reordered, or removed."
+          },
+          {
+            "name": "maxSwatches",
+            "type": "number",
+            "initial": "—",
+            "description": "Maximum saved swatches before dropping the oldest. Defaults to `7`."
+          },
+          {
+            "name": "defaultFormat",
+            "type": "ColorFormat",
+            "initial": "—",
+            "description": "Initial display format in the text field. Defaults to `\"hex\"`."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional root class name."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/color-picker/color-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/color-picker/color-picker.tsx"
+        },
+        {
+          "path": "ui/free/field.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/field.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/field.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/field.module.css"
+        },
+        {
+          "path": "ui/free/color-picker/color-picker.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/color-picker/color-picker.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "date-range-picker",
+      "type": "registry:component",
+      "title": "UILeap Date range picker",
+      "description": "Select a reporting interval using presets or two dates.",
+      "categories": [
+        "Pickers"
+      ],
+      "docs": "Read https://uileap.dev/components/date-range-picker/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Pickers",
+          "date-range-picker"
+        ],
+        "docs": "https://uileap.dev/components/date-range-picker",
+        "markdown": "https://uileap.dev/components/date-range-picker/markdown",
+        "whenToUse": "Select a reporting interval using presets or two dates.",
+        "whenNotToUse": "Use one date field for a deadline.",
+        "keyboard": "Arrow keys — Move by day or week. Home / End — Move to a week boundary. Page Up / Page Down — Move by month. Hold Shift to move by year. Enter / Space — Select an endpoint. Escape — Cancel and return to the trigger.",
+        "motion": "The date range picker uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep both dates visible before applying the filter. Check the date range picker with a screen reader.",
+        "performance": "Fetch results after committing the range.",
+        "responsive": "Keep presets and the Apply action inside the viewport.",
+        "props": [
+          {
+            "name": "value",
+            "type": "DateRange | null",
+            "initial": "—",
+            "description": "Controlled selected range (inclusive). Pass null for empty."
+          },
+          {
+            "name": "defaultValue",
+            "type": "DateRange | null",
+            "initial": "—",
+            "description": "Uncontrolled initial range."
+          },
+          {
+            "name": "onChange",
+            "type": "(range: DateRange) => void",
+            "initial": "—",
+            "description": "Fired when the user clicks Apply."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible name for trigger and dialog."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "initial": "—",
+            "description": "Trigger text when no range is selected."
+          },
+          {
+            "name": "presets",
+            "type": "DateRangePreset[]",
+            "initial": "—",
+            "description": "Shortcut presets list."
+          },
+          {
+            "name": "minDate",
+            "type": "Date",
+            "initial": "—",
+            "description": "Earliest selectable day (inclusive)."
+          },
+          {
+            "name": "maxDate",
+            "type": "Date",
+            "initial": "—",
+            "description": "Latest selectable day (inclusive)."
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "0 | 1",
+            "initial": "—",
+            "description": "First day of week: 0 = Sunday, 1 = Monday."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "—",
+            "description": "Formatting locale."
+          },
+          {
+            "name": "months",
+            "type": "\"auto\" | 1 | 2",
+            "initial": "—",
+            "description": "Force 1 or 2 months, or \"auto\" (2 months when width >= 712px)."
+          },
+          {
+            "name": "boundary",
+            "type": "() => HTMLElement | null",
+            "initial": "—",
+            "description": "Optional bounding element for clamping popover position."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Extra CSS class on root element."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/date-range-picker/date-range-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/date-range-picker/date-range-picker.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/date-range-picker/date-range-picker.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/date-range-picker/date-range-picker.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "chat-thread",
+      "type": "registry:component",
+      "title": "UILeap Chat thread",
+      "description": "Read and reply to a team conversation.",
+      "categories": [
+        "Activity"
+      ],
+      "docs": "Read https://uileap.dev/components/chat-thread/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Activity",
+          "chat-thread"
+        ],
+        "docs": "https://uileap.dev/components/chat-thread",
+        "markdown": "https://uileap.dev/components/chat-thread/markdown",
+        "whenToUse": "Read and reply to a team conversation.",
+        "whenNotToUse": "Keep the message transport in the application.",
+        "keyboard": "Tab — Focus the next available control. Enter — Send the draft. Shift + Enter — Insert a line break.",
+        "motion": "The chat thread uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Group adjacent replies without losing the speaker. Check the chat thread with a screen reader.",
+        "performance": "Page older messages and preserve the reading position.",
+        "responsive": "Allow long messages to wrap above the composer.",
+        "props": [
+          {
+            "name": "participants",
+            "type": "ChatParticipant[]",
+            "initial": "Required",
+            "description": "participants"
+          },
+          {
+            "name": "currentUserId",
+            "type": "string",
+            "initial": "Required",
+            "description": "current user id"
+          },
+          {
+            "name": "messages",
+            "type": "ChatMessage[]",
+            "initial": "—",
+            "description": "messages"
+          },
+          {
+            "name": "defaultMessages",
+            "type": "ChatMessage[]",
+            "initial": "—",
+            "description": "default messages"
+          },
+          {
+            "name": "typing",
+            "type": "string[]",
+            "initial": "—",
+            "description": "typing"
+          },
+          {
+            "name": "readBy",
+            "type": "Record<string, string>",
+            "initial": "—",
+            "description": "read by"
+          },
+          {
+            "name": "onSend",
+            "type": "(draft: ChatDraft) => void | Promise<void>",
+            "initial": "—",
+            "description": "Resolve after delivery or reject to display a failed message in uncontrolled mode."
+          },
+          {
+            "name": "onReact",
+            "type": "(messageId: string, emoji: string) => void",
+            "initial": "—",
+            "description": "on react"
+          },
+          {
+            "name": "onRetry",
+            "type": "(messageId: string) => void",
+            "initial": "—",
+            "description": "Retry a failed controlled message or a preloaded message by id."
+          },
+          {
+            "name": "reactions",
+            "type": "string[]",
+            "initial": "—",
+            "description": "reactions"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "initial": "—",
+            "description": "placeholder"
+          },
+          {
+            "name": "composer",
+            "type": "boolean",
+            "initial": "—",
+            "description": "composer"
+          },
+          {
+            "name": "allowAttachments",
+            "type": "boolean",
+            "initial": "—",
+            "description": "allow attachments"
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "initial": "—",
+            "description": "accept"
+          },
+          {
+            "name": "groupWindow",
+            "type": "number",
+            "initial": "—",
+            "description": "group window"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "—",
+            "description": "locale"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "label"
+          },
+          {
+            "name": "labels",
+            "type": "ChatThreadLabels",
+            "initial": "—",
+            "description": "labels"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          },
+          {
+            "name": "onSendError",
+            "type": "(error: unknown, draft: ChatDraft) => void",
+            "initial": "—",
+            "description": "Receive errors thrown or rejected by onSend."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/chat-thread/chat-thread.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/chat-thread/chat-thread.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/field.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/field.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/field.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/field.module.css"
+        },
+        {
+          "path": "ui/free/chat-thread/chat-thread.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/chat-thread/chat-thread.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "filter-toolbar",
+      "type": "registry:component",
+      "title": "UILeap Filter toolbar",
+      "description": "Search a list and remove active filters.",
+      "categories": [
+        "Tables"
+      ],
+      "docs": "Read https://uileap.dev/components/filter-toolbar/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Tables",
+          "filter-toolbar"
+        ],
+        "docs": "https://uileap.dev/components/filter-toolbar",
+        "markdown": "https://uileap.dev/components/filter-toolbar/markdown",
+        "whenToUse": "Search a list and remove active filters.",
+        "whenNotToUse": "Use a filter panel for complex conditions.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The filter toolbar uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Let people remove one filter without losing the rest. Check the filter toolbar with a screen reader.",
+        "performance": "Batch query updates when clearing several filters.",
+        "responsive": "Allow filter chips to wrap while keeping Reset visible.",
+        "props": [
+          {
+            "name": "query",
+            "type": "string",
+            "initial": "—",
+            "description": "query"
+          },
+          {
+            "name": "onQueryChange",
+            "type": "(value: string) => void",
+            "initial": "—",
+            "description": "on query change"
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "initial": "—",
+            "description": "search placeholder"
+          },
+          {
+            "name": "filters",
+            "type": "ActiveFilter[]",
+            "initial": "—",
+            "description": "filters"
+          },
+          {
+            "name": "onRemove",
+            "type": "(id: string) => void",
+            "initial": "—",
+            "description": "on remove"
+          },
+          {
+            "name": "onReset",
+            "type": "() => void",
+            "initial": "—",
+            "description": "on reset"
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "children"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          },
+          {
+            "name": "addFilter",
+            "type": "FilterToolbarProps[\"addFilter\"]",
+            "initial": "—",
+            "description": "Group values by field and return a new filter through onAdd. Give each option a unique id."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/filter-toolbar/filter-toolbar.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/filter-toolbar/filter-toolbar.tsx"
+        },
+        {
+          "path": "ui/free/field.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/field.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/field.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/field.module.css"
+        },
+        {
+          "path": "ui/free/filter-toolbar/filter-toolbar.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/filter-toolbar/filter-toolbar.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "file-dropzone",
+      "type": "registry:component",
+      "title": "UILeap File dropzone",
+      "description": "Choose local files before upload.",
+      "categories": [
+        "Editors"
+      ],
+      "docs": "Read https://uileap.dev/components/file-dropzone/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Editors",
+          "file-dropzone"
+        ],
+        "docs": "https://uileap.dev/components/file-dropzone",
+        "markdown": "https://uileap.dev/components/file-dropzone/markdown",
+        "whenToUse": "Choose local files before upload.",
+        "whenNotToUse": "Keep server-side validation and storage in the application.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The file dropzone uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Show accepted files before sending them. Check the file dropzone with a screen reader.",
+        "performance": "Release object URLs when files are removed.",
+        "responsive": "Wrap long filenames and keep Remove reachable.",
+        "props": [
+          {
+            "name": "accept",
+            "type": "string",
+            "initial": "—",
+            "description": "accept"
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "initial": "—",
+            "description": "multiple"
+          },
+          {
+            "name": "maxFiles",
+            "type": "number",
+            "initial": "—",
+            "description": "max files"
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "initial": "—",
+            "description": "max size"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "label"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "initial": "—",
+            "description": "description"
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "initial": "—",
+            "description": "note"
+          },
+          {
+            "name": "dropLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "drop label"
+          },
+          {
+            "name": "defaultItems",
+            "type": "FileDropzoneItem[]",
+            "initial": "—",
+            "description": "default items"
+          },
+          {
+            "name": "listPlacement",
+            "type": "\"below\" | \"inside\"",
+            "initial": "—",
+            "description": "list placement"
+          },
+          {
+            "name": "compactAt",
+            "type": "number",
+            "initial": "—",
+            "description": "compact at"
+          },
+          {
+            "name": "onFilesChange",
+            "type": "(files: File[]) => void",
+            "initial": "—",
+            "description": "on files change"
+          },
+          {
+            "name": "onUpload",
+            "type": "(item: FileDropzoneItem, options: FileDropzoneUpload) => Promise<void>",
+            "initial": "—",
+            "description": "on upload"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "ui/free/file-dropzone/file-dropzone.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/file-dropzone/file-dropzone.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/file-dropzone/file-dropzone.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/file-dropzone/file-dropzone.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "brush-chart",
+      "type": "registry:component",
+      "title": "UILeap Brush chart",
+      "description": "Focus on a date window inside a longer series.",
+      "categories": [
+        "Charts"
+      ],
+      "docs": "Read https://uileap.dev/components/brush-chart/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Charts",
+          "brush-chart"
+        ],
+        "docs": "https://uileap.dev/components/brush-chart",
+        "markdown": "https://uileap.dev/components/brush-chart/markdown",
+        "whenToUse": "Focus on a date window inside a longer series.",
+        "whenNotToUse": "Use a date picker for exact typed dates.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The brush chart uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Show the full series while the selected period changes. Check the brush chart with a screen reader.",
+        "performance": "Debounce requests that depend on the selected interval.",
+        "responsive": "Leave room for both drag handles and the date tooltip.",
+        "props": [
+          {
+            "name": "data",
+            "type": "readonly BrushChartDatum[]",
+            "initial": "Required",
+            "description": "Ascending time-series points."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Accessible chart name for assistive technologies."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "initial": "—",
+            "description": "Unit suffix appended after formatted values in tooltips and table cells."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "initial": "—",
+            "description": "Custom value formatter for tooltip and accessible table."
+          },
+          {
+            "name": "formatTick",
+            "type": "(value: number) => string",
+            "initial": "—",
+            "description": "Custom Y-axis tick formatter. Defaults to compact notation (e.g. 10K)."
+          },
+          {
+            "name": "formatDate",
+            "type": "(date: Date) => string",
+            "initial": "—",
+            "description": "Custom date formatter for tooltip and screen-reader announcements."
+          },
+          {
+            "name": "annotations",
+            "type": "readonly BrushChartAnnotation[]",
+            "initial": "—",
+            "description": "Optional event markers drawn across the main plot and overview strip."
+          },
+          {
+            "name": "range",
+            "type": "[number, number]",
+            "initial": "—",
+            "description": "Controlled brush window as [startMs, endMs]."
+          },
+          {
+            "name": "defaultRange",
+            "type": "[number, number]",
+            "initial": "—",
+            "description": "Initial uncontrolled window as [startMs, endMs]. Defaults to full series."
+          },
+          {
+            "name": "onRangeChange",
+            "type": "(range: [number, number]) => void",
+            "initial": "—",
+            "description": "Called whenever the brush window changes via drag, resize, keyboard, or reset."
+          },
+          {
+            "name": "minSpan",
+            "type": "number",
+            "initial": "—",
+            "description": "Minimum allowed window span in milliseconds. Defaults to 7 days."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "initial": "—",
+            "description": "Main plot height in pixels. Defaults to 240."
+          },
+          {
+            "name": "overviewHeight",
+            "type": "number",
+            "initial": "—",
+            "description": "Overview brush strip height in pixels. Defaults to 52."
+          },
+          {
+            "name": "showTrendBand",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Toggle 7-point rolling mean & min/max envelope on wide spans. Defaults to true."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Placeholder copy when fewer than two points are provided."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Extra className applied to the outer <figure>."
+          }
+        ]
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "path": "ui/free/brush-chart/brush-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/brush-chart/brush-chart.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/brush-chart/brush-chart.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/brush-chart/brush-chart.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "expanding-button-group",
+      "type": "registry:component",
+      "title": "UILeap Expanding button group",
+      "description": "Reveal a compact action label on demand.",
+      "categories": [
+        "Buttons"
+      ],
+      "docs": "Read https://uileap.dev/components/expanding-button-group/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Buttons",
+          "expanding-button-group"
+        ],
+        "docs": "https://uileap.dev/components/expanding-button-group",
+        "markdown": "https://uileap.dev/components/expanding-button-group/markdown",
+        "whenToUse": "Reveal a compact action label on demand.",
+        "whenNotToUse": "Keep destructive actions explicit.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The expanding button group uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Give each icon an accessible name. Check the expanding button group with a screen reader.",
+        "performance": "Give each command a stable identifier.",
+        "responsive": "Leave room for the active action label next to the icons.",
+        "props": [
+          {
+            "name": "items",
+            "type": "ExpandingButtonItem[]",
+            "initial": "Required",
+            "description": "items"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "label"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "initial": "—",
+            "description": "size"
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "string | null",
+            "initial": "—",
+            "description": "default expanded"
+          },
+          {
+            "name": "onAction",
+            "type": "(id: string) => void",
+            "initial": "—",
+            "description": "on action"
+          },
+          {
+            "name": "confirmDuration",
+            "type": "number",
+            "initial": "—",
+            "description": "confirm duration"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "initial": "—",
+            "description": "style"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/expanding-button-group/expanding-button-group.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/expanding-button-group/expanding-button-group.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/expanding-button-group/expanding-button-group.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/expanding-button-group/expanding-button-group.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "avatar",
+      "type": "registry:component",
+      "title": "UILeap Avatar",
+      "description": "Show initials and presence when a profile image is unavailable.",
+      "categories": [
+        "Identity"
+      ],
+      "docs": "Read https://uileap.dev/components/avatar/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Identity",
+          "avatar"
+        ],
+        "docs": "https://uileap.dev/components/avatar",
+        "markdown": "https://uileap.dev/components/avatar/markdown",
+        "whenToUse": "Show initials and presence when a profile image is unavailable.",
+        "whenNotToUse": "Do not rely on a status dot alone.",
+        "keyboard": "None — The display itself does not capture keyboard input.",
+        "motion": "The avatar uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep the person's name available when the image fails. Check the avatar with a screen reader.",
+        "performance": "Serve a thumbnail close to the displayed size.",
+        "responsive": "Keep the presence dot inside the avatar bounds at small sizes.",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "initial": "Required",
+            "description": "Full name used for the accessible label and fallback initials."
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional image URL. Falls back to initials when omitted or on load error."
+          },
+          {
+            "name": "size",
+            "type": "AvatarSize",
+            "initial": "—",
+            "description": "Diameter preset: sm (28px), md (36px), lg (48px), or xl (88px). Defaults to \"md\"."
+          },
+          {
+            "name": "status",
+            "type": "AvatarStatus",
+            "initial": "—",
+            "description": "Optional presence indicator rendered at the bottom-right edge."
+          },
+          {
+            "name": "shape",
+            "type": "AvatarShape",
+            "initial": "—",
+            "description": "Outer silhouette geometry. Defaults to \"circle\"."
+          },
+          {
+            "name": "fallbackTone",
+            "type": "AvatarFallbackTone",
+            "initial": "—",
+            "description": "Background style for initials fallback. Defaults to \"tinted\"."
+          },
+          {
+            "name": "imageComponent",
+            "type": "React.ElementType",
+            "initial": "—",
+            "description": "Optional custom image component (e.g. next/image)."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/avatar/avatar.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/avatar/avatar.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/avatar/avatar.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/avatar/avatar.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "avatar-group",
+      "type": "registry:component",
+      "title": "UILeap Avatar group",
+      "description": "Show who shares a document in limited space.",
+      "categories": [
+        "Identity"
+      ],
+      "docs": "Read https://uileap.dev/components/avatar-group/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Identity",
+          "avatar-group"
+        ],
+        "docs": "https://uileap.dev/components/avatar-group",
+        "markdown": "https://uileap.dev/components/avatar-group/markdown",
+        "whenToUse": "Show who shares a document in limited space.",
+        "whenNotToUse": "Use a list when all members need equal visibility.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The avatar group uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep the member count accurate when names collapse. Check the avatar group with a screen reader.",
+        "performance": "Give members stable identifiers when the list changes.",
+        "responsive": "Reduce the visible member count before avatars collide.",
+        "props": [
+          {
+            "name": "members",
+            "type": "AvatarGroupMember[]",
+            "initial": "Required",
+            "description": "Ordered list of members to display. Names must be unique."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "initial": "—",
+            "description": "Maximum visible avatars before folding remaining into the +N badge. Defaults to 4."
+          },
+          {
+            "name": "size",
+            "type": "AvatarGroupSize",
+            "initial": "—",
+            "description": "Size passed to every avatar and the overflow badge. Defaults to \"md\"."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible name for the group and overflow badge. Defaults to \"Team members\"."
+          },
+          {
+            "name": "expandOnHover",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Gently fans out overlapping avatars on pointer hover. Defaults to false."
+          },
+          {
+            "name": "interactiveOverflow",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Allows clicking the +N overflow badge to inspect hidden members in a popover."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/avatar-group/avatar-group.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/avatar-group/avatar-group.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/avatar/avatar.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/avatar/avatar.tsx"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/avatar/avatar.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/avatar/avatar.module.css"
+        },
+        {
+          "path": "ui/free/avatar-group/avatar-group.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/avatar-group/avatar-group.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "badge",
+      "type": "registry:component",
+      "title": "UILeap Badge",
+      "description": "Distinguish a published item from a draft.",
+      "categories": [
+        "Identity"
+      ],
+      "docs": "Read https://uileap.dev/components/badge/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Identity",
+          "badge"
+        ],
+        "docs": "https://uileap.dev/components/badge",
+        "markdown": "https://uileap.dev/components/badge/markdown",
+        "whenToUse": "Distinguish a published item from a draft.",
+        "whenNotToUse": "Use a control for an action.",
+        "keyboard": "None — The display itself does not capture keyboard input.",
+        "motion": "The badge uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Name the status even when the color changes. Check the badge with a screen reader.",
+        "performance": "Derive the tone and label from the same status value.",
+        "responsive": "Let the label wrap before truncating a status.",
+        "props": [
+          {
+            "name": "tone",
+            "type": "BadgeTone",
+            "initial": "—",
+            "description": "Semantic status role. Overridden when `color` is provided. Defaults to \"neutral\"."
+          },
+          {
+            "name": "color",
+            "type": "BadgeColor",
+            "initial": "—",
+            "description": "Categorical accent color from UILeap's palette (overrides `tone`)."
+          },
+          {
+            "name": "size",
+            "type": "BadgeSize",
+            "initial": "—",
+            "description": "Visual height preset: sm (20px), md (24px), or lg (28px). Defaults to \"md\"."
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Leading icon element (auto-sized to 12/14/16px). Overrides `dot`."
+          },
+          {
+            "name": "dot",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Renders a leading status dot when `icon` is not provided."
+          },
+          {
+            "name": "pulse",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Adds a subtle pulsing ring to the leading status dot (disabled under reduced motion)."
+          },
+          {
+            "name": "outline",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Hairline tinted border instead of soft filled background."
+          },
+          {
+            "name": "pill",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Full capsule border radius instead of subtle 5/6/7px corners."
+          },
+          {
+            "name": "onDismiss",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Optional dismiss callback; renders a trailing close button when provided."
+          },
+          {
+            "name": "dismissLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible label for the dismiss button. Defaults to \"Remove\"."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "children"
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/badge/badge.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/badge/badge.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/badge/badge.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/badge/badge.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "bar-chart",
+      "type": "registry:component",
+      "title": "UILeap Bar chart",
+      "description": "Compare discrete totals over a short period.",
+      "categories": [
+        "Charts"
+      ],
+      "docs": "Read https://uileap.dev/components/bar-chart/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Charts",
+          "bar-chart"
+        ],
+        "docs": "https://uileap.dev/components/bar-chart",
+        "markdown": "https://uileap.dev/components/bar-chart/markdown",
+        "whenToUse": "Compare discrete totals over a short period.",
+        "whenNotToUse": "Use a line for a continuous trend.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The bar chart uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Expose the precise value behind each bar. Check the bar chart with a screen reader.",
+        "performance": "Aggregate dense data into readable intervals before plotting.",
+        "responsive": "Use short axis labels and retain full day names for inspection.",
+        "props": [
+          {
+            "name": "data",
+            "type": "BarChartDatum[]",
+            "initial": "Required",
+            "description": "Ordered array of bars to render."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Metric title displayed in the header (e.g. \"Active minutes\")."
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "initial": "Required",
+            "description": "Date range subtitle shown beneath the headline value at rest."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional unit appended to values (e.g. \"min\", \"req\", \"h\")."
+          },
+          {
+            "name": "averageLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Headline caption at rest. Defaults to \"Daily average\"."
+          },
+          {
+            "name": "valueLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Headline caption while scrubbing a bar. Defaults to \"Total\"."
+          },
+          {
+            "name": "categoryLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "First column header in the screen-reader data table. Defaults to \"Day\"."
+          },
+          {
+            "name": "showAverage",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Draws a horizontal dashed average reference line. Defaults to true."
+          },
+          {
+            "name": "goal",
+            "type": "number",
+            "initial": "—",
+            "description": "Optional target/goal reference value drawn as a subtle secondary dashed line."
+          },
+          {
+            "name": "goalLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Label for the optional goal line. Defaults to \"Goal\"."
+          },
+          {
+            "name": "highlightPeak",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Highlights the highest bar with a subtle top marker at rest."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "initial": "—",
+            "description": "Plot area height in pixels. Defaults to 176."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "initial": "—",
+            "description": "Optional custom value formatter. Defaults to Intl.NumberFormat."
+          },
+          {
+            "name": "headerAction",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Optional slot rendered on the right side of the header (e.g. Week / Month toggle)."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/bar-chart/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/bar-chart/bar-chart.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/bar-chart/bar-chart.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/bar-chart/bar-chart.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "billing-toggle",
+      "type": "registry:component",
+      "title": "UILeap Billing toggle",
+      "description": "Compare prices across billing periods.",
+      "categories": [
+        "Toggles"
+      ],
+      "docs": "Read https://uileap.dev/components/billing-toggle/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Toggles",
+          "billing-toggle"
+        ],
+        "docs": "https://uileap.dev/components/billing-toggle",
+        "markdown": "https://uileap.dev/components/billing-toggle/markdown",
+        "whenToUse": "Compare prices across billing periods.",
+        "whenNotToUse": "Keep plan selection separate from payment confirmation.",
+        "keyboard": "Tab — Focus the next available control. Arrow keys — Move to a neighboring value.",
+        "motion": "The billing toggle uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Show the charge interval alongside the price. Check the billing toggle with a screen reader.",
+        "performance": "Update the amount and billing caption together.",
+        "responsive": "Keep both billing periods visible with the price.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "initial": "Required",
+            "description": "Currently selected option value (controlled)."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "initial": "Required",
+            "description": "Called when the user clicks or navigates to a different option."
+          },
+          {
+            "name": "options",
+            "type": "readonly BillingToggleOption[]",
+            "initial": "—",
+            "description": "Ordered list of billing intervals. Defaults to Monthly and Yearly (Save 20%)."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible name for the radiogroup."
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"lg\"",
+            "initial": "—",
+            "description": "Visual height & typography scale."
+          },
+          {
+            "name": "variant",
+            "type": "\"pill\" | \"segmented\"",
+            "initial": "—",
+            "description": "Container corner style."
+          },
+          {
+            "name": "fullWidth",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Stretch options evenly across the full container width."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional extra className on the radiogroup root."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/billing-toggle/billing-toggle.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/billing-toggle/billing-toggle.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/billing-toggle/billing-toggle.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/billing-toggle/billing-toggle.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "breadcrumb",
+      "type": "registry:component",
+      "title": "UILeap Breadcrumb",
+      "description": "Navigate back through a hierarchy.",
+      "categories": [
+        "Navigation"
+      ],
+      "docs": "Read https://uileap.dev/components/breadcrumb/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Navigation",
+          "breadcrumb"
+        ],
+        "docs": "https://uileap.dev/components/breadcrumb",
+        "markdown": "https://uileap.dev/components/breadcrumb/markdown",
+        "whenToUse": "Navigate back through a hierarchy.",
+        "whenNotToUse": "Use tabs for views at the same level.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The breadcrumb uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Leave the current page out of the tab order. Check the breadcrumb with a screen reader.",
+        "performance": "Build the path from the active route instead of fetching each level.",
+        "responsive": "Keep the current folder visible when collapsing ancestors.",
+        "props": [
+          {
+            "name": "items",
+            "type": "readonly BreadcrumbItem[]",
+            "initial": "Required",
+            "description": "Ordered path from root to the current page."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible name for the <nav> landmark. Defaults to \"Breadcrumb\"."
+          },
+          {
+            "name": "separator",
+            "type": "BreadcrumbSeparator",
+            "initial": "—",
+            "description": "Visual divider between segments. Defaults to \"chevron\"."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "initial": "—",
+            "description": "Text and spacing scale. Defaults to \"md\"."
+          },
+          {
+            "name": "maxItems",
+            "type": "number",
+            "initial": "—",
+            "description": "Optional threshold above which middle ancestors collapse into an expandable ellipsis."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional extra className on the <nav> root."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/breadcrumb/breadcrumb.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/breadcrumb/breadcrumb.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/breadcrumb/breadcrumb.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/breadcrumb/breadcrumb.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "calendar",
+      "type": "registry:component",
+      "title": "UILeap Calendar",
+      "description": "Pick a day with the month always in view.",
+      "categories": [
+        "Pickers"
+      ],
+      "docs": "Read https://uileap.dev/components/calendar/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Pickers",
+          "calendar"
+        ],
+        "docs": "https://uileap.dev/components/calendar",
+        "markdown": "https://uileap.dev/components/calendar/markdown",
+        "whenToUse": "Pick a day with the month always in view.",
+        "whenNotToUse": "Use a range picker for two endpoints.",
+        "keyboard": "Tab — Focus the next available control. Arrow keys — Move to a neighboring value.",
+        "motion": "The calendar uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep keyboard focus on a valid date after each month change. Check the calendar with a screen reader.",
+        "performance": "Keep date eligibility checks cheap for every visible cell.",
+        "responsive": "Preserve all seven columns and use short weekday headings.",
+        "props": [
+          {
+            "name": "value",
+            "type": "Date",
+            "initial": "—",
+            "description": "Selected date (controlled)."
+          },
+          {
+            "name": "onChange",
+            "type": "(date: Date) => void",
+            "initial": "—",
+            "description": "Called when the user selects a date."
+          },
+          {
+            "name": "month",
+            "type": "Date",
+            "initial": "—",
+            "description": "Controlled visible month (first day of month)."
+          },
+          {
+            "name": "onMonthChange",
+            "type": "(month: Date) => void",
+            "initial": "—",
+            "description": "Called when the visible month changes, receiving the first day of the new month."
+          },
+          {
+            "name": "minDate",
+            "type": "Date",
+            "initial": "—",
+            "description": "Earliest selectable date."
+          },
+          {
+            "name": "maxDate",
+            "type": "Date",
+            "initial": "—",
+            "description": "Latest selectable date."
+          },
+          {
+            "name": "disabledDates",
+            "type": "(date: Date) => boolean",
+            "initial": "—",
+            "description": "Predicate returning true for dates that cannot be selected."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "—",
+            "description": "BCP 47 locale tag for month, weekday, and full date labels. Defaults to \"en-US\"."
+          },
+          {
+            "name": "showToday",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Show a quick \"Today\" button in the header. Defaults to false."
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "0 | 1",
+            "initial": "—",
+            "description": "First day of week: 0 = Sunday (default), 1 = Monday."
+          },
+          {
+            "name": "showOutsideDays",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Show leading/trailing dates from adjacent months. Defaults to true."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Extra className applied to the root <section>."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/calendar/calendar.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/calendar/calendar.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/calendar/calendar.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/calendar/calendar.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "card",
+      "type": "registry:component",
+      "title": "UILeap Card",
+      "description": "Inspect a brief without leaving a list.",
+      "categories": [
+        "Cards"
+      ],
+      "docs": "Read https://uileap.dev/components/card/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Cards",
+          "card"
+        ],
+        "docs": "https://uileap.dev/components/card",
+        "markdown": "https://uileap.dev/components/card/markdown",
+        "whenToUse": "Inspect a brief without leaving a list.",
+        "whenNotToUse": "Avoid nesting buttons in a single clickable surface.",
+        "keyboard": "Tab — Focus the next available control. Escape — Dismiss the open view.",
+        "motion": "The card uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Give the expanded view a clear way back. Check the card with a screen reader.",
+        "performance": "Load expensive detail content only when needed.",
+        "responsive": "Keep the title visible when secondary details expand.",
+        "props": [
+          {
+            "name": "title",
+            "type": "React.ReactNode",
+            "initial": "Required",
+            "description": "Primary heading displayed in the card header. Becomes the Quick Look trigger when `details` is provided."
+          },
+          {
+            "name": "description",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Secondary summary line beneath the title."
+          },
+          {
+            "name": "media",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Edge-to-edge top media slot (typically an `<img>` or `<picture>`)."
+          },
+          {
+            "name": "action",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Interactive trailing action rendered in the footer (remains independently focusable)."
+          },
+          {
+            "name": "avatar",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Leading avatar rendered beside `meta` and `status` in the footer."
+          },
+          {
+            "name": "meta",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Primary byline or author label in the footer."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "initial": "—",
+            "description": "Live status line in the footer; rolls word-by-word inside `role=\"status\"` when updated."
+          },
+          {
+            "name": "details",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Expanded content revealed inside the Quick Look dialog when the title is activated."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Controlled open state for the Quick Look dialog."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Initial uncontrolled open state for the Quick Look dialog. Defaults to `false`."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "initial": "—",
+            "description": "Callback fired when the Quick Look dialog requests an open/close change."
+          },
+          {
+            "name": "elevated",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Optional UILeap surface elevation enhancement. Defaults to `false`."
+          },
+          {
+            "name": "mediaAspect",
+            "type": "CardMediaAspect",
+            "initial": "—",
+            "description": "Optional UILeap media aspect ratio preset. Defaults to `\"3/2\"`."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Optional body content rendered between description and footer."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/card/card.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/card/card.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/card/card.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/card/card.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "card-stack",
+      "type": "registry:component",
+      "title": "UILeap Card stack",
+      "description": "Review one proposal at a time.",
+      "categories": [
+        "Media"
+      ],
+      "docs": "Read https://uileap.dev/components/card-stack/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Media",
+          "card-stack"
+        ],
+        "docs": "https://uileap.dev/components/card-stack",
+        "markdown": "https://uileap.dev/components/card-stack/markdown",
+        "whenToUse": "Review one proposal at a time.",
+        "whenNotToUse": "Use a table for side-by-side comparisons.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The card stack uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Make the last decision reversible. Check the card stack with a screen reader.",
+        "performance": "Use stable item keys when reversing a decision.",
+        "responsive": "Keep decision controls accessible below the active card.",
+        "props": [
+          {
+            "name": "items",
+            "type": "T[]",
+            "initial": "Required",
+            "description": "Cards in order from top to bottom."
+          },
+          {
+            "name": "getKey",
+            "type": "(item: T) => string",
+            "initial": "Required",
+            "description": "Stable unique key extractor per item."
+          },
+          {
+            "name": "getLabel",
+            "type": "(item: T) => string",
+            "initial": "Required",
+            "description": "Short accessible name for labels and announcements (e.g. \"Lisbon\")."
+          },
+          {
+            "name": "renderCard",
+            "type": "(item: T) => React.ReactNode",
+            "initial": "Required",
+            "description": "Render function for each card's inner content."
+          },
+          {
+            "name": "onDecide",
+            "type": "(item: T, decision: CardStackDecision) => void",
+            "initial": "—",
+            "description": "Called when a card is swiped or decided via button or keyboard."
+          },
+          {
+            "name": "onUndo",
+            "type": "(item: T, decision: CardStackDecision) => void",
+            "initial": "—",
+            "description": "Called when the most recent decision is undone."
+          },
+          {
+            "name": "onReset",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Called when the deck is reset and all cards return."
+          },
+          {
+            "name": "labels",
+            "type": "CardStackLabels",
+            "initial": "—",
+            "description": "Button and drag stamp labels. Defaults to `{ left: \"Pass\", right: \"Keep\" }`."
+          },
+          {
+            "name": "outcomes",
+            "type": "CardStackLabels",
+            "initial": "—",
+            "description": "Past-tense outcome words for screen reader announcements (e.g. `{ left: \"skipped\", right: \"shortlisted\" }`)."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible name for the stack region. Defaults to `\"Cards\"`."
+          },
+          {
+            "name": "renderEmpty",
+            "type": "(reset: () => void) => React.ReactNode",
+            "initial": "—",
+            "description": "Custom empty-state renderer once all cards are decided. Defaults to a Start over button."
+          },
+          {
+            "name": "swipeThreshold",
+            "type": "number",
+            "initial": "—",
+            "description": "Optional UILeap horizontal swipe commit threshold in pixels. Defaults to `90`."
+          },
+          {
+            "name": "showProgress",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Optional UILeap compact progress counter badge. Defaults to `false`."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional root class name."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/card-stack/card-stack.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/card-stack/card-stack.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/card-stack/card-stack.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/card-stack/card-stack.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "carousel",
+      "type": "registry:component",
+      "title": "UILeap Carousel",
+      "description": "Browse ordered release notes one page at a time.",
+      "categories": [
+        "Media"
+      ],
+      "docs": "Read https://uileap.dev/components/carousel/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Media",
+          "carousel"
+        ],
+        "docs": "https://uileap.dev/components/carousel",
+        "markdown": "https://uileap.dev/components/carousel/markdown",
+        "whenToUse": "Browse ordered release notes one page at a time.",
+        "whenNotToUse": "Keep essential warnings outside a carousel.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The carousel uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Indicate the current slide and provide both directions. Check the carousel with a screen reader.",
+        "performance": "Preload the adjacent slide and size images before showing them.",
+        "responsive": "Keep navigation controls clear of slide content.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Accessible name for the carousel region."
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "initial": "Required",
+            "description": "Slides rendered in order; each direct child becomes one slide."
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "initial": "—",
+            "description": "Controlled active slide index. Pair with `onIndexChange`."
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "initial": "—",
+            "description": "Initial uncontrolled active slide index. Defaults to `0`."
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "initial": "—",
+            "description": "Called whenever the active slide index changes."
+          },
+          {
+            "name": "slideSize",
+            "type": "string",
+            "initial": "—",
+            "description": "CSS length for each slide width (container-query aware). Defaults to `\"min(80cqw, 340px)\"`."
+          },
+          {
+            "name": "slideLabel",
+            "type": "(index: number, count: number) => string",
+            "initial": "—",
+            "description": "Accessible label generator for each slide and its indicator tab."
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "initial": "—",
+            "description": "Auto-rotation dwell duration in milliseconds. Enables the play/pause control when provided."
+          },
+          {
+            "name": "autoplay",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Whether auto-rotation begins playing on mount (requires `interval`). Defaults to `false`."
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Optional UILeap loop wrap-around for Prev/Next buttons and keyboard arrows. Defaults to `false`."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional root class name."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/carousel/carousel.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/carousel/carousel.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/carousel/carousel.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/carousel/carousel.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "chip-group",
+      "type": "registry:component",
+      "title": "UILeap Chip group",
+      "description": "Combine related filters in a small space.",
+      "categories": [
+        "Selection"
+      ],
+      "docs": "Read https://uileap.dev/components/chip-group/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Selection",
+          "chip-group"
+        ],
+        "docs": "https://uileap.dev/components/chip-group",
+        "markdown": "https://uileap.dev/components/chip-group/markdown",
+        "whenToUse": "Combine related filters in a small space.",
+        "whenNotToUse": "Use a searchable picker for a long list.",
+        "keyboard": "Tab — Focus the next available control. Arrow keys — Move to a neighboring value.",
+        "motion": "The chip group uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Show selection on each individual choice. Check the chip group with a screen reader.",
+        "performance": "Store selected values by ID so filtering does not reset selection.",
+        "responsive": "Let chips wrap onto a second row with long labels.",
+        "props": [
+          {
+            "name": "options",
+            "type": "ChipOption[]",
+            "initial": "Required",
+            "description": "Ordered list of selectable chips."
+          },
+          {
+            "name": "value",
+            "type": "string[]",
+            "initial": "Required",
+            "description": "Currently selected chip values."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "initial": "Required",
+            "description": "Called with the updated selection in option order."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Accessible name of the chip group (e.g. \"Topics\")."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Allow multiple chips to be selected. Single mode still allows clearing the active chip. Defaults to `true`."
+          },
+          {
+            "name": "maxVisible",
+            "type": "number",
+            "initial": "—",
+            "description": "Maximum number of chips shown before folding the rest behind a \"+N more\" toggle. Selected chips always stay visible."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional root class name."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/chip-group/chip-group.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/chip-group/chip-group.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/chip-group/chip-group.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/chip-group/chip-group.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "code-block",
+      "type": "registry:component",
+      "title": "UILeap Code block",
+      "description": "Read and copy a formatted code sample.",
+      "categories": [
+        "Tables"
+      ],
+      "docs": "Read https://uileap.dev/components/code-block/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Tables",
+          "code-block"
+        ],
+        "docs": "https://uileap.dev/components/code-block",
+        "markdown": "https://uileap.dev/components/code-block/markdown",
+        "whenToUse": "Read and copy a formatted code sample.",
+        "whenNotToUse": "Use an editor for changing source code.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The code block uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Copy plain text without line decorations. Check the code block with a screen reader.",
+        "performance": "Avoid highlighting large files on every parent update.",
+        "responsive": "Scroll long lines inside the code area rather than the page.",
+        "props": [
+          {
+            "name": "code",
+            "type": "string",
+            "initial": "Required",
+            "description": "Source text displayed and copied to the clipboard."
+          },
+          {
+            "name": "filename",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional filename shown in the header. Defaults to `\"Source code\"`."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "initial": "—",
+            "description": "Header language badge and lightweight syntax highlighter mode. Defaults to `\"tsx\"`."
+          },
+          {
+            "name": "maxLines",
+            "type": "number",
+            "initial": "—",
+            "description": "Collapse longer sources to this many lines with an animated Show all toggle."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional root class name."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/code-block/code-block.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/code-block/code-block.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/code-block/code-block.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/code-block/code-block.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "confirm-morph",
+      "type": "registry:component",
+      "title": "UILeap Confirm morph",
+      "description": "Confirm a reversible destructive action inline.",
+      "categories": [
+        "Buttons"
+      ],
+      "docs": "Read https://uileap.dev/components/confirm-morph/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Buttons",
+          "confirm-morph"
+        ],
+        "docs": "https://uileap.dev/components/confirm-morph",
+        "markdown": "https://uileap.dev/components/confirm-morph/markdown",
+        "whenToUse": "Confirm a reversible destructive action inline.",
+        "whenNotToUse": "Use a dialog for complex consequences.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The confirm morph uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep cancel and undo within reach. Check the confirm morph with a screen reader.",
+        "performance": "Run the mutation only after confirmation and handle rejection.",
+        "responsive": "Reserve room for both Cancel and Delete after expansion.",
+        "props": [
+          {
+            "name": "label",
+            "type": "React.ReactNode",
+            "initial": "Required",
+            "description": "label"
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "icon"
+          },
+          {
+            "name": "prompt",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "prompt"
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "confirm label"
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "cancel label"
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "pending label"
+          },
+          {
+            "name": "doneLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "done label"
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "error label"
+          },
+          {
+            "name": "retryLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "retry label"
+          },
+          {
+            "name": "undoLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "undo label"
+          },
+          {
+            "name": "undoingLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "undoing label"
+          },
+          {
+            "name": "tone",
+            "type": "ConfirmMorphTone",
+            "initial": "—",
+            "description": "tone"
+          },
+          {
+            "name": "confirmMode",
+            "type": "ConfirmMorphMode",
+            "initial": "—",
+            "description": "confirm mode"
+          },
+          {
+            "name": "holdDuration",
+            "type": "number",
+            "initial": "—",
+            "description": "hold duration"
+          },
+          {
+            "name": "countdown",
+            "type": "number",
+            "initial": "—",
+            "description": "countdown"
+          },
+          {
+            "name": "countdownLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "countdown label"
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void | Promise<unknown>",
+            "initial": "—",
+            "description": "on confirm"
+          },
+          {
+            "name": "onUndo",
+            "type": "() => void | Promise<unknown>",
+            "initial": "—",
+            "description": "on undo"
+          },
+          {
+            "name": "onCancel",
+            "type": "() => void",
+            "initial": "—",
+            "description": "on cancel"
+          },
+          {
+            "name": "state",
+            "type": "ConfirmMorphState",
+            "initial": "—",
+            "description": "state"
+          },
+          {
+            "name": "defaultState",
+            "type": "ConfirmMorphState",
+            "initial": "—",
+            "description": "default state"
+          },
+          {
+            "name": "onStateChange",
+            "type": "(state: ConfirmMorphState) => void",
+            "initial": "—",
+            "description": "on state change"
+          },
+          {
+            "name": "confirmTimeout",
+            "type": "number",
+            "initial": "—",
+            "description": "confirm timeout"
+          },
+          {
+            "name": "resultTimeout",
+            "type": "number",
+            "initial": "—",
+            "description": "result timeout"
+          },
+          {
+            "name": "cancelOnOutsidePress",
+            "type": "boolean",
+            "initial": "—",
+            "description": "cancel on outside press"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "initial": "—",
+            "description": "disabled"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/confirm-morph/confirm-morph.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/confirm-morph/confirm-morph.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/confirm-morph/confirm-morph.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/confirm-morph/confirm-morph.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "copy-button",
+      "type": "registry:component",
+      "title": "UILeap Copy button",
+      "description": "Copy a specific string with immediate feedback.",
+      "categories": [
+        "Buttons"
+      ],
+      "docs": "Read https://uileap.dev/components/copy-button/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Buttons",
+          "copy-button"
+        ],
+        "docs": "https://uileap.dev/components/copy-button",
+        "markdown": "https://uileap.dev/components/copy-button/markdown",
+        "whenToUse": "Copy a specific string with immediate feedback.",
+        "whenNotToUse": "Use a download for files.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The copy button uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Report success only after the clipboard write resolves. Check the copy button with a screen reader.",
+        "performance": "Write to the clipboard during a user gesture.",
+        "responsive": "Reserve enough width for both the initial label and feedback.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "initial": "Required",
+            "description": "The text to copy to the clipboard."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Idle label and accessible name."
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Hides the visible text label and shows only the icon."
+          },
+          {
+            "name": "variant",
+            "type": "\"outline\" | \"plain\"",
+            "initial": "—",
+            "description": "Visual button style: bordered outline or borderless plain."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Disables the button."
+          },
+          {
+            "name": "onCopied",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Called after a successful copy."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Extra CSS class on the button element."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/copy-button/copy-button.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/copy-button/copy-button.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/copy-button/copy-button.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/copy-button/copy-button.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "countdown",
+      "type": "registry:component",
+      "title": "UILeap Countdown",
+      "description": "Count down to a scheduled event.",
+      "categories": [
+        "Progress"
+      ],
+      "docs": "Read https://uileap.dev/components/countdown/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Progress",
+          "countdown"
+        ],
+        "docs": "https://uileap.dev/components/countdown",
+        "markdown": "https://uileap.dev/components/countdown/markdown",
+        "whenToUse": "Count down to a scheduled event.",
+        "whenNotToUse": "Use a progress bar for unpredictable work.",
+        "keyboard": "None — The display itself does not capture keyboard input.",
+        "motion": "The countdown uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Replace the timer with a useful state at zero. Check the countdown with a screen reader.",
+        "performance": "Use a stable target timestamp across rerenders.",
+        "responsive": "Choose time units that fit the available width.",
+        "props": [
+          {
+            "name": "target",
+            "type": "Date | number | string",
+            "initial": "Required",
+            "description": "Target point in time (Date, epoch ms, or ISO string)."
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "initial": "—",
+            "description": "IANA time zone used when parsing offset-less ISO target strings."
+          },
+          {
+            "name": "units",
+            "type": "CountdownUnit[]",
+            "initial": "—",
+            "description": "Units to display, ordered largest to smallest."
+          },
+          {
+            "name": "variant",
+            "type": "CountdownVariant",
+            "initial": "—",
+            "description": "Visual presentation: large labeled digits or compact inline pill."
+          },
+          {
+            "name": "completeLabel",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "Content shown once the countdown reaches zero."
+          },
+          {
+            "name": "onComplete",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Fired once when the countdown reaches zero while mounted."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "Accessible label for the timer region."
+          },
+          {
+            "name": "clock",
+            "type": "() => number",
+            "initial": "—",
+            "description": "Clock source returning current epoch milliseconds."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Extra class on the root element."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/countdown/countdown.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/countdown/countdown.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/countdown/countdown.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/countdown/countdown.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "date-picker",
+      "type": "registry:component",
+      "title": "UILeap Date picker",
+      "description": "Set a single deadline from a compact field.",
+      "categories": [
+        "Pickers"
+      ],
+      "docs": "Read https://uileap.dev/components/date-picker/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Pickers",
+          "date-picker"
+        ],
+        "docs": "https://uileap.dev/components/date-picker",
+        "markdown": "https://uileap.dev/components/date-picker/markdown",
+        "whenToUse": "Set a single deadline from a compact field.",
+        "whenNotToUse": "Keep a calendar visible for repeated date entry.",
+        "keyboard": "Tab — Focus the next available control. Escape — Dismiss the open view.",
+        "motion": "The date picker uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Show the chosen date on the trigger. Check the date picker with a screen reader.",
+        "performance": "Avoid recomputing disabled dates for each pointer event.",
+        "responsive": "Keep the selected date readable when the calendar closes.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Visible label tied to the trigger."
+          },
+          {
+            "name": "value",
+            "type": "Date",
+            "initial": "—",
+            "description": "Selected date value."
+          },
+          {
+            "name": "onChange",
+            "type": "(date: Date | undefined) => void",
+            "initial": "—",
+            "description": "Called when a day is picked or cleared (undefined)."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional helper copy under the field."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "initial": "—",
+            "description": "Shown when no value is selected."
+          },
+          {
+            "name": "minDate",
+            "type": "Date",
+            "initial": "—",
+            "description": "Earliest selectable day (inclusive)."
+          },
+          {
+            "name": "maxDate",
+            "type": "Date",
+            "initial": "—",
+            "description": "Latest selectable day (inclusive)."
+          },
+          {
+            "name": "disabledDates",
+            "type": "(date: Date) => boolean",
+            "initial": "—",
+            "description": "Return true to disable a specific day."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "—",
+            "description": "Formatting and calendar locale."
+          },
+          {
+            "name": "format",
+            "type": "Intl.DateTimeFormatOptions",
+            "initial": "—",
+            "description": "Intl.DateTimeFormat options for formatting the value."
+          },
+          {
+            "name": "showToday",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Adds a Today shortcut button to the calendar header."
+          }
+        ]
+      },
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/date-picker/date-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/date-picker/date-picker.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/date-picker/date-picker.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/date-picker/date-picker.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "donut-chart",
+      "type": "registry:component",
+      "title": "UILeap Donut chart",
+      "description": "Compare a small number of shares in a total.",
+      "categories": [
+        "Charts"
+      ],
+      "docs": "Read https://uileap.dev/components/donut-chart/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Charts",
+          "donut-chart"
+        ],
+        "docs": "https://uileap.dev/components/donut-chart",
+        "markdown": "https://uileap.dev/components/donut-chart/markdown",
+        "whenToUse": "Compare a small number of shares in a total.",
+        "whenNotToUse": "Use bars for close values or many categories.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The donut chart uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Update the visible total when a category is hidden. Check the donut chart with a screen reader.",
+        "performance": "Compute totals from the visible series when filters change.",
+        "responsive": "Keep the legend readable independently of the chart diameter.",
+        "props": [
+          {
+            "name": "data",
+            "type": "DonutChartDatum[]",
+            "initial": "Required",
+            "description": "Data slices. Values <= 0 are filtered out."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "Accessible chart name (e.g. \"Visits by source\")."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "initial": "—",
+            "description": "Optional unit shown in active percentage summary (e.g. \"visits\")."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "initial": "—",
+            "description": "Value formatter for center readout and legend."
+          },
+          {
+            "name": "totalLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Center label shown above total at rest."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "initial": "—",
+            "description": "Outer SVG diameter in pixels (scales down in narrow containers)."
+          },
+          {
+            "name": "thickness",
+            "type": "number",
+            "initial": "—",
+            "description": "Ring thickness in pixels."
+          },
+          {
+            "name": "groupBelow",
+            "type": "number",
+            "initial": "—",
+            "description": "Auto-group >= 2 slices below this share into Other."
+          },
+          {
+            "name": "maxSegments",
+            "type": "number",
+            "initial": "—",
+            "description": "Maximum rendered slices including Other."
+          },
+          {
+            "name": "otherLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Label for auto-grouped Other slice."
+          },
+          {
+            "name": "activeKey",
+            "type": "string | null",
+            "initial": "—",
+            "description": "Controlled pinned segment key."
+          },
+          {
+            "name": "defaultActiveKey",
+            "type": "string | null",
+            "initial": "—",
+            "description": "Uncontrolled initial pinned segment key."
+          },
+          {
+            "name": "onActiveChange",
+            "type": "(key: string | null) => void",
+            "initial": "—",
+            "description": "Fired when a segment is pinned or unpinned."
+          },
+          {
+            "name": "hiddenKeys",
+            "type": "string[]",
+            "initial": "—",
+            "description": "Controlled list of hidden segment keys."
+          },
+          {
+            "name": "defaultHiddenKeys",
+            "type": "string[]",
+            "initial": "—",
+            "description": "Uncontrolled initial hidden segment keys."
+          },
+          {
+            "name": "onHiddenKeysChange",
+            "type": "(keys: string[]) => void",
+            "initial": "—",
+            "description": "Fired when legend toggles a segment visibility."
+          },
+          {
+            "name": "legendAction",
+            "type": "\"toggle\" | \"select\"",
+            "initial": "—",
+            "description": "Behavior when clicking a legend row: hide/show or pin/unpin."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Whether to render the synced legend."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Center message when total is zero."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "Extra class on the root figure element."
+          }
+        ]
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "path": "ui/free/donut-chart/donut-chart.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/donut-chart/donut-chart.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/donut-chart/donut-chart.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/donut-chart/donut-chart.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "drawer",
+      "type": "registry:component",
+      "title": "UILeap Drawer",
+      "description": "Review project details beside the current page.",
+      "categories": [
+        "Overlays"
+      ],
+      "docs": "Read https://uileap.dev/components/drawer/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Overlays",
+          "drawer"
+        ],
+        "docs": "https://uileap.dev/components/drawer",
+        "markdown": "https://uileap.dev/components/drawer/markdown",
+        "whenToUse": "Review project details beside the current page.",
+        "whenNotToUse": "Use a full page for a long workflow.",
+        "keyboard": "Tab — Focus the next available control. Escape — Dismiss the open view.",
+        "motion": "The drawer uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Return focus to the trigger when the panel closes. Check the drawer with a screen reader.",
+        "performance": "Defer expensive drawer content until it opens.",
+        "responsive": "Keep a reachable close control when content scrolls.",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "initial": "—",
+            "description": "open"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "initial": "—",
+            "description": "default open"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "initial": "—",
+            "description": "on open change"
+          }
+        ]
+      },
+      "dependencies": [
+        "@radix-ui/react-dialog",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/drawer/drawer.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/drawer/drawer.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/drawer/drawer.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/drawer/drawer.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "elastic-slider",
+      "type": "registry:component",
+      "title": "UILeap Elastic slider",
+      "description": "Adjust a bounded value with direct feedback.",
+      "categories": [
+        "Sliders"
+      ],
+      "docs": "Read https://uileap.dev/components/elastic-slider/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Sliders",
+          "elastic-slider"
+        ],
+        "docs": "https://uileap.dev/components/elastic-slider",
+        "markdown": "https://uileap.dev/components/elastic-slider/markdown",
+        "whenToUse": "Adjust a bounded value with direct feedback.",
+        "whenNotToUse": "Offer numeric input when exact entry is essential.",
+        "keyboard": "Tab — Focus the next available control. Arrow keys — Move to a neighboring value.",
+        "motion": "The elastic slider uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep the value readable during a drag. Check the elastic slider with a screen reader.",
+        "performance": "Debounce persistence while keeping the thumb responsive.",
+        "responsive": "Leave space for the value at both track endpoints.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "label"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "initial": "—",
+            "description": "value"
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "initial": "—",
+            "description": "default value"
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number) => void",
+            "initial": "—",
+            "description": "on value change"
+          },
+          {
+            "name": "onValueCommit",
+            "type": "(value: number) => void",
+            "initial": "—",
+            "description": "on value commit"
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "initial": "—",
+            "description": "min"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "initial": "—",
+            "description": "max"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "initial": "—",
+            "description": "step"
+          },
+          {
+            "name": "largeStep",
+            "type": "number",
+            "initial": "—",
+            "description": "large step"
+          },
+          {
+            "name": "marks",
+            "type": "SliderMark[]",
+            "initial": "—",
+            "description": "marks"
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "initial": "—",
+            "description": "format"
+          },
+          {
+            "name": "showValue",
+            "type": "boolean",
+            "initial": "—",
+            "description": "show value"
+          },
+          {
+            "name": "startIcon",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "start icon"
+          },
+          {
+            "name": "endIcon",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "end icon"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "initial": "—",
+            "description": "name"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "initial": "—",
+            "description": "disabled"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/elastic-slider/elastic-slider.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/elastic-slider/elastic-slider.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/elastic-slider/elastic-slider.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/elastic-slider/elastic-slider.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "empty-state",
+      "type": "registry:component",
+      "title": "UILeap Empty state",
+      "description": "Offer a first action when a collection is empty.",
+      "categories": [
+        "Cards"
+      ],
+      "docs": "Read https://uileap.dev/components/empty-state/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Cards",
+          "empty-state"
+        ],
+        "docs": "https://uileap.dev/components/empty-state",
+        "markdown": "https://uileap.dev/components/empty-state/markdown",
+        "whenToUse": "Offer a first action when a collection is empty.",
+        "whenNotToUse": "Show an error when retrieval failed.",
+        "keyboard": "None — The display itself does not capture keyboard input.",
+        "motion": "The empty state uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Explain what the first action creates. Check the empty state with a screen reader.",
+        "performance": "Wait for the request to settle before showing an empty state.",
+        "responsive": "Keep the primary action visible below the explanation.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "initial": "Required",
+            "description": "title"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "initial": "Required",
+            "description": "description"
+          },
+          {
+            "name": "action",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "action"
+          },
+          {
+            "name": "icon",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "icon"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "label"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/empty-state/empty-state.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/empty-state/empty-state.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/empty-state/empty-state.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/empty-state/empty-state.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "expandable-card",
+      "type": "registry:component",
+      "title": "UILeap Expandable card",
+      "description": "Reveal secondary detail inside a summary.",
+      "categories": [
+        "Disclosure"
+      ],
+      "docs": "Read https://uileap.dev/components/expandable-card/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Disclosure",
+          "expandable-card"
+        ],
+        "docs": "https://uileap.dev/components/expandable-card",
+        "markdown": "https://uileap.dev/components/expandable-card/markdown",
+        "whenToUse": "Reveal secondary detail inside a summary.",
+        "whenNotToUse": "Keep required fields visible.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The expandable card uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep the summary in place during expansion. Check the expandable card with a screen reader.",
+        "performance": "Avoid loading heavy detail assets for collapsed cards.",
+        "responsive": "Allow expanded content to grow without covering adjacent cards.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "initial": "Required",
+            "description": "title"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "initial": "—",
+            "description": "description"
+          },
+          {
+            "name": "badge",
+            "type": "React.ReactNode",
+            "initial": "—",
+            "description": "badge"
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "initial": "Required",
+            "description": "children"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "initial": "—",
+            "description": "open"
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "initial": "—",
+            "description": "default open"
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "initial": "—",
+            "description": "on open change"
+          },
+          {
+            "name": "expandLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "expand label"
+          },
+          {
+            "name": "collapseLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "collapse label"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/expandable-card/expandable-card.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/expandable-card/expandable-card.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/expandable-card/expandable-card.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/expandable-card/expandable-card.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "expandable-text",
+      "type": "registry:component",
+      "title": "UILeap Expandable text",
+      "description": "Preview a long passage in limited space.",
+      "categories": [
+        "Disclosure"
+      ],
+      "docs": "Read https://uileap.dev/components/expandable-text/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Disclosure",
+          "expandable-text"
+        ],
+        "docs": "https://uileap.dev/components/expandable-text",
+        "markdown": "https://uileap.dev/components/expandable-text/markdown",
+        "whenToUse": "Preview a long passage in limited space.",
+        "whenNotToUse": "Never truncate a required warning.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The expandable text uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Offer collapse after the full text appears. Check the expandable text with a screen reader.",
+        "performance": "Avoid remeasuring unchanged paragraphs on every render.",
+        "responsive": "Verify the truncation point after a font or width change.",
+        "props": [
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "initial": "Required",
+            "description": "children"
+          },
+          {
+            "name": "lines",
+            "type": "number",
+            "initial": "—",
+            "description": "lines"
+          },
+          {
+            "name": "expanded",
+            "type": "boolean",
+            "initial": "—",
+            "description": "expanded"
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "initial": "—",
+            "description": "default expanded"
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expanded: boolean) => void",
+            "initial": "—",
+            "description": "on expanded change"
+          },
+          {
+            "name": "moreLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "more label"
+          },
+          {
+            "name": "lessLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "less label"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/expandable-text/expandable-text.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/expandable-text/expandable-text.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/expandable-text/expandable-text.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/expandable-text/expandable-text.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "expanding-search",
+      "type": "registry:component",
+      "title": "UILeap Expanding search",
+      "description": "Find a project without a permanent search field.",
+      "categories": [
+        "Text"
+      ],
+      "docs": "Read https://uileap.dev/components/expanding-search/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Text",
+          "expanding-search"
+        ],
+        "docs": "https://uileap.dev/components/expanding-search",
+        "markdown": "https://uileap.dev/components/expanding-search/markdown",
+        "whenToUse": "Find a project without a permanent search field.",
+        "whenNotToUse": "Use a full search page for complex queries.",
+        "keyboard": "Tab — Focus the next available control. Escape — Dismiss the open view.",
+        "motion": "The expanding search uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Keep the active result visible while typing. Check the expanding search with a screen reader.",
+        "performance": "Cancel obsolete requests when the query changes.",
+        "responsive": "Limit result width to the available input area.",
+        "props": [
+          {
+            "name": "items",
+            "type": "SearchResultItem[]",
+            "initial": "Required",
+            "description": "items"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "initial": "—",
+            "description": "placeholder"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "—",
+            "description": "label"
+          },
+          {
+            "name": "expandedWidth",
+            "type": "number",
+            "initial": "—",
+            "description": "expanded width"
+          },
+          {
+            "name": "onSelect",
+            "type": "(item: SearchResultItem) => void",
+            "initial": "—",
+            "description": "on select"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/expanding-search/expanding-search.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/expanding-search/expanding-search.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/field.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/field.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/field.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/field.module.css"
+        },
+        {
+          "path": "ui/free/expanding-search/expanding-search.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/expanding-search/expanding-search.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "floating-button-group",
+      "type": "registry:component",
+      "title": "UILeap Floating button group",
+      "description": "Switch tools without leaving the canvas.",
+      "categories": [
+        "Buttons"
+      ],
+      "docs": "Read https://uileap.dev/components/floating-button-group/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Buttons",
+          "floating-button-group"
+        ],
+        "docs": "https://uileap.dev/components/floating-button-group",
+        "markdown": "https://uileap.dev/components/floating-button-group/markdown",
+        "whenToUse": "Switch tools without leaving the canvas.",
+        "whenNotToUse": "Keep primary navigation outside the toolbar.",
+        "keyboard": "Tab — Focus the next available control.",
+        "motion": "The floating button group uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Show which tool is active. Check the floating button group with a screen reader.",
+        "performance": "Share the active tool state with the editor.",
+        "responsive": "Keep floating actions away from safe-area insets.",
+        "props": [
+          {
+            "name": "items",
+            "type": "FloatingButtonEntry[]",
+            "initial": "Required",
+            "description": "items"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "label"
+          },
+          {
+            "name": "variant",
+            "type": "\"muted\" | \"floating\"",
+            "initial": "—",
+            "description": "variant"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "initial": "—",
+            "description": "size"
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "initial": "—",
+            "description": "orientation"
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "initial": "—",
+            "description": "icon only"
+          },
+          {
+            "name": "tooltipSide",
+            "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "initial": "—",
+            "description": "tooltip side"
+          },
+          {
+            "name": "onAction",
+            "type": "(id: string) => void",
+            "initial": "—",
+            "description": "on action"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "initial": "—",
+            "description": "style"
+          }
+        ]
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "path": "ui/free/floating-button-group/floating-button-group.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/floating-button-group/floating-button-group.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/floating-button-group/floating-button-group.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/floating-button-group/floating-button-group.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "gauge",
+      "type": "registry:component",
+      "title": "UILeap Gauge",
+      "description": "Compare usage with a fixed capacity.",
+      "categories": [
+        "Charts"
+      ],
+      "docs": "Read https://uileap.dev/components/gauge/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "tags": [
+          "Charts",
+          "gauge"
+        ],
+        "docs": "https://uileap.dev/components/gauge",
+        "markdown": "https://uileap.dev/components/gauge/markdown",
+        "whenToUse": "Compare usage with a fixed capacity.",
+        "whenNotToUse": "Use a time series for historical change.",
+        "keyboard": "None — The display itself does not capture keyboard input.",
+        "motion": "The gauge uses the shared motion settings. Respect reduced motion when adding transitions.",
+        "accessibility": "Pair the arc with a numeric reading. Check the gauge with a screen reader.",
+        "performance": "Coalesce high-frequency measurements before updating the dial.",
+        "responsive": "Keep the numeric value readable at the smallest dial size.",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "initial": "Required",
+            "description": "value"
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "initial": "—",
+            "description": "min"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "initial": "—",
+            "description": "max"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Required",
+            "description": "label"
+          },
+          {
+            "name": "detail",
+            "type": "string",
+            "initial": "—",
+            "description": "detail"
+          },
+          {
+            "name": "tone",
+            "type": "GaugeTone",
+            "initial": "—",
+            "description": "tone"
+          },
+          {
+            "name": "thresholds",
+            "type": "GaugeThreshold[]",
+            "initial": "—",
+            "description": "thresholds"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "—",
+            "description": "class name"
+          }
+        ]
+      },
+      "dependencies": [],
+      "files": [
+        {
+          "path": "ui/free/gauge/gauge.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/gauge/gauge.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/gauge/gauge.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/gauge/gauge.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "uileap-foundation",
       "type": "registry:lib",
       "title": "UILeap Foundation",

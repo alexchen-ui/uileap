@@ -1,0 +1,87 @@
+.root {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px dashed var(--ms-free-text-muted);
+  background: var(--ms-free-surface-muted);
+  overflow: hidden;
+}
+
+.inner {
+  padding: clamp(2.1rem, 5.5vw, 3.25rem) clamp(1.25rem, 4vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.iconWrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: var(--ms-free-surface-muted);
+  border: 1px solid var(--ms-free-border);
+  color: var(--ms-free-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  animation: iconFloat var(--ms-duration-ripple, 2000ms) ease-in-out infinite;
+}
+
+.noFloat {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconWrap {
+    animation: none;
+  }
+}
+
+@keyframes iconFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.iconSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.copySlot {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.title {
+  margin: 0 0 6px;
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+
+.description {
+  margin: 0;
+  max-width: 18rem;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.actions {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}

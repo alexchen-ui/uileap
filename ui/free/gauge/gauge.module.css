@@ -1,0 +1,128 @@
+.root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ring {
+  position: relative;
+  width: min(100%, 176px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: var(--ul-track, rgba(9, 9, 11, 0.085));
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--ul-tone-accent, #2563eb);
+  stroke-width: 11;
+  stroke-linecap: round;
+  transition: stroke var(--ms-duration-standard, 180ms) ease;
+}
+
+.root[data-tone="success"] .arc {
+  stroke: var(--ul-tone-success, #16a34a);
+}
+.root[data-tone="warning"] .arc {
+  stroke: var(--ul-tone-warning, #d97706);
+}
+.root[data-tone="danger"] .arc {
+  stroke: var(--ul-tone-danger, #dc2626);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 8px;
+  pointer-events: none;
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-stat);
+  letter-spacing: var(--ms-type-stat-tracking);
+}
+
+.pct {
+  color: var(--ms-free-text-secondary);
+  margin-left: 1px;
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+
+.band {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+  transition:
+    background var(--ms-duration-standard, 180ms) ease,
+    color var(--ms-duration-standard, 180ms) ease;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.root[data-tone="success"] .band {
+  background: rgba(22, 163, 74, 0.1);
+  color: #16a34a;
+}
+
+.root[data-tone="warning"] .band {
+  background: rgba(217, 119, 6, 0.12);
+  color: #d97706;
+}
+
+.root[data-tone="danger"] .band {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  margin-top: -10px;
+}
+
+.label {
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.detail {
+  color: var(--ms-free-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.reduced .arc,
+.reduced .band {
+  transition: none !important;
+}

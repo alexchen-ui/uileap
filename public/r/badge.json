@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "type": "registry:component",
+  "title": "UILeap Badge",
+  "description": "Distinguish a published item from a draft.",
+  "categories": [
+    "Identity"
+  ],
+  "docs": "Read https://uileap.dev/components/badge/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Identity",
+      "badge"
+    ],
+    "docs": "https://uileap.dev/components/badge",
+    "markdown": "https://uileap.dev/components/badge/markdown",
+    "whenToUse": "Distinguish a published item from a draft.",
+    "whenNotToUse": "Use a control for an action.",
+    "keyboard": "None — The display itself does not capture keyboard input.",
+    "motion": "The badge uses the shared motion settings. Respect reduced motion when adding transitions.",
+    "accessibility": "Name the status even when the color changes. Check the badge with a screen reader.",
+    "performance": "Derive the tone and label from the same status value.",
+    "responsive": "Let the label wrap before truncating a status.",
+    "props": [
+      {
+        "name": "tone",
+        "type": "BadgeTone",
+        "initial": "—",
+        "description": "Semantic status role. Overridden when `color` is provided. Defaults to \"neutral\"."
+      },
+      {
+        "name": "color",
+        "type": "BadgeColor",
+        "initial": "—",
+        "description": "Categorical accent color from UILeap's palette (overrides `tone`)."
+      },
+      {
+        "name": "size",
+        "type": "BadgeSize",
+        "initial": "—",
+        "description": "Visual height preset: sm (20px), md (24px), or lg (28px). Defaults to \"md\"."
+      },
+      {
+        "name": "icon",
+        "type": "React.ReactNode",
+        "initial": "—",
+        "description": "Leading icon element (auto-sized to 12/14/16px). Overrides `dot`."
+      },
+      {
+        "name": "dot",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Renders a leading status dot when `icon` is not provided."
+      },
+      {
+        "name": "pulse",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Adds a subtle pulsing ring to the leading status dot (disabled under reduced motion)."
+      },
+      {
+        "name": "outline",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Hairline tinted border instead of soft filled background."
+      },
+      {
+        "name": "pill",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Full capsule border radius instead of subtle 5/6/7px corners."
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "initial": "—",
+        "description": "Optional dismiss callback; renders a trailing close button when provided."
+      },
+      {
+        "name": "dismissLabel",
+        "type": "string",
+        "initial": "—",
+        "description": "Accessible label for the dismiss button. Defaults to \"Remove\"."
+      },
+      {
+        "name": "children",
+        "type": "React.ReactNode",
+        "initial": "—",
+        "description": "children"
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/badge/badge.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/badge/badge.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport {\n  durations,\n  blur,\n  easeOut,\n  instant,\n  presets,\n  timing,\n} from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport styles from \"./badge.module.css\";\n\nexport type BadgeTone = \"neutral\" | \"success\" | \"info\" | \"warning\" | \"danger\";\nexport type BadgeColor =\n  \"teal\" | \"sky\" | \"orchid\" | \"violet\" | \"rose\" | \"amber\";\nexport type BadgeSize = \"sm\" | \"md\" | \"lg\";\n\nexport interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {\n  /** Semantic status role. Overridden when `color` is provided. Defaults to \"neutral\". */\n  tone?: BadgeTone;\n  /** Categorical accent color from UILeap's palette (overrides `tone`). */\n  color?: BadgeColor;\n  /** Visual height preset: sm (20px), md (24px), or lg (28px). Defaults to \"md\". */\n  size?: BadgeSize;\n  /** Leading icon element (auto-sized to 12/14/16px). Overrides `dot`. */\n  icon?: React.ReactNode;\n  /** Renders a leading status dot when `icon` is not provided. */\n  dot?: boolean;\n  /** Adds a subtle pulsing ring to the leading status dot (disabled under reduced motion). */\n  pulse?: boolean;\n  /** Hairline tinted border instead of soft filled background. */\n  outline?: boolean;\n  /** Full capsule border radius instead of subtle 5/6/7px corners. */\n  pill?: boolean;\n  /** Optional dismiss callback; renders a trailing close button when provided. */\n  onDismiss?: () => void;\n  /** Accessible label for the dismiss button. Defaults to \"Remove\". */\n  dismissLabel?: string;\n  children?: React.ReactNode;\n}\n\nexport const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(\n  function Badge(\n    {\n      tone = \"neutral\",\n      color,\n      size = \"md\",\n      icon,\n      dot = false,\n      pulse = false,\n      outline = false,\n      pill = false,\n      onDismiss,\n      dismissLabel = \"Remove\",\n      className,\n      children,\n      ...rest\n    },\n    ref,\n  ) {\n    const reduced = useReducedMotion();\n    const isPrimitiveLabel =\n      typeof children === \"string\" || typeof children === \"number\";\n    const labelKey = isPrimitiveLabel ? String(children) : \"static\";\n\n    const iconKey = React.isValidElement(icon)\n      ? String(\n          icon.key ??\n            (typeof icon.type === \"string\"\n              ? icon.type\n              : ((icon.type as { name?: string }).name ?? \"icon\")),\n        )\n      : icon\n        ? \"node\"\n        : \"none\";\n\n    const labelTransition = reduced\n      ? instant\n      : { duration: timing.enter, ease: easeOut };\n\n    return (\n      <motion.span\n        ref={ref}\n        layout={reduced ? false : \"size\"}\n        transition={reduced ? instant : presets.snappy}\n        data-tone={color ? undefined : tone}\n        data-color={color}\n        data-size={size}\n        data-outline={outline ? \"true\" : \"false\"}\n        data-pill={pill ? \"true\" : \"false\"}\n        className={[styles.root, className].filter(Boolean).join(\" \")}\n        {...(rest as React.ComponentPropsWithoutRef<typeof motion.span>)}\n      >\n        {icon ? (\n          <span className={styles.iconWrap} aria-hidden=\"true\">\n            <AnimatePresence initial={false} mode=\"popLayout\">\n              <motion.span\n                key={iconKey}\n                className={styles.iconInner}\n                initial={reduced ? { opacity: 1 } : { opacity: 0, scale: 0.8 }}\n                animate={{ opacity: 1, scale: 1 }}\n                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}\n                transition={\n                  reduced\n                    ? instant\n                    : { duration: durations.fast, ease: easeOut }\n                }\n              >\n                {icon}\n              </motion.span>\n            </AnimatePresence>\n          </span>\n        ) : dot ? (\n          <span\n            className={[styles.dot, pulse && !reduced ? styles.dotPulse : \"\"]\n              .filter(Boolean)\n              .join(\" \")}\n            aria-hidden=\"true\"\n          />\n        ) : null}\n\n        {isPrimitiveLabel ? (\n          <span className={styles.labelViewport}>\n            <AnimatePresence initial={false} mode=\"popLayout\">\n              <motion.span\n                key={labelKey}\n                className={styles.labelText}\n                initial={\n                  reduced\n                    ? { opacity: 0 }\n                    : { opacity: 0, y: 8, filter: `blur(${blur.soft - 1}px)` }\n                }\n                animate={{ opacity: 1, y: 0, filter: \"blur(0px)\" }}\n                exit={\n                  reduced\n                    ? { opacity: 0 }\n                    : { opacity: 0, y: -8, filter: `blur(${blur.soft - 1}px)` }\n                }\n                transition={labelTransition}\n              >\n                {children}\n              </motion.span>\n            </AnimatePresence>\n          </span>\n        ) : (\n          <span className={styles.labelStatic}>{children}</span>\n        )}\n\n        {onDismiss ? (\n          <button\n            type=\"button\"\n            className={styles.dismissBtn}\n            onClick={onDismiss}\n            aria-label={dismissLabel}\n          >\n            <svg\n              width=\"10\"\n              height=\"10\"\n              viewBox=\"0 0 12 12\"\n              fill=\"none\"\n              aria-hidden=\"true\"\n            >\n              <path\n                d=\"M3 3l6 6M9 3l-6 6\"\n                stroke=\"currentColor\"\n                strokeWidth=\"1.5\"\n                strokeLinecap=\"round\"\n              />\n            </svg>\n          </button>\n        ) : null}\n      </motion.span>\n    );\n  },\n);\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/badge/badge.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/badge/badge.module.css",
+      "content": ".root {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 5px;\n  white-space: nowrap;\n  vertical-align: middle;\n  font-variant-numeric: tabular-nums;\n  background: var(--badge-bg, rgba(113, 113, 122, 0.12));\n  color: var(--badge-fg, #3f3f46);\n  border: 1px solid transparent;\n  transition:\n    background-color var(--ms-duration-snappy, 160ms) ease,\n    color var(--ms-duration-snappy, 160ms) ease,\n    border-color var(--ms-duration-snappy, 160ms) ease;\n  user-select: none;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.root[data-size=\"sm\"] {\n  height: 20px;\n  padding: 0 6px;\n  border-radius: 5px;\n  --badge-icon: 12px;\n  --badge-dot: 6px;\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n\n.root[data-size=\"md\"] {\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 6px;\n  --badge-icon: 14px;\n  --badge-dot: 6.5px;\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n\n.root[data-size=\"lg\"] {\n  height: 28px;\n  padding: 0 10px;\n  border-radius: 7px;\n  --badge-icon: 16px;\n  --badge-dot: 7.5px;\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n\n.root[data-pill=\"true\"] {\n  border-radius: 9999px;\n}\n\n.root[data-outline=\"true\"] {\n  background: transparent;\n  border-color: var(--badge-border, rgba(113, 113, 122, 0.3));\n}\n\n/* 5 Semantic Tones — Light */\n.root[data-tone=\"neutral\"] {\n  --badge-bg: rgba(113, 113, 122, 0.11);\n  --badge-fg: #3f3f46;\n  --badge-border: rgba(113, 113, 122, 0.3);\n  --badge-dot-color: #71717a;\n}\n\n.root[data-tone=\"info\"] {\n  --badge-bg: rgba(37, 99, 235, 0.11);\n  --badge-fg: #1d4ed8;\n  --badge-border: rgba(37, 99, 235, 0.32);\n  --badge-dot-color: #2563eb;\n}\n\n.root[data-tone=\"success\"] {\n  --badge-bg: rgba(22, 163, 74, 0.12);\n  --badge-fg: #15803d;\n  --badge-border: rgba(22, 163, 74, 0.32);\n  --badge-dot-color: #16a34a;\n}\n\n.root[data-tone=\"warning\"] {\n  --badge-bg: rgba(217, 119, 6, 0.13);\n  --badge-fg: #b45309;\n  --badge-border: rgba(217, 119, 6, 0.34);\n  --badge-dot-color: #d97706;\n}\n\n.root[data-tone=\"danger\"] {\n  --badge-bg: rgba(220, 38, 38, 0.11);\n  --badge-fg: #b91c1c;\n  --badge-border: rgba(220, 38, 38, 0.32);\n  --badge-dot-color: #dc2626;\n}\n\n/* 6 Categorical Colors — Light */\n.root[data-color=\"teal\"] {\n  --badge-bg: rgba(13, 148, 136, 0.12);\n  --badge-fg: #0f766e;\n  --badge-border: rgba(13, 148, 136, 0.32);\n  --badge-dot-color: #0d9488;\n}\n\n.root[data-color=\"sky\"] {\n  --badge-bg: rgba(2, 132, 199, 0.12);\n  --badge-fg: #0369a1;\n  --badge-border: rgba(2, 132, 199, 0.32);\n  --badge-dot-color: #0284c7;\n}\n\n.root[data-color=\"orchid\"] {\n  --badge-bg: rgba(192, 38, 211, 0.11);\n  --badge-fg: #a21caf;\n  --badge-border: rgba(192, 38, 211, 0.32);\n  --badge-dot-color: #c026d3;\n}\n\n.root[data-color=\"violet\"] {\n  --badge-bg: rgba(124, 58, 237, 0.11);\n  --badge-fg: #6d28d9;\n  --badge-border: rgba(124, 58, 237, 0.32);\n  --badge-dot-color: #7c3aed;\n}\n\n.root[data-color=\"rose\"] {\n  --badge-bg: rgba(225, 29, 72, 0.11);\n  --badge-fg: #be123c;\n  --badge-border: rgba(225, 29, 72, 0.32);\n  --badge-dot-color: #e11d48;\n}\n\n.root[data-color=\"amber\"] {\n  --badge-bg: rgba(217, 119, 6, 0.13);\n  --badge-fg: #b45309;\n  --badge-border: rgba(217, 119, 6, 0.34);\n  --badge-dot-color: #d97706;\n}\n\n/* Dark Theme Overrides */\n:root[data-theme=\"dark\"] .root[data-tone=\"neutral\"] {\n  --badge-bg: rgba(161, 161, 170, 0.16);\n  --badge-fg: #d4d4d8;\n  --badge-border: rgba(161, 161, 170, 0.32);\n  --badge-dot-color: #a1a1aa;\n}\n\n:root[data-theme=\"dark\"] .root[data-tone=\"info\"] {\n  --badge-bg: rgba(59, 130, 246, 0.18);\n  --badge-fg: #93c5fd;\n  --badge-border: rgba(96, 165, 250, 0.36);\n  --badge-dot-color: #60a5fa;\n}\n\n:root[data-theme=\"dark\"] .root[data-tone=\"success\"] {\n  --badge-bg: rgba(34, 197, 94, 0.18);\n  --badge-fg: #86efac;\n  --badge-border: rgba(74, 222, 128, 0.36);\n  --badge-dot-color: #4ade80;\n}\n\n:root[data-theme=\"dark\"] .root[data-tone=\"warning\"] {\n  --badge-bg: rgba(245, 158, 11, 0.18);\n  --badge-fg: #fcd34d;\n  --badge-border: rgba(251, 191, 36, 0.36);\n  --badge-dot-color: #fbbf24;\n}\n\n:root[data-theme=\"dark\"] .root[data-tone=\"danger\"] {\n  --badge-bg: rgba(239, 68, 68, 0.18);\n  --badge-fg: #fca5a5;\n  --badge-border: rgba(248, 113, 113, 0.36);\n  --badge-dot-color: #f87171;\n}\n\n:root[data-theme=\"dark\"] .root[data-color=\"teal\"] {\n  --badge-bg: rgba(20, 184, 166, 0.18);\n  --badge-fg: #5eead4;\n  --badge-border: rgba(45, 212, 191, 0.36);\n  --badge-dot-color: #2dd4bf;\n}\n\n:root[data-theme=\"dark\"] .root[data-color=\"sky\"] {\n  --badge-bg: rgba(14, 165, 233, 0.18);\n  --badge-fg: #7dd3fc;\n  --badge-border: rgba(56, 189, 248, 0.36);\n  --badge-dot-color: #38bdf8;\n}\n\n:root[data-color=\"orchid\"]:root[data-theme=\"dark\"],\n:root[data-theme=\"dark\"] .root[data-color=\"orchid\"] {\n  --badge-bg: rgba(217, 70, 239, 0.18);\n  --badge-fg: #f0abfc;\n  --badge-border: rgba(232, 121, 249, 0.36);\n  --badge-dot-color: #e879f9;\n}\n\n:root[data-theme=\"dark\"] .root[data-color=\"violet\"] {\n  --badge-bg: rgba(139, 92, 246, 0.2);\n  --badge-fg: #c4b5fd;\n  --badge-border: rgba(167, 139, 250, 0.38);\n  --badge-dot-color: #a78bfa;\n}\n\n:root[data-theme=\"dark\"] .root[data-color=\"rose\"] {\n  --badge-bg: rgba(244, 63, 94, 0.18);\n  --badge-fg: #fda4af;\n  --badge-border: rgba(251, 113, 133, 0.36);\n  --badge-dot-color: #fb7185;\n}\n\n:root[data-theme=\"dark\"] .root[data-color=\"amber\"] {\n  --badge-bg: rgba(245, 158, 11, 0.18);\n  --badge-fg: #fcd34d;\n  --badge-border: rgba(251, 191, 36, 0.36);\n  --badge-dot-color: #fbbf24;\n}\n\n.iconWrap {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: var(--badge-icon, 14px);\n  height: var(--badge-icon, 14px);\n  flex-shrink: 0;\n}\n\n.iconInner {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 100%;\n  height: 100%;\n}\n\n.iconInner svg {\n  width: 100%;\n  height: 100%;\n  display: block;\n}\n\n.dot {\n  position: relative;\n  width: var(--badge-dot, 6.5px);\n  height: var(--badge-dot, 6.5px);\n  border-radius: 9999px;\n  background: var(--badge-dot-color, currentColor);\n  flex-shrink: 0;\n}\n\n.dotPulse::after {\n  content: \"\";\n  position: absolute;\n  inset: -2px;\n  border-radius: 9999px;\n  background: var(--badge-dot-color, currentColor);\n  opacity: 0.45;\n  animation: badgeDotPulse var(--ms-duration-ripple, 2000ms)\n    var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) infinite;\n}\n\n@keyframes badgeDotPulse {\n  0% {\n    transform: scale(0.9);\n    opacity: 0.55;\n  }\n  70%,\n  100% {\n    transform: scale(2.1);\n    opacity: 0;\n  }\n}\n\n.labelViewport {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  overflow: hidden;\n  font: var(--ms-type-label);\n  letter-spacing: var(--ms-type-label-tracking);\n}\n\n.labelText {\n  display: inline-block;\n  font: var(--ms-type-label);\n  letter-spacing: var(--ms-type-label-tracking);\n}\n\n.labelStatic {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.dismissBtn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 16px;\n  height: 16px;\n  margin-right: -3px;\n  border-radius: 9999px;\n  border: none;\n  background: transparent;\n  color: currentColor;\n  opacity: 0.72;\n  cursor: pointer;\n  padding: 0;\n  transition:\n    opacity var(--ms-duration-exit, 140ms) ease,\n    background-color var(--ms-duration-exit, 140ms) ease,\n    transform var(--ms-duration-instant, 100ms) ease;\n}\n\n@media (hover: hover) and (pointer: fine) {\n  .dismissBtn:hover {\n    opacity: 1;\n    background: rgba(128, 128, 128, 0.18);\n  }\n}\n\n.dismissBtn:active {\n  transform: scale(0.9);\n}\n\n.dismissBtn:focus-visible {\n  outline: 2px solid currentColor;\n  outline-offset: 1px;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+.root {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--ms-free-border);
+  background: var(--ms-free-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition:
+    border-color var(--ms-duration-standard, 180ms) ease,
+    box-shadow var(--ms-duration-smooth, 240ms)
+      var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.open {
+  border-color: var(--ms-free-text-muted);
+  box-shadow:
+    0 12px 28px -6px rgba(0, 0, 0, 0.08),
+    0 4px 10px -2px rgba(0, 0, 0, 0.03);
+}
+
+.trigger {
+  width: 100%;
+  padding: 16px 18px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  outline: none;
+  transition: background var(--ms-duration-exit, 140ms) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover {
+    background: var(--ms-free-surface-muted);
+  }
+}
+
+.trigger:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--uileap-ring, rgba(17, 17, 19, 0.14));
+}
+
+.headLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title {
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+}
+
+.description {
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.headRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toggleLabel {
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.chevron {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--ms-free-border);
+  background: var(--ms-free-surface);
+  color: var(--ms-free-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.body {
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--ms-free-border);
+}

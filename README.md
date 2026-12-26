@@ -58,6 +58,42 @@ Each install link points to the live registry. For this exact release use the [l
 | [Popover](https://uileap.dev/components/popover) | A React popover with anchored positioning, focus return and a compact animated panel. | [popover](https://uileap.dev/r/popover.json) |
 | [Bottom sheet](https://uileap.dev/components/bottom-sheet) | A draggable React bottom sheet with two heights, a scrollable body and keyboard dismissal. | [bottom-sheet](https://uileap.dev/r/bottom-sheet.json) |
 | [Action swap](https://uileap.dev/components/action-swap) | Switch labels and icons in place with a smooth width transition. | [action-swap](https://uileap.dev/r/action-swap.json) |
+| [Activity heatmap](https://uileap.dev/components/activity-heatmap) | Explore daily contributions in a React calendar heatmap with keyboard navigation, intensity filters and selectable dates. | [activity-heatmap](https://uileap.dev/r/activity-heatmap.json) |
+| [Alert](https://uileap.dev/components/alert) | Show a persistent inline message that changes with the task and collapses when dismissed. | [alert](https://uileap.dev/r/alert.json) |
+| [Animated counter](https://uileap.dev/components/animated-counter) | Roll each digit as a total changes, including carries, decimals and thousands separators. | [animated-counter](https://uileap.dev/r/animated-counter.json) |
+| [Announcement bar](https://uileap.dev/components/announcement-bar) | Rotate short announcements with optional actions, countdowns and remembered dismissal. | [announcement-bar](https://uileap.dev/r/announcement-bar.json) |
+| [Color picker](https://uileap.dev/components/color-picker) | Choose a color and inspect its contrast. | [color-picker](https://uileap.dev/r/color-picker.json) |
+| [Date range picker](https://uileap.dev/components/date-range-picker) | Select a reporting interval using presets or two dates. | [date-range-picker](https://uileap.dev/r/date-range-picker.json) |
+| [Chat thread](https://uileap.dev/components/chat-thread) | Read and reply to a team conversation. | [chat-thread](https://uileap.dev/r/chat-thread.json) |
+| [Filter toolbar](https://uileap.dev/components/filter-toolbar) | Search a list and remove active filters. | [filter-toolbar](https://uileap.dev/r/filter-toolbar.json) |
+| [File dropzone](https://uileap.dev/components/file-dropzone) | Choose local files before upload. | [file-dropzone](https://uileap.dev/r/file-dropzone.json) |
+| [Brush chart](https://uileap.dev/components/brush-chart) | Focus on a date window inside a longer series. | [brush-chart](https://uileap.dev/r/brush-chart.json) |
+| [Expanding button group](https://uileap.dev/components/expanding-button-group) | Reveal a compact action label on demand. | [expanding-button-group](https://uileap.dev/r/expanding-button-group.json) |
+| [Avatar](https://uileap.dev/components/avatar) | Show initials and presence when a profile image is unavailable. | [avatar](https://uileap.dev/r/avatar.json) |
+| [Avatar group](https://uileap.dev/components/avatar-group) | Show who shares a document in limited space. | [avatar-group](https://uileap.dev/r/avatar-group.json) |
+| [Badge](https://uileap.dev/components/badge) | Distinguish a published item from a draft. | [badge](https://uileap.dev/r/badge.json) |
+| [Bar chart](https://uileap.dev/components/bar-chart) | Compare discrete totals over a short period. | [bar-chart](https://uileap.dev/r/bar-chart.json) |
+| [Billing toggle](https://uileap.dev/components/billing-toggle) | Compare prices across billing periods. | [billing-toggle](https://uileap.dev/r/billing-toggle.json) |
+| [Breadcrumb](https://uileap.dev/components/breadcrumb) | Navigate back through a hierarchy. | [breadcrumb](https://uileap.dev/r/breadcrumb.json) |
+| [Calendar](https://uileap.dev/components/calendar) | Pick a day with the month always in view. | [calendar](https://uileap.dev/r/calendar.json) |
+| [Card](https://uileap.dev/components/card) | Inspect a brief without leaving a list. | [card](https://uileap.dev/r/card.json) |
+| [Card stack](https://uileap.dev/components/card-stack) | Review one proposal at a time. | [card-stack](https://uileap.dev/r/card-stack.json) |
+| [Carousel](https://uileap.dev/components/carousel) | Browse ordered release notes one page at a time. | [carousel](https://uileap.dev/r/carousel.json) |
+| [Chip group](https://uileap.dev/components/chip-group) | Combine related filters in a small space. | [chip-group](https://uileap.dev/r/chip-group.json) |
+| [Code block](https://uileap.dev/components/code-block) | Read and copy a formatted code sample. | [code-block](https://uileap.dev/r/code-block.json) |
+| [Confirm morph](https://uileap.dev/components/confirm-morph) | Confirm a reversible destructive action inline. | [confirm-morph](https://uileap.dev/r/confirm-morph.json) |
+| [Copy button](https://uileap.dev/components/copy-button) | Copy a specific string with immediate feedback. | [copy-button](https://uileap.dev/r/copy-button.json) |
+| [Countdown](https://uileap.dev/components/countdown) | Count down to a scheduled event. | [countdown](https://uileap.dev/r/countdown.json) |
+| [Date picker](https://uileap.dev/components/date-picker) | Set a single deadline from a compact field. | [date-picker](https://uileap.dev/r/date-picker.json) |
+| [Donut chart](https://uileap.dev/components/donut-chart) | Compare a small number of shares in a total. | [donut-chart](https://uileap.dev/r/donut-chart.json) |
+| [Drawer](https://uileap.dev/components/drawer) | Review project details beside the current page. | [drawer](https://uileap.dev/r/drawer.json) |
+| [Elastic slider](https://uileap.dev/components/elastic-slider) | Adjust a bounded value with direct feedback. | [elastic-slider](https://uileap.dev/r/elastic-slider.json) |
+| [Empty state](https://uileap.dev/components/empty-state) | Offer a first action when a collection is empty. | [empty-state](https://uileap.dev/r/empty-state.json) |
+| [Expandable card](https://uileap.dev/components/expandable-card) | Reveal secondary detail inside a summary. | [expandable-card](https://uileap.dev/r/expandable-card.json) |
+| [Expandable text](https://uileap.dev/components/expandable-text) | Preview a long passage in limited space. | [expandable-text](https://uileap.dev/r/expandable-text.json) |
+| [Expanding search](https://uileap.dev/components/expanding-search) | Find a project without a permanent search field. | [expanding-search](https://uileap.dev/r/expanding-search.json) |
+| [Floating button group](https://uileap.dev/components/floating-button-group) | Switch tools without leaving the canvas. | [floating-button-group](https://uileap.dev/r/floating-button-group.json) |
+| [Gauge](https://uileap.dev/components/gauge) | Compare usage with a fixed capacity. | [gauge](https://uileap.dev/r/gauge.json) |
 
 ## Expo
 

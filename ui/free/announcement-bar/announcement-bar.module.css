@@ -1,0 +1,159 @@
+.root {
+  width: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--ms-free-surface-muted);
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.root[data-tone="inverted"] {
+  background: var(--ms-free-foreground);
+  color: var(--ms-free-surface);
+}
+.root[data-tone="accent"] {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+}
+.inner {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  min-height: 56px;
+  padding: 8px;
+  gap: 6px;
+}
+.inner[data-has-controls="true"] {
+  grid-template-columns: 96px minmax(0, 1fr) 96px;
+}
+.controlsGroup,
+.trailingSlot,
+.countdown,
+.actionLink,
+.countdownDigits {
+  display: flex;
+  align-items: center;
+}
+.trailingSlot {
+  justify-content: flex-end;
+}
+.viewport {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  overflow-wrap: anywhere;
+  min-height: 32px;
+  text-align: center;
+}
+.badge {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: var(--ms-type-option);
+  letter-spacing: var(--ms-type-option-tracking);
+}
+.countdown {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.countdownDigits {
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.digitMask {
+  position: relative;
+  overflow: hidden;
+}
+.digitChar {
+  display: block;
+}
+.iconBtn,
+.pauseBtn,
+.actionLink {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  transition:
+    background-color var(--ms-duration-fast) ease,
+    transform var(--ms-duration-fast) ease;
+}
+.actionLink {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  gap: 8px;
+  text-decoration: none;
+}
+.iconBtn,
+.pauseBtn {
+  width: 32px;
+}
+.timerRing {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  transform: rotate(-90deg);
+}
+.ringTrack {
+  opacity: 0.25;
+}
+.ringProgress {
+  stroke-width: 1.5;
+}
+.iconBtn:hover,
+.pauseBtn:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.actionLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.root :is(button, a):active {
+  transform: scale(0.96);
+}
+.root :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@container (max-width:560px) {
+  .inner,
+  .inner[data-has-controls="true"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline-start: 14px;
+  }
+  .leadingSlot {
+    display: none;
+  }
+  .inner[data-has-controls="true"] .leadingSlot {
+    display: flex;
+    grid-row: 2;
+  }
+  .slide {
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root :is(button, a) {
+    transition: none;
+    transform: none;
+  }
+}
+.iconBtn { font:var(--ms-type-action);letter-spacing:var(--ms-type-action-tracking) }
+.pauseBtn { font:var(--ms-type-action);letter-spacing:var(--ms-type-action-tracking) }

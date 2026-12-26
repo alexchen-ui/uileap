@@ -1,0 +1,166 @@
+.root {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 20px 16px;
+  border-radius: 16px;
+  background: var(--ms-free-surface, #ffffff);
+  border: 1px solid var(--ms-free-border, #e5e5e5);
+  color: var(--ms-free-foreground, #111111);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.title {
+  color: var(--ms-free-foreground, #111111);
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+
+.headerAction {
+  display: inline-flex;
+  align-items: center;
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.caption {
+  color: var(--ms-free-text-muted, #707070);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.valueLine {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.valueText {
+  color: var(--ms-free-foreground, #111111);
+  font: var(--ms-type-amount);
+  letter-spacing: var(--ms-type-amount-tracking);
+}
+
+.unitText {
+  color: var(--ms-free-text-secondary, #575757);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.period {
+  color: var(--ms-free-text-muted, #707070);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.plotWrap {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline: none;
+  border-radius: 8px;
+}
+
+.plotWrap:focus-visible {
+  box-shadow: 0 0 0 2px var(--studio-fill, #2563eb);
+}
+
+.svg {
+  max-width: 100%;
+  display: block;
+  overflow: visible;
+  user-select: none;
+}
+
+.gridline {
+  stroke: var(--ms-free-border, #ededef);
+  stroke-width: 1;
+}
+
+.baseline {
+  stroke: var(--ms-free-border-strong, #d8d8dc);
+  stroke-width: 1;
+}
+
+.yTick,
+.xTick,
+.xTickActive {
+  font-variant-numeric: tabular-nums;
+  fill: var(--ms-free-text-muted, #787880);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.xTickActive {
+  fill: var(--ms-free-foreground, #111111);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.bar {
+  fill: var(--studio-fill, #2563eb);
+}
+
+.peakDot {
+  fill: var(--studio-fill, #2563eb);
+}
+
+.avgLine {
+  stroke: var(--ms-free-foreground, #111111);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  opacity: 0.72;
+}
+
+.avgLabel {
+  font-variant-numeric: tabular-nums;
+  fill: var(--ms-free-foreground, #111111);
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.goalLine {
+  stroke: #10b981;
+  stroke-width: 1.15;
+  stroke-dasharray: 4 4;
+  opacity: 0.75;
+}
+
+.goalText {
+  fill: #059669;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+:root[data-theme="dark"] .goalText {
+  fill: #34d399;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

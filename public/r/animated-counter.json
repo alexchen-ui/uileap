@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "animated-counter",
+  "type": "registry:component",
+  "title": "UILeap Animated counter",
+  "description": "Roll each digit as a total changes, including carries, decimals and thousands separators.",
+  "categories": [
+    "Charts"
+  ],
+  "docs": "Read https://uileap.dev/components/animated-counter/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Charts",
+      "animated-counter"
+    ],
+    "docs": "https://uileap.dev/components/animated-counter",
+    "markdown": "https://uileap.dev/components/animated-counter/markdown",
+    "whenToUse": "Show changing response counts, balances or other standalone totals.",
+    "whenNotToUse": "Use plain formatted text in dense tables or when comparing many values.",
+    "keyboard": "Tab — Focus the external control in the example. Enter / Space — Activate the focused control.",
+    "motion": "Increasing values roll up and decreasing values roll down. Columns enter and leave as digit counts change. Reduced motion switches immediately.",
+    "accessibility": "One formatted value is exposed to assistive technology. Animated digits are hidden. Add a polite live region only for updates worth announcing.",
+    "performance": "Each digit uses a wheel. Limit simultaneous counters and use simple text for large lists.",
+    "responsive": "The counter sizes to its content. Choose a smaller size for long totals in narrow containers.",
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "initial": "Required",
+        "description": "The current numeric total."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "—",
+        "description": "Context shown above the value."
+      },
+      {
+        "name": "prefix",
+        "type": "string",
+        "initial": "—",
+        "description": "Text before the number."
+      },
+      {
+        "name": "suffix",
+        "type": "string",
+        "initial": "—",
+        "description": "Text following the number."
+      },
+      {
+        "name": "decimals",
+        "type": "number",
+        "initial": "0",
+        "description": "Fixed decimal places from 0 to 6."
+      },
+      {
+        "name": "animateOnView",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Roll from zero once at 60% visibility."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "initial": "en-US",
+        "description": "Locale for grouping, digits and decimal separators."
+      },
+      {
+        "name": "size",
+        "type": "sm | md | lg | xl",
+        "initial": "md",
+        "description": "Display scale."
+      },
+      {
+        "name": "align",
+        "type": "start | center",
+        "initial": "center",
+        "description": "Align the number with its label."
+      },
+      {
+        "name": "showDelta",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Briefly show the signed difference after an update."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "Class on the root."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/animated-counter/animated-counter.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/animated-counter/animated-counter.tsx",
+      "content": "\"use client\";\n\nimport * as React from \"react\";\nimport {\n  AnimatePresence,\n  motion,\n  useInView,\n  useMotionValue,\n  animate,\n  type MotionValue,\n  useTransform,\n} from \"motion/react\";\nimport { durations, easeOut, instant, presets, timing } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport styles from \"./animated-counter.module.css\";\n\nexport type AnimatedCounterSize = \"sm\" | \"md\" | \"lg\" | \"xl\";\nexport type AnimatedCounterAlign = \"start\" | \"center\";\n\nexport interface AnimatedCounterProps extends Omit<\n  React.HTMLAttributes<HTMLDivElement>,\n  \"children\"\n> {\n  /** Target numeric value to display and animate toward. */\n  value: number;\n  /** Optional descriptive label displayed above the counter. */\n  label?: string;\n  /** Optional text displayed before the formatted number (e.g. \"$\"). */\n  prefix?: string;\n  /** Optional text displayed after the formatted number (e.g. \"%\", \"ms\"). */\n  suffix?: string;\n  /** Number of fractional digits to display. Defaults to 0. */\n  decimals?: number;\n  /** Animate from zero the first time the counter enters the viewport. */\n  animateOnView?: boolean;\n  /** BCP 47 locale tag used for number grouping and decimal formatting. */\n  locale?: string;\n  /** Typographic scale for the counter value. Defaults to \"md\". */\n  size?: AnimatedCounterSize;\n  /** Horizontal alignment of the label and counter row. Defaults to \"center\". */\n  align?: AnimatedCounterAlign;\n  /** Show a momentary delta badge (+N / -N) when the value changes. */\n  showDelta?: boolean;\n}\n\ninterface Token {\n  key: string;\n  kind: \"digit\" | \"static\";\n  char: string;\n  digit?: number;\n  /** Distance from the rightmost digit (0 = least significant digit). */\n  placeIndex: number;\n}\n\nconst MINUS_SIGN = \"\\u2212\";\n\nfunction tokenizeNumber(\n  value: number,\n  locale: string,\n  decimals: number,\n): { formatted: string; tokens: Token[]; glyphs: string[] } {\n  const safeDecimals = decimals;\n  const isNegative = Object.is(value, -0) ? false : value < 0;\n  const absValue = Math.abs(Number.isFinite(value) ? value : 0);\n\n  const formatter = new Intl.NumberFormat(locale, {\n    minimumFractionDigits: safeDecimals,\n    maximumFractionDigits: safeDecimals,\n  });\n\n  const digits = new Intl.NumberFormat(locale, { useGrouping: false });\n  const glyphs = Array.from({ length: 10 }, (_, n) => digits.format(n));\n  const parts = formatter.formatToParts(absValue);\n  const rawFormatted = `${isNegative ? MINUS_SIGN : \"\"}${formatter.format(absValue)}`;\n\n  const integerChars: Array<{ kind: \"digit\" | \"static\"; char: string }> = [];\n  const fractionChars: Array<{ kind: \"digit\" | \"static\"; char: string }> = [];\n  let decimalSep: string | null = null;\n  let inFraction = false;\n\n  for (const part of parts) {\n    if (part.type === \"decimal\") {\n      decimalSep = part.value;\n      inFraction = true;\n      continue;\n    }\n    if (part.type === \"integer\" || part.type === \"fraction\") {\n      const target = inFraction ? fractionChars : integerChars;\n      for (const ch of part.value) {\n        target.push({ kind: \"digit\", char: ch });\n      }\n    } else if (part.type === \"group\") {\n      integerChars.push({ kind: \"static\", char: part.value });\n    }\n  }\n\n  const tokens: Token[] = [];\n\n  if (isNegative) {\n    tokens.push({\n      key: \"sign-minus\",\n      kind: \"static\",\n      char: MINUS_SIGN,\n      placeIndex: integerChars.length + fractionChars.length + 1,\n    });\n  }\n\n  // Key integer digits and separators from the right so place values remain stable\n  // when the magnitude crosses 9 -> 10, 999 -> 1,000, etc.\n  let intDigitPos = integerChars.filter((c) => c.kind === \"digit\").length - 1;\n  let sepPos = integerChars.filter((c) => c.kind === \"static\").length - 1;\n  const fracCount = fractionChars.length;\n\n  for (const item of integerChars) {\n    if (item.kind === \"digit\") {\n      tokens.push({\n        key: `int-${intDigitPos}`,\n        kind: \"digit\",\n        char: item.char,\n        digit: glyphs.indexOf(item.char),\n        placeIndex: intDigitPos + fracCount,\n      });\n      intDigitPos -= 1;\n    } else {\n      tokens.push({\n        key: `sep-${sepPos}`,\n        kind: \"static\",\n        char: item.char,\n        placeIndex: intDigitPos + fracCount + 1,\n      });\n      sepPos -= 1;\n    }\n  }\n\n  if (decimalSep !== null && fracCount > 0) {\n    tokens.push({\n      key: \"dec-point\",\n      kind: \"static\",\n      char: decimalSep,\n      placeIndex: fracCount,\n    });\n    fractionChars.forEach((item, idx) => {\n      tokens.push({\n        key: `frac-${idx}`,\n        kind: \"digit\",\n        char: item.char,\n        digit: glyphs.indexOf(item.char),\n        placeIndex: fracCount - 1 - idx,\n      });\n    });\n  }\n\n  return { formatted: rawFormatted, tokens, glyphs };\n}\n\n// Keep the wheel continuous when another update interrupts a roll.\nfunction Glyph({\n  index,\n  text,\n  position,\n}: {\n  index: number;\n  text: string;\n  position: MotionValue<number>;\n}) {\n  const y = useTransform(\n    position,\n    (n) => (((((index - n + 5) % 10) + 10) % 10) - 5) * 100 + \"%\",\n  );\n  return (\n    <motion.span className={styles.glyph} style={{ y }}>\n      {text}\n    </motion.span>\n  );\n}\nfunction DigitReel({\n  digit,\n  direction,\n  reduced,\n  reveal,\n  place,\n  glyphs,\n}: {\n  digit: number;\n  direction: number;\n  reduced: boolean;\n  reveal: boolean;\n  place: number;\n  glyphs: string[];\n}) {\n  const position = useMotionValue(reveal && !reduced ? 0 : digit);\n  const last = React.useRef({\n    digit: reveal && !reduced ? 0 : digit,\n    step: reveal && !reduced ? 0 : digit,\n  });\n  React.useEffect(() => {\n    const delta = digit - last.current.digit;\n    const travel = direction < 0 ? -((10 - delta) % 10) : (delta + 10) % 10;\n    const step = last.current.step + travel;\n    last.current = { digit, step };\n    if (reduced) {\n      position.jump(step);\n      return;\n    }\n    const roll = animate(position, step, {\n      type: \"spring\",\n      bounce: 0,\n      visualDuration: reveal ? durations.spin : timing.count,\n      delay: reveal ? Math.min(timing.maxDelay, place * timing.stagger) : 0,\n    });\n    return () => roll.stop();\n  }, [digit, direction, place, position, reduced, reveal]);\n  return (\n    <span data-digit={digit} className={styles.wheel}>\n      <span className={styles.sizer}>{glyphs[0]}</span>\n      {glyphs.map((text, index) => (\n        <Glyph key={index} index={index} text={text} position={position} />\n      ))}\n    </span>\n  );\n}\n\nexport function AnimatedCounter({\n  value: input,\n  label,\n  prefix,\n  suffix,\n  decimals: precision = 0,\n  animateOnView = false,\n  locale = \"en-US\",\n  size = \"md\",\n  align = \"center\",\n  showDelta = false,\n  className,\n  ...rest\n}: AnimatedCounterProps) {\n  const rootRef = React.useRef<HTMLDivElement | null>(null);\n  const reduced = useReducedMotion();\n  const isInView = useInView(rootRef, { once: true, amount: 0.6 });\n\n  const value = Number.isFinite(input) ? input : 0;\n  const decimals = Number.isFinite(precision)\n    ? Math.max(0, Math.min(6, Math.trunc(precision)))\n    : 0;\n  const ready = !animateOnView || isInView || reduced;\n  const [snapshot, update] = React.useState({\n    value,\n    ready,\n    direction: 1,\n    reveal: false,\n  });\n  if (value !== snapshot.value || ready !== snapshot.ready) {\n    update({\n      value,\n      ready,\n      direction: value < (snapshot.ready ? snapshot.value : 0) ? -1 : 1,\n      reveal: ready && !snapshot.ready,\n    });\n  }\n  const prevValueRef = React.useRef(value);\n  const [deltaBadge, setDeltaBadge] = React.useState<{\n    id: number;\n    amount: number;\n  } | null>(null);\n  React.useEffect(() => {\n    const diff = value - prevValueRef.current;\n    prevValueRef.current = value;\n    if (!showDelta || !ready || !diff) {\n      setDeltaBadge(null);\n      return;\n    }\n    setDeltaBadge({ id: Date.now(), amount: diff });\n    const timer = window.setTimeout(() => setDeltaBadge(null), 1700);\n    return () => window.clearTimeout(timer);\n  }, [value, showDelta, ready]);\n  const { formatted, tokens, glyphs } = React.useMemo(\n    () => tokenizeNumber(value, locale, decimals),\n    [value, locale, decimals],\n  );\n  const deltaText = React.useMemo(() => {\n    if (!deltaBadge) return \"\";\n    const absDiff = Math.abs(deltaBadge.amount);\n    const formatter = new Intl.NumberFormat(locale, {\n      minimumFractionDigits: Math.max(0, Math.min(6, Math.floor(decimals))),\n      maximumFractionDigits: Math.max(0, Math.min(6, Math.floor(decimals))),\n    });\n    const sign = deltaBadge.amount > 0 ? \"+\" : MINUS_SIGN;\n    return `${sign}${prefix ?? \"\"}${formatter.format(absDiff)}${suffix ?? \"\"}`;\n  }, [deltaBadge, locale, decimals, prefix, suffix]);\n\n  const fullAccessibleText = `${prefix ?? \"\"}${formatted}${suffix ?? \"\"}`;\n\n  const columnTransition = reduced\n    ? instant\n    : { duration: timing.enter, ease: easeOut };\n\n  return (\n    <div\n      ref={rootRef}\n      className={[\"ms-format\", styles.root, className]\n        .filter(Boolean)\n        .join(\" \")}\n      data-size={size}\n      data-align={align}\n      data-show-delta={showDelta ? \"true\" : \"false\"}\n      {...rest}\n    >\n      {label ? <span className={styles.label}>{label}</span> : null}\n\n      <div className={styles.valueRow}>\n        <span data-counter-value={fullAccessibleText} className={styles.srOnly}>\n          {fullAccessibleText}\n        </span>\n\n        <span dir=\"ltr\" className={styles.reelGroup} aria-hidden=\"true\">\n          {prefix ? <span className={styles.affix}>{prefix}</span> : null}\n\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            {tokens.map((token) => (\n              <motion.span\n                key={token.key}\n                layout={reduced ? false : \"position\"}\n                initial={reduced ? false : { opacity: 0, width: 0 }}\n                animate={{ opacity: 1, width: \"auto\" }}\n                exit={reduced ? undefined : { opacity: 0, width: 0 }}\n                transition={columnTransition}\n                className={\n                  token.kind === \"digit\" ? styles.digitSlot : styles.staticSlot\n                }\n              >\n                {token.kind === \"digit\" ? (\n                  <DigitReel\n                    digit={ready ? (token.digit ?? 0) : 0}\n                    direction={snapshot.direction}\n                    reduced={reduced}\n                    glyphs={glyphs}\n                    reveal={snapshot.reveal}\n                    place={token.placeIndex}\n                  />\n                ) : (\n                  <span className={styles.staticChar}>{token.char}</span>\n                )}\n              </motion.span>\n            ))}\n          </AnimatePresence>\n\n          {suffix ? <span className={styles.affix}>{suffix}</span> : null}\n        </span>\n\n        <AnimatePresence>\n          {showDelta && deltaBadge ? (\n            <motion.span\n              key={deltaBadge.id}\n              initial={\n                reduced ? { opacity: 1 } : { opacity: 0, y: 4, scale: 0.94 }\n              }\n              animate={{ opacity: 1, y: 0, scale: 1 }}\n              exit={\n                reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }\n              }\n              transition={reduced ? instant : presets.snappy}\n              className={styles.deltaBadge}\n              data-trend={deltaBadge.amount > 0 ? \"up\" : \"down\"}\n              aria-hidden=\"true\"\n            >\n              {deltaText}\n            </motion.span>\n          ) : null}\n        </AnimatePresence>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/animated-counter/animated-counter.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/animated-counter/animated-counter.module.css",
+      "content": ".root {\n  display: inline-flex;\n  flex-direction: column;\n  gap: 6px;\n  max-width: 100%;\n  color: var(--ms-free-foreground);\n}\n.root[data-align=\"center\"] {\n  align-items: center;\n  text-align: center;\n}\n.root[data-align=\"start\"] {\n  align-items: flex-start;\n  text-align: start;\n}\n.label {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.valueRow {\n  display: flex;\n  align-items: center;\n  position: relative;\n  gap: 8px;\n  flex-wrap: wrap;\n  max-width: 100%;\n}\n.reelGroup {\n  display: inline-flex;\n  align-items: center;\n  font-variant-numeric: tabular-nums;\n  white-space: pre;\n  user-select: none;\n  position: relative;\n  font: var(--ms-type-metric);\n  letter-spacing: var(--ms-type-metric-tracking);\n}\n.root[data-size=\"sm\"] .reelGroup {\n  font: var(--ms-type-heading);\n  letter-spacing: var(--ms-type-heading-tracking);\n}\n.root[data-size=\"lg\"] .reelGroup {\n  font: var(--ms-type-amount);\n  letter-spacing: var(--ms-type-amount-tracking);\n}\n.root[data-size=\"xl\"] .reelGroup {\n  font: var(--ms-type-stat);\n  letter-spacing: var(--ms-type-stat-tracking);\n}\n.root .reelGroup {\n  font-variant-numeric: tabular-nums;\n}\n.digitSlot,\n.staticSlot,\n.affix,\n.staticChar {\n  display: inline-flex;\n  position: relative;\n  flex: none;\n}\n.staticSlot {\n  overflow: clip;\n}\n.wheel {\n  display: inline-block;\n  position: relative;\n  overflow: hidden;\n  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);\n}\n.sizer {\n  visibility: hidden;\n}\n.glyph {\n  position: absolute;\n  inset: 0;\n  text-align: center;\n}\n.srOnly {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  clip-path: inset(50%);\n  overflow: hidden;\n  white-space: nowrap;\n}\n.deltaBadge {\n  font: var(--ms-type-label);\n  letter-spacing: var(--ms-type-label-tracking);\n  border-radius: 999px;\n  padding: 2px 6px;\n  background: var(--ms-free-surface-muted);\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+.root {
+  --cd-fg: var(--ms-free-foreground, oklch(0.205 0 0));
+  --cd-muted: var(--ms-free-text-secondary, oklch(0.52 0 0));
+  --cd-surface: var(--ms-free-surface, oklch(1 0 0));
+  --cd-border: var(--ms-free-border, oklch(0.944 0 0));
+  --cd-live: oklch(0.56 0.17 152);
+  --cd-font-display:
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cd-font-body: var(
+    --ms-free-font-body,
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif
+  );
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  width: 100%;
+}
+
+:global(:root[data-theme="dark"]) .root {
+  --cd-fg: #f4f4f5;
+  --cd-muted: #9898a3;
+  --cd-surface: #18181b;
+  --cd-border: oklch(0.27 0 0);
+  --cd-live: #34d399;
+}
+
+.grid {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.large .grid {
+  gap: 2px;
+}
+
+.compact {
+  width: auto;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--cd-surface);
+  border: 1px solid var(--cd-border);
+}
+
+.compact .grid {
+  align-items: center;
+  gap: 8px;
+}
+
+.unit {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.digits {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-fg);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.large .digits {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.compact .digits {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.wheel {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.16em 0;
+  margin: -0.16em 0;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 16%,
+    #000 84%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 16%,
+    #000 84%,
+    transparent 100%
+  );
+}
+
+.sizer {
+  visibility: hidden;
+  display: block;
+}
+
+.strip {
+  position: absolute;
+  top: 0.16em;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.digit {
+  display: block;
+  height: 1em;
+  text-align: center;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.colon {
+  color: var(--cd-muted);
+  padding: 0 4.8px;
+  user-select: none;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.name {
+  color: var(--cd-muted);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.compactSuffix {
+  color: var(--cd-muted);
+  margin-left: 1px;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.completeShell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+}
+
+.compact .completeShell {
+  min-height: 20px;
+  gap: 6px;
+}
+
+.liveDotWrap {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cd-live);
+}
+
+.livePulse {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--cd-live);
+  opacity: 0.45;
+  animation: cdLivePulse var(--ms-duration-shimmer, 1550ms)
+    var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+
+@keyframes cdLivePulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.completeText {
+  color: var(--cd-fg);
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+}
+
+.compact .completeText {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}

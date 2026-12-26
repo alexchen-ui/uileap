@@ -1,0 +1,129 @@
+.toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--ms-free-surface-muted);
+  border: 1px solid var(--ms-free-border);
+}
+
+.toolbar[data-size="sm"] {
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.button {
+  position: relative;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ms-free-text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  outline: none;
+  flex-shrink: 0;
+  transition:
+    background var(--ms-duration-exit, 140ms) ease,
+    color var(--ms-duration-exit, 140ms) ease,
+    box-shadow var(--ms-duration-exit, 140ms) ease;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+.toolbar[data-size="sm"] .button {
+  height: 28px;
+  border-radius: 7px;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+.button[data-expanded="true"] {
+  background: var(--ms-free-surface);
+  color: var(--ms-free-foreground);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.07),
+    0 0 0 1px rgba(17, 17, 19, 0.06);
+}
+
+.button[data-tone="danger"][data-expanded="true"] {
+  color: var(--uileap-destructive, #dc2626);
+  background: var(--uileap-destructive-bg, rgba(220, 38, 38, 0.08));
+  box-shadow: none;
+}
+
+.button[data-confirmed="true"] {
+  color: var(--uileap-success, #15803d);
+}
+
+.button:focus-visible {
+  box-shadow: 0 0 0 2px var(--uileap-ring, rgba(17, 17, 19, 0.16));
+}
+
+.iconSlot {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform var(--ms-duration-instant, 100ms)
+    var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+.toolbar[data-size="sm"] .iconSlot {
+  width: 28px;
+  height: 28px;
+}
+
+.button:active .iconSlot {
+  transform: scale(0.86);
+}
+
+.button[data-expanded="false"] .labelSlot { visibility: hidden; }
+
+.labelSlot {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding-right: 12px;
+  pointer-events: none;
+}
+
+.toolbar[data-size="sm"] .labelSlot {
+  padding-right: 10px;
+}
+
+.word {
+  display: inline-block;
+}
+
+.measureProbe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  display: inline-grid;
+  white-space: nowrap;
+}
+
+.measureProbe > span {
+  grid-area: 1 / 1;
+}

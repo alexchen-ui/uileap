@@ -1,0 +1,132 @@
+.button {
+  --cb-bg: var(--ms-free-surface, oklch(1 0 0));
+  --cb-bg-hover: oklab(0.955 0 0);
+  --cb-fg: var(--ms-free-foreground, oklch(0.205 0 0));
+  --cb-border: oklab(0.9636 0 0);
+  --cb-border-hover: oklab(0.85904 0 0);
+  --cb-accent: var(--studio-fill, oklch(0.54 0.2 259));
+  --cb-danger: oklch(0.58 0.22 25);
+
+  appearance: none;
+  height: 32px;
+  padding: 0 12px;
+  gap: 8px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--cb-fg);
+  box-shadow: none;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--ms-duration-exit, 140ms) ease,
+    border-color var(--ms-duration-exit, 140ms) ease,
+    color var(--ms-duration-exit, 140ms) ease;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+
+:global(:root[data-theme="dark"]) .button {
+  --cb-bg: #18181b;
+  --cb-bg-hover: #242429;
+  --cb-fg: #f4f4f5;
+  --cb-border: oklch(0.3 0 0);
+  --cb-border-hover: oklch(0.4 0 0);
+}
+
+.outline {
+  background: var(--cb-bg);
+  border: 1px solid var(--cb-border);
+}
+
+.outline:hover:not(:disabled) {
+  background: var(--cb-bg-hover);
+  border-color: var(--cb-border-hover);
+}
+
+.plain {
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+.plain:hover:not(:disabled) {
+  background: var(--cb-bg-hover);
+}
+
+.iconOnly {
+  width: 32px;
+  padding: 0;
+  gap: 0;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--cb-accent);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.stateFailed {
+  color: var(--cb-danger);
+}
+
+.iconSlot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.iconInner {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.labelSlot {
+  display: inline-grid;
+  grid-template-areas: "slot";
+  align-items: center;
+  justify-items: start;
+}
+
+.labelText {
+  grid-area: slot;
+  transition-property: opacity;
+  transition-timing-function: var(
+    --ms-ease-standard,
+    cubic-bezier(0.22, 1, 0.36, 1)
+  );
+}
+
+.labelText[data-active="true"] {
+  opacity: 1;
+}
+
+.labelText[data-active="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

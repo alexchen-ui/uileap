@@ -29,8 +29,10 @@ export function Field({
   error,
   id,
   children,
-}: FieldProps & { id: string; children: ReactNode }) {
+  inline,
+}: FieldProps & { id: string; children: ReactNode; inline?: boolean }) {
   const reduce = useReducedMotion();
+  if (inline) return <><label className={css.srLabel} htmlFor={id}>{label}</label>{children}</>;
   const message = error || hint;
   return (
     <div className={"ms-format " + css.field}>

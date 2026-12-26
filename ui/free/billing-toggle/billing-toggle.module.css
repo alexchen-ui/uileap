@@ -1,0 +1,279 @@
+/* UILeap Free — Billing toggle */
+
+.root {
+  --bt-pad: 4px;
+  --bt-accent: var(--billing-accent, #10b981);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: var(--bt-pad);
+  background: var(--ms-free-surface-muted);
+  border: 1px solid var(--ms-free-border);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.variantPill {
+  border-radius: 9999px;
+}
+
+.variantPill .thumb,
+.variantPill .option {
+  border-radius: 9999px;
+}
+
+.variantSegmented {
+  border-radius: 12px;
+}
+
+.variantSegmented .thumb,
+.variantSegmented .option {
+  border-radius: 8px;
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.fullWidth .option {
+  flex: 1 1 0%;
+  justify-content: center;
+}
+
+.sizeMd {
+  --bt-height: 36px;
+  --bt-font-size: 13.5px;
+  --bt-px: 14px;
+  --bt-badge-font: 11.5px;
+  --bt-badge-py: 2px;
+  --bt-badge-px: 8px;
+}
+
+.sizeLg {
+  --bt-height: 44px;
+  --bt-font-size: 15px;
+  --bt-px: 18px;
+  --bt-badge-font: 12px;
+  --bt-badge-py: 3px;
+  --bt-badge-px: 9px;
+}
+
+.thumb {
+  position: absolute;
+  top: var(--bt-pad);
+  left: 0;
+  height: var(--bt-height);
+  background: var(--ms-free-surface);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.08),
+    0 0 0 1px color-mix(in srgb, var(--ms-free-foreground) 5%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.option {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--bt-height);
+  padding: 0 var(--bt-px);
+  border: 0;
+  background: transparent;
+  color: var(--ms-free-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: color var(--ms-duration-exit, 140ms) ease;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.option[data-selected="true"] {
+  color: var(--ms-free-foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option[data-selected="false"]:hover {
+    color: var(--ms-free-foreground);
+  }
+}
+
+.option:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ms-free-surface),
+    0 0 0 4px var(--studio-fill);
+}
+
+.optionLabel {
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.badge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: var(--bt-badge-py) var(--bt-badge-px);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ms-free-foreground) 7%, transparent);
+  color: var(--ms-free-text-secondary);
+  transition:
+    background-color var(--ms-duration-standard, 180ms) ease,
+    color var(--ms-duration-standard, 180ms) ease;
+  overflow: hidden;
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+
+.badge[data-selected="true"] {
+  background: color-mix(in srgb, var(--bt-accent) 15%, transparent);
+  color: var(--bt-accent);
+}
+
+.badgeSizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.badgeText {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------- */
+/* BillingPrice                                                               */
+/* -------------------------------------------------------------------------- */
+
+.priceWrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.priceLine {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.amount {
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--ms-free-foreground);
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+}
+
+.currency {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+}
+
+.digits {
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.digitMask {
+  width: 1ch;
+  display: inline-block;
+  height: 1lh;
+  flex-shrink: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.digitColumn {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.digitCell {
+  display: block;
+  height: 1lh;
+  flex-shrink: 0;
+  text-align: center;
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+}
+
+.digitStatic {
+  display: inline-block;
+}
+
+.was {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--ms-free-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-decoration: line-through;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.periodWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.period {
+  color: var(--ms-free-text-secondary);
+  white-space: nowrap;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+
+.captionWrap {
+  min-height: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.caption {
+  color: var(--ms-free-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@container (max-width: 280px) {
+  .option {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .badge {
+    padding-inline: 4px;
+  }
+}
