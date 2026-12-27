@@ -1,0 +1,134 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(12px, 3vw, 24px);
+  container-type: inline-size;
+}
+.root header {
+  display: grid;
+  text-align: center;
+  gap: 6px;
+  margin: 4px 0 20px;
+}
+.root button,
+.modes button,
+.root input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.root button:hover,
+.modes button:hover,
+.modes button[aria-pressed="true"],
+.filters button[aria-pressed="true"],
+.root footer {
+  background: var(--ms-free-surface-muted);
+}
+.modes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+}
+.row {
+  border-top: 1px solid var(--ms-free-border);
+}
+.row button,
+.root footer,
+.search,
+.filters button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.row button {
+  width: 100%;
+  text-align: start;
+  min-height: 48px;
+}
+.row svg {
+  flex-shrink: 0;
+}
+.row p {
+  color: var(--ms-free-text-secondary);
+  margin: 0;
+  padding: 0 8px 16px;
+}
+.root footer {
+  border-radius: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  flex-wrap: wrap;
+}
+.root footer a {
+  color: inherit;
+}
+.root footer button {
+  background: var(--ms-free-surface);
+}
+.search {
+  margin-bottom: 16px;
+}
+.root input {
+  border: 1px solid var(--ms-free-border);
+  cursor: text;
+  flex: 1;
+  min-width: 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 145px minmax(0, 1fr);
+  gap: 16px;
+}
+.filters button {
+  width: 100%;
+}
+@container (max-width:500px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filters {
+    display: flex;
+    overflow: auto;
+  }
+  .filters button {
+    width: auto;
+    flex-shrink: 0;
+  }
+}

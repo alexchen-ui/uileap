@@ -1,0 +1,81 @@
+.tree {
+  width: min(100%, 390px);
+  min-width: 0;
+  padding: 6px 8px 8px;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 16px;
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.clip {
+  display: flow-root;
+  padding: 0;
+}
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  isolation: isolate;
+  width: 100%;
+  height: 36px;
+  margin-top: 2px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 9px;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  text-align: start;
+  transition: background-color var(--ms-duration-fast, 140ms), color var(--ms-duration-fast, 140ms);
+}
+.tree .item:focus-visible {
+  outline: 2px solid var(--studio-fill);
+  outline-offset: -2px;
+}
+.arrow, .glyph {
+  display: grid;
+  place-items: center;
+  flex: 0 0 14px;
+}
+.glyph {
+  position: relative;
+  flex-basis: 16px;
+}
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.item[aria-level]:not([aria-level="1"]) .glyph::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -34px;
+  height: 24px;
+  width: 1px;
+  background: var(--ms-free-border);
+}
+.item[aria-selected="true"], .item[aria-expanded="true"] .glyph {
+  color: var(--ms-free-foreground);
+}
+.marker {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: color-mix(in srgb, var(--ms-free-foreground) 9%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .item:hover {
+    color: var(--ms-free-foreground);
+    background: var(--ms-free-surface-muted);
+  }
+}
+.tree .item:active {
+  background: var(--ms-free-border);
+}
+@media (pointer: coarse) {
+  .item { height: 44px; }
+}

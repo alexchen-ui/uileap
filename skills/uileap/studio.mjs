@@ -371,6 +371,8 @@ function recommend(id, query) {
 function rank(query) {
   requireThat(query?.trim(), "Provide a task to search");
   const text = query.normalize("NFKC").toLowerCase();
+  const queue = /(?:发布|导出|上传|审核|渲染)(?:任务)?队列|\b(?:publishing|publish|export|upload|review|render) queue\b/.test(text);
+  const library = /(?:视频|素材|媒体|文件|图片)(?:资源)?(?:管理|库|中心)|\b(?:video|media|asset|file|photo) (?:management|manager|library|dashboard)\b/.test(text);
   const words = new Set([
     ...text.split(/[^a-z0-9-]+/),
     ...text.split(/[^a-z0-9]+/),
@@ -379,12 +381,22 @@ function rank(query) {
     const hits = terms
       .split(" ")
       .filter((w) => (/^[a-z]/.test(w) ? words.has(w) : text.includes(w)));
+    if (queue && id === "dashboard") {
+      hits.push("work queue");
+      slugs = "input filter-toolbar action-button button alert empty-state";
+      layout = "Status counts, searchable jobs and inline recovery";
+      guard = "Keep rejected jobs visible and focusable. Deduplicate retry and restore the same job on undo.";
+    } else if (!queue && library && id === "media") {
+      hits.push("asset library");
+      slugs = "filter-toolbar file-dropzone dialog copy-button animated-counter toast";
+      guard = "Preserve the selection and versions. Track downloads independently of publication.";
+    }
     const [regions, narrow, behavior] = decisions[id];
     return {
       id,
       recommendation: recommend(id, text),
       hits,
-      score: hits.length,
+      score: hits.length + ((queue && id === "dashboard") || (!queue && library && id === "media") ? 4 : 0),
       density,
       layout,
       regions,

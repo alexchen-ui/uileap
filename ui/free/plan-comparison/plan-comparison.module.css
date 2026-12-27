@@ -1,0 +1,197 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.heading {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+  margin: 0;
+  text-wrap: balance;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 26px);
+  container-type: inline-size;
+}
+.frame {
+  color: var(--ms-free-foreground);
+}
+.root :is(input, textarea, button, select),
+.frame button {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+}
+.root :is(input, textarea, select) {
+  width: 100%;
+  border: 1px solid var(--ms-free-border);
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.root [aria-invalid="true"] {
+  border-color: currentColor;
+  border-style: dashed;
+}
+.frame button,
+.root button {
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+.frame button:hover,
+.root button:hover,
+.frame button[aria-pressed="true"] {
+  background: var(--ms-free-surface-muted);
+}
+.root button.primary {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.root button.primary:hover {
+  opacity: 0.88;
+}
+.root button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.root :focus-visible,
+.tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.root button.primary:focus-visible {
+  outline-color: var(--ms-free-foreground);
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+}
+.grid > div {
+  position: relative;
+  padding: 10px;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+}
+.picked {
+  background: var(--ms-free-surface-muted);
+}
+.grid [role="columnheader"] {
+  padding-block: 14px;
+}
+.grid [role="cell"] span,
+.hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.rail {
+  height: 2px;
+  background: currentColor;
+  position: absolute;
+  inset: auto 0 0;
+}
+.track {
+  display: inline-flex;
+  vertical-align: middle;
+  background: var(--ms-free-text-muted);
+  width: 34px;
+  border-radius: 20px;
+  padding: 3px;
+  box-sizing: border-box;
+}
+.track span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ms-free-surface);
+}
+.root [aria-checked="true"] .track {
+  background: var(--studio-fill);
+}
+.root button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--ms-free-border);
+}
+.grid button {
+  border: 1px solid var(--ms-free-border);
+}
+@container (max-width:480px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid > div:first-child {
+    grid-column: 1/-1;
+  }
+  .grid > [role="columnheader"]:first-child {
+    display: none;
+  }
+  .grid [role="cell"] span {
+    position: static;
+    clip-path: none;
+  }
+  .grid > div {
+    padding: 6px;
+  }
+  .grid button,
+  .grid button.primary {
+    padding: 6px;
+  }
+}
+.line > div {
+  display: flex;
+  gap: 2px;
+}
+.grid [aria-live] > span {
+  display: block;
+}
+.grid [aria-live] {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}

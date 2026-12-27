@@ -1,0 +1,173 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cookie-consent",
+  "type": "registry:component",
+  "title": "UILeap Cookie consent",
+  "description": "Ask about optional cookies and let visitors revisit their choices.",
+  "categories": [
+    "Notifications"
+  ],
+  "docs": "Read https://uileap.dev/components/cookie-consent/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Notifications",
+      "cookie-consent"
+    ],
+    "docs": "https://uileap.dev/components/cookie-consent",
+    "markdown": "https://uileap.dev/components/cookie-consent/markdown",
+    "whenToUse": "Offer equal choices before loading optional tracking.",
+    "whenNotToUse": "The panel cannot enforce your script policy by itself.",
+    "keyboard": "Space — Toggle an optional category. Escape — Discard pending edits.",
+    "motion": "The bar expands into preferences and folds into a button. Reduced motion skips movement.",
+    "accessibility": "Escape discards edits and returns focus. Required categories stay on.",
+    "performance": "Read storage once per key and version.",
+    "responsive": "The category list scrolls independently in small containers.",
+    "props": [
+      {
+        "name": "categories",
+        "type": "CookieCategory[]",
+        "initial": "defaults",
+        "description": "Available purposes."
+      },
+      {
+        "name": "value",
+        "type": "CookieConsentValue or null",
+        "initial": "—",
+        "description": "Saved choices."
+      },
+      {
+        "name": "defaultValue",
+        "type": "CookieConsentValue or null",
+        "initial": "null",
+        "description": "Initial choices."
+      },
+      {
+        "name": "onChange",
+        "type": "function",
+        "initial": "—",
+        "description": "Saved value, action and update date."
+      },
+      {
+        "name": "storageKey",
+        "type": "string",
+        "initial": "—",
+        "description": "Optional persistence key."
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "initial": "1",
+        "description": "Policy version."
+      },
+      {
+        "name": "preferencesOpen",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Controlled panel."
+      },
+      {
+        "name": "defaultPreferencesOpen",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Initial visibility."
+      },
+      {
+        "name": "onPreferencesOpenChange",
+        "type": "function",
+        "initial": "—",
+        "description": "Visibility updates."
+      },
+      {
+        "name": "policy",
+        "type": "object",
+        "initial": "—",
+        "description": "Policy label and href or click handler."
+      },
+      {
+        "name": "position",
+        "type": "string",
+        "initial": "bottom",
+        "description": "Bar alignment."
+      },
+      {
+        "name": "strategy",
+        "type": "string",
+        "initial": "fixed",
+        "description": "Fixed or absolute placement."
+      },
+      {
+        "name": "showReopenButton",
+        "type": "boolean",
+        "initial": "true",
+        "description": "Allow reopening."
+      },
+      {
+        "name": "reopenSide",
+        "type": "string",
+        "initial": "auto",
+        "description": "Left or right."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<CookieConsentLabels>",
+        "initial": "—",
+        "description": "Localized copy."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "Layer class."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<CookieConsentHandle>",
+        "initial": "—",
+        "description": "Open, close or reset."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/cookie-consent/cookie-consent.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/cookie-consent/cookie-consent.tsx",
+      "content": "\"use client\";\nimport {\n  useId,\n  useMemo,\n  useState,\n  useRef,\n  useEffect,\n  type Ref,\n  type ReactNode,\n} from \"react\";\nimport {\n  motion,\n  AnimatePresence,\n  animate,\n  useMotionValue,\n  useTransform,\n} from \"motion/react\";\nimport { presets, durations, instant } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport s from \"./cookie-consent.module.css\";\nimport { useImperativeHandle } from \"react\";\nimport { springs } from \"../../motion\";\nexport type CookieCategory = {\n  id: string;\n  label: string;\n  description?: string;\n  required?: boolean;\n  defaultEnabled?: boolean;\n};\nexport type CookieConsentValue = Record<string, boolean>;\nexport type CookieConsentAction =\n  \"accept-all\" | \"reject-all\" | \"save\" | \"reset\";\nexport type StoredCookieConsent = {\n  value: CookieConsentValue;\n  version: string;\n  updatedAt: string;\n};\nexport type CookieConsentHandle = {\n  openPreferences: () => void;\n  closePreferences: () => void;\n  reset: () => void;\n};\nexport const defaultCookieCategories: CookieCategory[] = [\n  {\n    id: \"necessary\",\n    label: \"Strictly necessary\",\n    description: \"Keep your session and cart secure.\",\n    required: true,\n  },\n  {\n    id: \"preferences\",\n    label: \"Preferences\",\n    description: \"Remember language and display settings.\",\n  },\n  {\n    id: \"analytics\",\n    label: \"Analytics\",\n    description: \"Measure visits and page performance.\",\n  },\n  {\n    id: \"marketing\",\n    label: \"Marketing\",\n    description: \"Personalize ads and measure campaigns.\",\n  },\n];\nconst defaults = {\n  message:\n    \"Optional cookies remember settings, measure visits and personalize ads.\" as ReactNode,\n  customize: \"Customize\",\n  rejectAll: \"Reject all\",\n  acceptAll: \"Accept all\",\n  save: \"Save choices\",\n  alwaysOn: \"Always on\",\n  preferencesTitle: \"Cookie preferences\",\n  preferencesDescription: \"Change your choices anytime.\" as ReactNode,\n  close: \"Close\",\n  reopen: \"Cookie preferences\",\n};\nexport type CookieConsentLabels = typeof defaults;\nexport type CookieConsentProps = {\n  categories?: CookieCategory[];\n  value?: CookieConsentValue | null;\n  defaultValue?: CookieConsentValue | null;\n  onChange?: (\n    value: CookieConsentValue | null,\n    detail: { action: CookieConsentAction; updatedAt: Date },\n  ) => void;\n  storageKey?: string;\n  version?: string;\n  preferencesOpen?: boolean;\n  defaultPreferencesOpen?: boolean;\n  onPreferencesOpenChange?: (open: boolean) => void;\n  policy?: { label: string; href?: string; onClick?: () => void };\n  position?: \"bottom\" | \"bottom-left\" | \"bottom-right\";\n  strategy?: \"absolute\" | \"fixed\";\n  showReopenButton?: boolean;\n  reopenSide?: \"left\" | \"right\";\n  labels?: Partial<CookieConsentLabels>;\n  className?: string;\n  ref?: Ref<CookieConsentHandle>;\n};\nexport function readCookieConsent(\n  storageKey: string,\n  version = \"1\",\n): StoredCookieConsent | null {\n  try {\n    const x = JSON.parse(localStorage.getItem(storageKey) ?? \"null\");\n    if (\n      x?.version === version &&\n      typeof x.updatedAt === \"string\" &&\n      x.value &&\n      typeof x.value === \"object\" &&\n      !Array.isArray(x.value) &&\n      Object.values(x.value).every((v) => typeof v === \"boolean\")\n    )\n      return x;\n  } catch {}\n  return null;\n}\nfunction Cookie() {\n  return (\n    <svg\n      width=\"21\"\n      height=\"21\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"1.7\"\n      aria-hidden\n    >\n      <path d=\"M13 2a10 10 0 1 0 9 10q-5 0-5-5-5 0-4-5Z\" />\n      <path strokeLinecap=\"round\" strokeWidth=\"2.8\" d=\"M8 9h0m6 7h0m-6-1h0\" />\n    </svg>\n  );\n}\nexport function CookieConsent({\n  categories = defaultCookieCategories,\n  value,\n  defaultValue = null,\n  onChange,\n  storageKey,\n  version = \"1\",\n  preferencesOpen,\n  defaultPreferencesOpen = false,\n  onPreferencesOpenChange,\n  policy,\n  position = \"bottom\",\n  strategy = \"fixed\",\n  showReopenButton = true,\n  reopenSide,\n  labels,\n  className = \"\",\n  ref,\n}: CookieConsentProps) {\n  const id = useId(),\n    reduce = useReducedMotion(),\n    text = { ...defaults, ...labels },\n    [local, set] = useState(defaultValue),\n    [ready, load] = useState(false),\n    [editing, edit] = useState(defaultPreferencesOpen),\n    [draft, change] = useState<CookieConsentValue>({}),\n    heading = useRef<HTMLHeadingElement>(null),\n    trigger = useRef<HTMLButtonElement>(null),\n    returning = useRef(false);\n  const saved = value === undefined ? local : value,\n    open = preferencesOpen ?? editing,\n    small = !!saved && !open;\n  function normalize(input: CookieConsentValue | null, all?: boolean) {\n    return Object.fromEntries(\n      categories.map((c) => [\n        c.id,\n        !!c.required || (all ?? input?.[c.id] ?? !!c.defaultEnabled),\n      ]),\n    );\n  }\n  useEffect(() => {\n    set(\n      (storageKey && readCookieConsent(storageKey, version)?.value) ||\n        defaultValue,\n    );\n    load(true);\n  }, [storageKey, version]);\n  useEffect(() => {\n    if (!ready) return;\n    if (open) {\n      change(normalize(saved));\n      heading.current?.focus({ preventScroll: true });\n    } else if (returning.current) {\n      trigger.current?.focus({ preventScroll: true });\n      returning.current = false;\n    }\n  }, [open, ready, small]);\n  function panel(next: boolean) {\n    returning.current = !next;\n    edit(next);\n    if (next !== open) onPreferencesOpenChange?.(next);\n  }\n  function commit(action: CookieConsentAction) {\n    const next =\n        action === \"reset\"\n          ? null\n          : normalize(\n              draft,\n              action === \"save\" ? undefined : action === \"accept-all\",\n            ),\n      updatedAt = new Date();\n    if (storageKey)\n      try {\n        if (next)\n          localStorage.setItem(\n            storageKey,\n            JSON.stringify({ version, value: next, updatedAt }),\n          );\n        else localStorage.removeItem(storageKey);\n      } catch {}\n    set(next);\n    panel(false);\n    onChange?.(next, { action, updatedAt });\n  }\n  useImperativeHandle(ref, () => ({\n    openPreferences: () => panel(true),\n    closePreferences: () => panel(false),\n    reset: () => commit(\"reset\"),\n  }));\n  if (!ready || (small && !showReopenButton)) return null;\n  const side = small\n    ? (reopenSide ?? (position === \"bottom-right\" ? \"right\" : \"left\"))\n    : position.slice(7);\n  const decisions = (\n    <>\n      <button\n        type=\"button\"\n        className={s.soft}\n        onClick={() => commit(\"reject-all\")}\n      >\n        {text.rejectAll}\n      </button>\n      <button\n        type=\"button\"\n        className={s.soft}\n        onClick={() => commit(\"accept-all\")}\n      >\n        {text.acceptAll}\n      </button>\n    </>\n  );\n  const optional = categories.filter((c) => !c.required);\n  return (\n    <div\n      className={s.root + \" \" + className}\n      style={{\n        position: strategy,\n        justifyContent:\n          side === \"left\"\n            ? \"flex-start\"\n            : side === \"right\"\n              ? \"flex-end\"\n              : \"center\",\n      }}\n    >\n      <motion.div\n        layout={!reduce}\n        initial={reduce ? false : { opacity: 0, y: 24, scale: 0.98 }}\n        animate={{ opacity: 1, y: 0, scale: 1 }}\n        transition={reduce ? instant : small ? springs.shrink : springs.grow}\n        className={s.surface}\n        style={{\n          width: small ? 44 : open ? 420 : 660,\n          borderRadius: small ? 22 : 18,\n        }}\n        onKeyDown={(e) => {\n          if (e.key === \"Escape\" && open) {\n            e.stopPropagation();\n            panel(false);\n          }\n        }}\n      >\n        <motion.div\n          key={small ? \"chip\" : open ? \"settings\" : \"bar\"}\n          initial={{ opacity: 0, y: reduce ? 0 : 6 }}\n          animate={{ opacity: 1, y: 0 }}\n          transition={reduce ? instant : presets.snappy}\n          className={s.face}\n        >\n          {small ? (\n            <button\n              type=\"button\"\n              className={s.chip}\n              ref={trigger}\n              aria-label={text.reopen}\n              aria-haspopup=\"dialog\"\n              onClick={() => panel(true)}\n            >\n              <Cookie />\n            </button>\n          ) : open ? (\n            <section role=\"dialog\" aria-labelledby={id} className={s.panel}>\n              <header>\n                <h2 tabIndex={-1} ref={heading} className={s.title} id={id}>\n                  {text.preferencesTitle}\n                </h2>\n                <button\n                  type=\"button\"\n                  aria-label={text.close}\n                  onClick={() => panel(false)}\n                >\n                  ×\n                </button>\n              </header>\n              <div className={s.caption}>{text.preferencesDescription}</div>\n              <div className={s.list}>\n                {categories.map((c, i) => (\n                  <div className={s.row} key={c.id}>\n                    <div>\n                      <span id={id + \"l\" + i}>{c.label}</span>\n                      <div id={id + \"d\" + i} className={s.caption}>\n                        {c.description}\n                      </div>\n                    </div>\n                    {c.required ? (\n                      <span className={s.caption}>{text.alwaysOn}</span>\n                    ) : (\n                      <button\n                        type=\"button\"\n                        role=\"switch\"\n                        aria-checked={!!draft[c.id]}\n                        aria-labelledby={id + \"l\" + i}\n                        aria-describedby={id + \"d\" + i}\n                        onClick={() =>\n                          change({ ...draft, [c.id]: !draft[c.id] })\n                        }\n                      >\n                        <motion.i\n                          initial={false}\n                          animate={{ x: draft[c.id] ? 14 : 0 }}\n                          transition={reduce ? instant : presets.snappy}\n                        />\n                      </button>\n                    )}\n                  </div>\n                ))}\n              </div>\n              <div className={s.actions}>\n                {decisions}\n                <button\n                  type=\"button\"\n                  className={s.primary}\n                  aria-describedby={id + \"count\"}\n                  onClick={() => commit(\"save\")}\n                >\n                  {text.save}\n                </button>\n              </div>\n              <span className={s.sr} id={id + \"count\"}>\n                {optional.filter((c) => draft[c.id]).length} of{\" \"}\n                {optional.length} optional categories allowed\n              </span>\n            </section>\n          ) : (\n            <section\n              role=\"dialog\"\n              aria-label={text.preferencesTitle}\n              aria-describedby={id + \"msg\"}\n              className={s.bar}\n            >\n              <div id={id + \"msg\"}>\n                {text.message}{\" \"}\n                {policy &&\n                  (policy.href ? (\n                    <a href={policy.href} onClick={policy.onClick}>\n                      {policy.label}\n                    </a>\n                  ) : (\n                    <button type=\"button\" onClick={policy.onClick}>\n                      {policy.label}\n                    </button>\n                  ))}\n              </div>\n              <div className={s.actions}>\n                <button type=\"button\" ref={trigger} onClick={() => panel(true)}>\n                  {text.customize}\n                </button>\n                {decisions}\n              </div>\n            </section>\n          )}\n        </motion.div>\n      </motion.div>\n    </div>\n  );\n}\nexport function CookieConsentPreview() {\n  const ref = useRef<CookieConsentHandle>(null),\n    [summary, update] = useState(\"Optional cookies are off.\");\n  return (\n    <div className={s.frame}>\n      <div className={s.site}>\n        <div aria-hidden className={s.blocks}>\n          <i />\n          <i />\n          <i />\n        </div>\n        <CookieConsent\n          strategy=\"absolute\"\n          ref={ref}\n          onChange={(v) =>\n            update(\n              !v\n                ? \"Optional cookies are off.\"\n                : Object.keys(v).filter((k) => v[k]).length -\n                    1 +\n                    \" of 3 optional categories allowed.\",\n            )\n          }\n        />\n      </div>\n      <footer className={s.caption}>\n        <span role=\"status\">{summary}</span>\n        <button type=\"button\" onClick={() => ref.current?.reset()}>\n          Ask again\n        </button>\n      </footer>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/cookie-consent/cookie-consent.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/cookie-consent/cookie-consent.module.css",
+      "content": ".root {\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n  color: var(--ms-free-foreground);\n  width: 100%;\n  min-width: 0;\n}\n.caption {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.title {\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.root button {\n  font: inherit;\n  color: inherit;\n  border: 0;\n  background: none;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  border-radius: 10px;\n  padding: 0 10px;\n  min-height: 36px;\n}\n.root button:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n.root button:focus-visible,\n.root a:focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: -2px;\n}\n.root .primary {\n  background: var(--studio-fill);\n  color: var(--studio-on);\n}\n.root .soft {\n  background: var(--ms-free-surface-muted);\n}\n.surface {\n  box-sizing: border-box;\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-border);\n  box-shadow:\n    0 8px 30px color-mix(in srgb, var(--ms-free-foreground) 8%, transparent),\n    var(--ms-free-shadow-resting);\n  border-radius: 18px;\n}\n.root {\n  inset: 0;\n  container-type: size;\n  pointer-events: none;\n  display: flex;\n  align-items: end;\n  padding: 16px;\n  box-sizing: border-box;\n  z-index: 20;\n}\n.surface {\n  pointer-events: auto;\n  max-width: 100%;\n  max-height: 100%;\n  overflow: hidden;\n  container-type: inline-size;\n}\n.face {\n  max-height: calc(100cqh - 2px);\n}\n.bar,\n.panel {\n  padding: 14px;\n  display: flex;\n  gap: 10px;\n  max-height: calc(100cqh - 2px);\n  flex-direction: column;\n  box-sizing: border-box;\n  overflow: auto;\n}\n.panel header,\n.frame footer,\n.row {\n  display: flex;\n  justify-content: space-between;\n  gap: 8px;\n  align-items: center;\n}\n.panel h2 {\n  margin: 0;\n  outline: none;\n}\n.list {\n  overflow: auto;\n  min-height: 58px;\n}\n.row {\n  padding: 10px 0;\n}\n.row > span {\n  white-space: nowrap;\n}\n.row button[role=\"switch\"] {\n  flex: none;\n  padding: 0;\n  width: 38px;\n  min-height: 24px;\n  background: var(--ms-free-border);\n  justify-content: start;\n  border-radius: 20px;\n}\n.row button[aria-checked=\"true\"] {\n  background: var(--studio-fill);\n}\n.row i {\n  width: 18px;\n  height: 18px;\n  border-radius: 50%;\n  background: var(--ms-free-surface);\n  margin-left: 3px;\n  box-shadow: var(--ms-free-shadow-resting);\n}\n.root .chip {\n  height: 42px;\n  width: 42px;\n  border-radius: 50%;\n}\n.actions {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 5px;\n}\n.actions button {\n  flex: 1 0 auto;\n  padding: 0 6px;\n}\n.sr {\n  position: absolute;\n  clip-path: inset(50%);\n  overflow: hidden;\n  width: 1px;\n  height: 1px;\n}\n@container (max-width:339px) {\n  .actions .primary,\n  .bar .actions button:first-child {\n    flex-basis: 100%;\n  }\n}\n@container (min-width:560px) {\n  .bar {\n    flex-direction: row;\n    align-items: center;\n  }\n  .actions {\n    flex-wrap: nowrap;\n  }\n}\n.frame {\n  width: 100%;\n  text-align: left;\n}\n.site {\n  position: relative;\n  height: 420px;\n  max-height: 70dvh;\n  border-radius: 18px;\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-border);\n  padding: 16px;\n}\n.blocks {\n  display: flex;\n  gap: 8px;\n  height: 100%;\n  background:\n    linear-gradient(var(--ms-free-surface-muted) 0 0) left 8%/42% 9px no-repeat,\n    linear-gradient(var(--ms-free-surface-muted) 0 0) center 72%/100% 48%\n      no-repeat;\n}\n.blocks i {\n  flex: 1;\n  margin-top: 58px;\n  height: 18%;\n  background: var(--ms-free-surface-muted);\n  border-radius: 10px;\n}\n.frame footer {\n  padding: 10px 2px;\n}\n.frame footer button {\n  font: inherit;\n  color: inherit;\n  background: none;\n  border: none;\n  cursor: pointer;\n  white-space: nowrap;\n  text-decoration: underline;\n}\n:global(.ul-sample):has(> .frame) {\n  width: min(100%, 600px);\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

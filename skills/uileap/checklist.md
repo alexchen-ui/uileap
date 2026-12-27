@@ -116,3 +116,11 @@ The value assertion reads the current value property of one input, textarea or s
 ~~~
 
 Repeat with a long uninterrupted title. Capture after mutation to remeasure document overflow. Test pending checkout separately by navigating away and back, then verify a second activation cannot start another transaction.
+
+## Evidence for an animated page
+
+For transitions that should be static in reduced mode, set requireMotionEvidence to true in the browser plan. Use adjacent sample steps for the same selector and property with mode no-preference (min 2) and reduce (min 1, max 1). Include both modes. Check the settled state separately. The gate tests frame variation, not perceived quality. Keep essential progress readable in both modes. Test Escape after keyboard open and assert focus on the original control or its logical successor. Check small actions inside nested rows at phone widths, not just document overflow.
+
+## Standalone HTML
+
+For HTML in AST mode use the trusted project dependencies node-html-parser and postcss (the bundled Next parser is also supported). Scan the authored HTML rather than an embedded media bundle. This checks inline style declarations, style blocks, missing image alternatives and pointer-only div/span handlers. External scripts and styles need their own source paths. Dynamic content needs a browser run. Never treat a successful static scan as keyboard or playback verification.

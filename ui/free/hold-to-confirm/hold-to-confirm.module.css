@@ -1,0 +1,54 @@
+.wrap {
+  display: inline-flex;
+  max-width: 100%;
+}
+button.pad {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--studio-round);
+  background: var(--ms-free-surface);
+  color: var(--ms-free-foreground);
+  border: 1px solid var(--ms-free-border);
+  min-height: var(--studio-normal);
+  padding: 0 16px;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pad[data-tone="danger"] {
+  color: var(--ms-danger, #ba2730);
+  border-color: color-mix(in srgb, currentColor 32%, var(--ms-free-border));
+}
+:global([data-theme="dark"]) .pad[data-tone="danger"] {
+  color: var(--ms-danger-light, #ff858b);
+}
+.face,
+.fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ms-free-foreground);
+  color: var(--ms-free-surface);
+}
+.pad[data-tone="danger"] .fill {
+  background: var(--ms-danger, #ba2730);
+  color: var(--ms-on-danger, white);
+}
+.hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (pointer: coarse) {
+  button.pad {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,165 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.heading {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+  margin: 0;
+  text-wrap: balance;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 26px);
+  container-type: inline-size;
+}
+.frame {
+  color: var(--ms-free-foreground);
+}
+.root :is(input, textarea, button, select),
+.frame button {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+}
+.root :is(input, textarea, select) {
+  width: 100%;
+  border: 1px solid var(--ms-free-border);
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.root [aria-invalid="true"] {
+  border-color: currentColor;
+  border-style: dashed;
+}
+.frame button,
+.root button {
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+.frame button:hover,
+.root button:hover,
+.frame button[aria-pressed="true"] {
+  background: var(--ms-free-surface-muted);
+}
+.root button.primary {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.root button.primary:hover {
+  opacity: 0.88;
+}
+.root button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.root :focus-visible,
+.tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.root button.primary:focus-visible {
+  outline-color: var(--ms-free-foreground);
+}
+.root .entry {
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+@media (pointer: coarse), (max-width: 560px) {
+  .root input.entry {
+    font-size: var(--ms-text-lg, 16px);
+  }
+}
+.root {
+  background:
+    repeating-radial-gradient(
+      circle,
+      transparent 0 57px,
+      color-mix(in srgb, var(--ms-free-border) 42%, transparent) 58px,
+      transparent 59px
+    ),
+    var(--ms-free-surface);
+  min-height: 480px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.root header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.card {
+  width: min(360px, 100%);
+  box-sizing: border-box;
+  place-self: center;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(12px, 4cqi, 24px);
+  margin-block: 24px;
+}
+.card > div,
+.card form {
+  display: grid;
+  gap: 12px;
+}
+.card button {
+  border: 1px solid var(--ms-free-border);
+}
+.row button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  flex: 1;
+}
+.row svg {
+  flex-shrink: 0;
+}
+@container (max-width:290px) {
+  .row button {
+    flex-basis: 100%;
+  }
+}

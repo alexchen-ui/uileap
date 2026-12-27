@@ -1,0 +1,608 @@
+.root {
+  --line: var(--ms-free-border);
+  --soft: var(--ms-free-surface-muted);
+  --paper: var(--ms-free-surface);
+  --ink: var(--ms-free-foreground);
+  --sub: var(--ms-free-text-secondary);
+  --speed: var(--ms-duration-snappy, 160ms);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  width: min(100%, 340px);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.root,
+.root * {
+  box-sizing: border-box;
+}
+.root :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.root :is(button, select),
+.field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--studio-normal);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: var(--paper);
+  cursor: pointer;
+  transition:
+    background var(--ms-duration-snappy),
+    box-shadow var(--ms-duration-snappy),
+    transform var(--ms-duration-snappy);
+}
+.root button:enabled:hover {
+  background: var(--soft);
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.root button:enabled:active {
+  transform: scale(0.96);
+}
+.root :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.root :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.root input:not([type]) {
+  min-width: 0;
+}
+.root input {
+  accent-color: var(--ink);
+}
+.root .field {
+  width: 100%;
+  cursor: text;
+}
+.root .row,
+.root .spread {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.root .spread {
+  justify-content: space-between;
+}
+.root .group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--soft);
+  border-radius: 14px;
+}
+.root .group button {
+  flex: 1;
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 6px;
+}
+.root
+  button:is(
+    [aria-selected="true"],
+    [aria-pressed="true"],
+    [aria-current="page"],
+    [aria-current="step"]
+  ) {
+  background: var(--paper);
+  border-color: var(--line);
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.root .group button[aria-pressed="true"],
+.root .primary,
+.root .primary:hover:enabled {
+  color: var(--paper);
+  background: var(--ink);
+}
+.root small {
+  color: var(--sub);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--studio-round);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.root .big {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+}
+.root .bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  border-radius: inherit;
+  transition: width var(--ms-duration-smooth, 240ms);
+}
+.root .choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color var(--ms-duration-snappy);
+}
+.choice:has(:checked) {
+  border-color: var(--ink);
+  background: var(--soft);
+}
+.root kbd {
+  color: var(--ink);
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  background: var(--paper);
+  border-radius: 8px;
+  font: inherit;
+}
+.root .icon {
+  padding: 6px;
+  min-width: 34px;
+  border-color: transparent;
+  background: transparent;
+}
+.root .selected {
+  background: var(--soft);
+  border-color: var(--ink);
+}
+.root .star {
+  padding: 0;
+  min-width: 0;
+  width: 32px;
+  border: none;
+  background: none;
+}
+.root .skeleton {
+  background: linear-gradient(
+    100deg,
+    var(--soft) 30%,
+    var(--line) 50%,
+    var(--soft) 70%
+  );
+  background-size: 250% 100%;
+  animation: load var(--ms-duration-shimmer) linear infinite;
+  border-radius: 8px;
+  color: transparent;
+}
+@keyframes load {
+  to {
+    background-position: -250% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.star:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.root .compare {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+}
+.root div:has(> .compare:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.root {
+  --accent: var(--ms-free-foreground);
+  --tone: var(--ms-free-text-secondary);
+  position: relative;
+  gap: 9px;
+}
+.root .shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--paper);
+  box-shadow: var(--ms-free-shadow-resting);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition:
+    border-color var(--ms-duration-snappy),
+    box-shadow var(--ms-duration-snappy);
+}
+.shell:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.root .plain {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  min-height: 32px;
+  padding: 0 4px;
+}
+.root .flat {
+  border: 0;
+  background: transparent;
+  min-height: 30px;
+  padding: 5px 7px;
+}
+.root .small {
+  min-height: 30px;
+  border-radius: 9px;
+  padding: 4px 9px;
+}
+.root .chip {
+  background: var(--soft);
+  min-height: 28px;
+  padding: 3px 8px;
+  border-radius: 9px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.root .stack {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.root .surface {
+  position: relative;
+  min-width: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 5px;
+  box-shadow: var(--studio-depth);
+}
+.root .list {
+  display: grid;
+  gap: 2px;
+  max-height: 210px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+.root .item {
+  width: 100%;
+  justify-content: flex-start;
+  position: relative;
+  border: 0;
+  box-shadow: none;
+  border-radius: 8px;
+  background: transparent;
+  padding: 7px 10px;
+}
+.root .item[data-current="true"],
+.root .chip[aria-pressed="true"] {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.root .item[aria-selected="true"] {
+  box-shadow: none;
+}
+.root .indicator {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border-radius: 9px;
+  box-shadow: var(--ms-free-shadow-resting);
+  border: 1px solid var(--line);
+  z-index: -1;
+  pointer-events: none;
+}
+.root .track {
+  overflow: hidden;
+  border-radius: 12px;
+  display: flex;
+  gap: 3px;
+  background: var(--soft);
+  height: 10px;
+}
+.root .sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.root .note {
+  color: var(--sub);
+}
+.root .warn {
+  color: var(--ms-free-foreground);
+}
+.root .ok {
+  color: var(--ms-free-foreground);
+}
+.root .slot {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  flex: 1;
+  overflow: hidden;
+}
+.root .slot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  text-align: center;
+  outline: none;
+  padding: 0;
+}
+.root .slot input:focus {
+  color: var(--ink);
+  caret-color: currentColor;
+  background: var(--paper);
+}
+.root .slot:focus-within > div {
+  visibility: hidden;
+}
+.root kbd[data-down="true"] {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  background: var(--soft);
+}
+.root kbd {
+  transition:
+    transform var(--ms-duration-fast),
+    background var(--ms-duration-fast);
+}
+.root .pane {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.root .split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 6px;
+}
+.root .separator {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.root .cap {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.root .ring:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.root .swatch {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.root .cover {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  position: relative;
+  isolation: isolate;
+}
+.root .dot {
+  height: 6px;
+  flex: 1;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.root .segment {
+  position: relative;
+  isolation: isolate;
+}
+.root .segment button {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+  flex: 1 1 auto;
+}
+.root .scroll {
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.root .scroll[data-hide="true"] {
+  scrollbar-color: transparent transparent;
+}
+.root .scroll:focus-visible {
+  outline-offset: 2px;
+}
+.root .raised {
+  background: var(--paper);
+  box-shadow: var(--studio-depth);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.root .row > * {
+  min-width: 0;
+}
+.root .star:focus-visible {
+  outline-offset: 0;
+}
+.root .row .star {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+}
+.root .group .flat {
+  flex: 0 0 auto;
+}
+.root .skeleton {
+  display: block;
+}
+.root .marker {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--sub);
+  flex: none;
+}
+.root .marker[data-current="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.root .split > output,
+.root .split > button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.root .split > svg {
+  flex: none;
+}
+.root .split > strong {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+.root input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+.root .shell .plain {
+  box-shadow: none;
+}
+.root .shell:has(.plain[aria-invalid="true"]) {
+  border-color: var(--ink);
+}
+.root .row button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.root .row button[aria-pressed="true"] .swatch {
+  outline: 1px solid var(--line);
+}
+.root .small[aria-pressed="true"] {
+  background: var(--soft);
+}
+.root .group .flat:enabled:hover {
+  background: var(--paper);
+}
+.root .slot {
+  min-height: 36px;
+}
+.root .surface {
+  z-index: 2;
+}
+.root .slot input:focus-visible {
+  outline-offset: -2px;
+}
+.root button:disabled {
+  cursor: default;
+}
+.root .card > .stack {
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .root .split {
+    gap: 4px;
+  }
+  .root .split > strong {
+    font: inherit;
+  }
+  .root .card {
+    padding: 12px;
+  }
+}
+.root .rail {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  touch-action: none;
+  cursor: pointer;
+  transition: opacity var(--ms-duration-snappy);
+}
+.root .rail[data-axis="x"] {
+  left: 0;
+  height: 14px;
+}
+.root .rail[data-axis="y"] {
+  top: 0;
+  width: 14px;
+}
+.root .rail span {
+  display: block;
+  position: absolute;
+  border-radius: 10px;
+  background: currentColor;
+  opacity: 0.45;
+  transition: transform var(--ms-duration-snappy);
+}
+.root .rail[data-axis="x"] span {
+  height: 4px;
+  bottom: 4px;
+}
+.root .rail[data-axis="y"] span {
+  width: 4px;
+  right: 4px;
+}
+.root .rail[data-quiet="true"]:not(:hover):not([data-active="true"]) {
+  opacity: 0;
+}
+.root .rail[data-axis="x"]:is(:hover, [data-active="true"]) span {
+  transform: scaleY(1.7);
+}
+.root .rail[data-axis="y"]:is(:hover, [data-active="true"]) span {
+  transform: scaleX(1.7);
+}
+.root .cover[data-settle="true"] > :is(span, img) {
+  transition:
+    left var(--ms-duration-snappy) ease-out,
+    top var(--ms-duration-snappy) ease-out,
+    clip-path var(--ms-duration-snappy) ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .root .rail,
+  .root .rail span {
+    transition: none;
+  }
+}

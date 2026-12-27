@@ -1,0 +1,206 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.heading {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+  margin: 0;
+  text-wrap: balance;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 26px);
+  container-type: inline-size;
+}
+.frame {
+  color: var(--ms-free-foreground);
+}
+.root :is(input, textarea, button, select),
+.frame button {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+}
+.root :is(input, textarea, select) {
+  width: 100%;
+  border: 1px solid var(--ms-free-border);
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.root [aria-invalid="true"] {
+  border-color: currentColor;
+  border-style: dashed;
+}
+.frame button,
+.root button {
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+.frame button:hover,
+.root button:hover,
+.frame button[aria-pressed="true"] {
+  background: var(--ms-free-surface-muted);
+}
+.root button.primary {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.root button.primary:hover {
+  opacity: 0.88;
+}
+.root button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.root :focus-visible,
+.tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.root button.primary:focus-visible {
+  outline-color: var(--ms-free-foreground);
+}
+
+.root {
+  background:
+    radial-gradient(ellipse at bottom, var(--ms-free-border), transparent 75%),
+    var(--ms-free-surface-muted);
+}
+.layout {
+  display: grid;
+  text-align: center;
+  gap: 22px;
+  perspective: 900px;
+  padding-top: 14px;
+}
+.layout > div {
+  min-width: 0;
+}
+.layout h2 {
+  max-width: 18ch;
+  margin: auto;
+}
+.layout p {
+  max-width: 42ch;
+  margin: 14px auto;
+}
+.actions,
+.card header,
+.card header > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.actions a,
+.actions button {
+  box-sizing: border-box;
+  max-width: 100%;
+  background: var(--ms-free-surface);
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  min-height: 42px;
+  text-decoration: none;
+  color: inherit;
+}
+.actions a.primary {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+}
+.card {
+  border: 1px solid var(--ms-free-border);
+  border-radius: 16px;
+  padding: 12px;
+  background: var(--ms-free-surface);
+  text-align: left;
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.card header {
+  justify-content: space-between;
+}
+.card header button {
+  padding: 5px 8px;
+}
+.card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.card dl > div {
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ms-free-surface-muted);
+}
+.card dd {
+  margin: 6px 0;
+}
+.card svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+@container (min-width:650px) {
+  .layout[data-mode="split"] {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    text-align: left;
+  }
+  .layout[data-mode="split"] .actions {
+    justify-content: flex-start;
+  }
+}
+@container (max-width:300px) {
+  .actions > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .card dl {
+    grid-template-columns: 1fr;
+  }
+  .card svg {
+    height: 28px;
+  }
+}

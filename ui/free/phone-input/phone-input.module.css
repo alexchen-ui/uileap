@@ -1,0 +1,139 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.frame {
+  width: min(100%, 360px);
+  margin: auto;
+}
+.root {
+  text-align: left;
+}
+.control,
+.country,
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.root button,
+.root input,
+.send {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+}
+.root button,
+.send {
+  cursor: pointer;
+}
+.control,
+.pop {
+  box-sizing: border-box;
+  border-radius: 13px;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  position: relative;
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.control {
+  padding: 0 10px 0 4px;
+  margin: 7px 0;
+  height: 44px;
+}
+.control:focus-within {
+  outline: 2px solid var(--studio-fill);
+  outline-offset: 2px;
+}
+.country {
+  white-space: nowrap;
+  height: 38px;
+  overflow: hidden;
+}
+.root input {
+  min-width: 0;
+  width: 100%;
+  outline: none;
+  height: 38px;
+}
+.pop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  z-index: 10;
+  box-shadow: 0 12px 32px
+    color-mix(in srgb, var(--ms-free-foreground) 12%, transparent);
+}
+.pop input {
+  padding: 0 36px 0 12px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ms-free-border);
+}
+.close {
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  width: 34px;
+  height: 35px;
+}
+.options {
+  overflow: auto;
+  height: calc(100% - 40px);
+  padding: 4px;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+.option {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  min-height: 37px;
+  padding: 0 8px;
+}
+.option span:last-child {
+  margin-left: auto;
+}
+.highlight {
+  position: absolute;
+  inset: 0;
+  background: var(--ms-free-surface-muted);
+  border-radius: 8px;
+  z-index: -1;
+}
+.options .caption {
+  padding: 6px 9px;
+}
+.send {
+  display: block;
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  width: 100%;
+  margin-top: 14px;
+  border-radius: 13px;
+  height: 42px;
+}
+.frame button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

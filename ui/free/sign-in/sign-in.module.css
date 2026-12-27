@@ -1,0 +1,167 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.heading {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+  margin: 0;
+  text-wrap: balance;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 26px);
+  container-type: inline-size;
+}
+.frame {
+  color: var(--ms-free-foreground);
+}
+.root :is(input, textarea, button, select),
+.frame button {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+}
+.root :is(input, textarea, select) {
+  width: 100%;
+  border: 1px solid var(--ms-free-border);
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.root [aria-invalid="true"] {
+  border-color: currentColor;
+  border-style: dashed;
+}
+.frame button,
+.root button {
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+.frame button:hover,
+.root button:hover,
+.frame button[aria-pressed="true"] {
+  background: var(--ms-free-surface-muted);
+}
+.root button.primary {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.root button.primary:hover {
+  opacity: 0.88;
+}
+.root button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.root :focus-visible,
+.tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.root button.primary:focus-visible {
+  outline-color: var(--ms-free-foreground);
+}
+.root .entry {
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+@media (pointer: coarse), (max-width: 560px) {
+  .root input.entry {
+    font-size: var(--ms-text-lg, 16px);
+  }
+}
+
+.root {
+  max-width: 448px;
+  margin: auto;
+  overflow: hidden;
+}
+.frame > p {
+  text-align: center;
+}
+.root fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.root button {
+  border: 1px solid var(--ms-free-border);
+}
+.root p button,
+.root fieldset > button:last-child {
+  border: none;
+}
+.root p button {
+  display: inline-flex;
+}
+.social,
+.divider {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  background: var(--ms-free-border);
+  flex: 1;
+}
+.social button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  padding: 8px;
+}
+.social svg {
+  flex-shrink: 0;
+}
+@container (max-width:292px) {
+  .social button {
+    flex-basis: 100%;
+  }
+}

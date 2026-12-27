@@ -1,0 +1,185 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "user-menu",
+  "type": "registry:component",
+  "title": "UILeap User menu",
+  "description": "Open an account menu from an avatar with theme and presence controls.",
+  "categories": [
+    "Menus"
+  ],
+  "docs": "Read https://uileap.dev/components/user-menu/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Menus",
+      "user-menu"
+    ],
+    "docs": "https://uileap.dev/components/user-menu",
+    "markdown": "https://uileap.dev/components/user-menu/markdown",
+    "whenToUse": "Group account actions behind a recognizable identity.",
+    "whenNotToUse": "Keep primary navigation outside the account menu.",
+    "keyboard": "Arrow Up / Down — Open and move through items. Left / Right — Change the active option. Escape / Tab — Close and focus the avatar.",
+    "motion": "The panel grows from the avatar. Reduced motion skips movement and dragging.",
+    "accessibility": "Menu items support typeahead and radio groups. Escape returns focus to the trigger.",
+    "performance": "The menu mounts on demand. Avatar failures fall back to initials.",
+    "responsive": "The default portal becomes a sheet below 640px. Inline demos keep the popover.",
+    "props": [
+      {
+        "name": "user",
+        "type": "UserMenuUser",
+        "initial": "required",
+        "description": "Name, email, plan and avatar sources."
+      },
+      {
+        "name": "items",
+        "type": "UserMenuItem[]",
+        "initial": "[]",
+        "description": "Account actions."
+      },
+      {
+        "name": "showName",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Desktop name."
+      },
+      {
+        "name": "theme",
+        "type": "ThemePreference",
+        "initial": "—",
+        "description": "Controlled theme."
+      },
+      {
+        "name": "defaultTheme",
+        "type": "ThemePreference",
+        "initial": "system",
+        "description": "Initial theme."
+      },
+      {
+        "name": "onThemeChange",
+        "type": "function",
+        "initial": "—",
+        "description": "Theme choice."
+      },
+      {
+        "name": "showTheme",
+        "type": "boolean",
+        "initial": "true",
+        "description": "Show switch."
+      },
+      {
+        "name": "status",
+        "type": "UserStatus",
+        "initial": "—",
+        "description": "Presence."
+      },
+      {
+        "name": "defaultStatus",
+        "type": "UserStatus",
+        "initial": "available",
+        "description": "Initial status."
+      },
+      {
+        "name": "onStatusChange",
+        "type": "function",
+        "initial": "—",
+        "description": "Presence choice."
+      },
+      {
+        "name": "onSignOut",
+        "type": "function",
+        "initial": "—",
+        "description": "Async sign out."
+      },
+      {
+        "name": "signOutKeys",
+        "type": "string[]",
+        "initial": "—",
+        "description": "Shortcut hint."
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "initial": "—",
+        "description": "Controlled visibility."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Initial state."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "function",
+        "initial": "—",
+        "description": "Visibility changes."
+      },
+      {
+        "name": "align",
+        "type": "string",
+        "initial": "end",
+        "description": "Portal alignment."
+      },
+      {
+        "name": "portal",
+        "type": "boolean",
+        "initial": "true",
+        "description": "Render on body."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLButtonElement>",
+        "initial": "—",
+        "description": "Trigger ref."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "Trigger class."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/user-menu/user-menu.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/user-menu/user-menu.tsx",
+      "content": "\"use client\";\nimport {\n  useId,\n  useMemo,\n  useState,\n  useRef,\n  useEffect,\n  type Ref,\n  type ReactNode,\n} from \"react\";\nimport {\n  motion,\n  AnimatePresence,\n  animate,\n  useMotionValue,\n  useTransform,\n} from \"motion/react\";\nimport { presets, durations, instant } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport s from \"./user-menu.module.css\";\nimport { createPortal } from \"react-dom\";\nimport { useImperativeHandle } from \"react\";\nexport type UserStatus = \"available\" | \"busy\" | \"away\";\nexport type ThemePreference = \"light\" | \"dark\" | \"system\";\nexport type UserMenuUser = {\n  name: string;\n  email: string;\n  plan?: string;\n  avatarSrc?: string;\n  avatarSrcSet?: string;\n};\nexport type UserMenuItem = {\n  label: string;\n  keys?: string[];\n  icon?: ReactNode;\n  onSelect?: () => void;\n};\nexport type UserMenuProps = {\n  user: UserMenuUser;\n  items?: UserMenuItem[];\n  showName?: boolean;\n  theme?: ThemePreference;\n  defaultTheme?: ThemePreference;\n  onThemeChange?: (v: ThemePreference) => void;\n  showTheme?: boolean;\n  status?: UserStatus;\n  defaultStatus?: UserStatus;\n  onStatusChange?: (v: UserStatus) => void;\n  onSignOut?: () => void | Promise<unknown>;\n  signOutKeys?: string[];\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  align?: \"start\" | \"center\" | \"end\";\n  portal?: boolean;\n  ref?: Ref<HTMLButtonElement>;\n  className?: string;\n};\nexport const userStatuses = ([\"available\", \"busy\", \"away\"] as const).map(\n  (value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }),\n);\nexport function PresenceDot({\n  status,\n  className = \"\",\n}: {\n  status: UserStatus | \"offline\";\n  className?: string;\n}) {\n  return (\n    <i\n      aria-label={status}\n      className={s.dot + \" \" + className}\n      data-state={status}\n    />\n  );\n}\nfunction Icon({ name }: { name: string }) {\n  const paths: Record<string, string> = {\n    light:\n      \"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0\",\n    dark: \"M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z\",\n    system: \"M3 4h18v13H3zM12 17v3m-4 0h8\",\n    Profile: \"M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 6 0 0 1 16 0\",\n    Settings: \"M3 7h6m5 0h7M3 17h10m5 0h3M9 5h5v4H9zm4 10h5v4h-5z\",\n    Billing: \"M3 5h18v14H3zM3 10h18M7 15h3\",\n    exit: \"M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5\",\n    arrow: \"m6 9 6 6 6-6\",\n  };\n  return (\n    <svg\n      width=\"16\"\n      height=\"16\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"1.7\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden\n    >\n      <path d={paths[name]} />\n    </svg>\n  );\n}\nexport function UserMenu({\n  user,\n  items = [],\n  showName,\n  theme,\n  defaultTheme = \"system\",\n  onThemeChange,\n  showTheme = true,\n  status,\n  defaultStatus = \"available\",\n  onStatusChange,\n  onSignOut,\n  signOutKeys,\n  open,\n  defaultOpen = false,\n  onOpenChange,\n  align = \"end\",\n  portal = true,\n  ref,\n  className = \"\",\n}: UserMenuProps) {\n  const id = useId(),\n    reduce = useReducedMotion(),\n    trigger = useRef<HTMLButtonElement>(null),\n    panel = useRef<HTMLDivElement>(null),\n    pending = useRef(0),\n    typed = useRef({ time: 0, text: \"\" });\n  useImperativeHandle(ref, () => trigger.current!);\n  const [local, set] = useState(defaultOpen),\n    visible = open ?? local,\n    [mode, paint] = useState(defaultTheme),\n    [presence, update] = useState(defaultStatus),\n    [failed, fail] = useState(\"\"),\n    [busy, wait] = useState(false),\n    [error, report] = useState(false),\n    [active, hover] = useState(-1),\n    [pos, place] = useState({ left: 0, top: 0, sheet: false }),\n    [mounted, mount] = useState(false);\n  const showStatus = !!(status || onStatusChange),\n    current = status ?? presence,\n    sheet = portal && pos.sheet;\n  const portrait = (\n    <span className={s.avatar}>\n      {user.avatarSrc && failed !== user.avatarSrc ? (\n        <img\n          src={user.avatarSrc}\n          srcSet={user.avatarSrcSet}\n          alt=\"\"\n          decoding=\"async\"\n          onError={() => fail(user.avatarSrc!)}\n        />\n      ) : (\n        user.name\n          .trim()\n          .split(/\\s+/)\n          .slice(0, 2)\n          .map((n) => n[0])\n          .join(\"\")\n      )}\n      {showStatus && <PresenceDot status={current} />}\n    </span>\n  );\n  function toggle(v: boolean, focus = 0) {\n    pending.current = focus;\n    set(v);\n    onOpenChange?.(v);\n    if (!v) {\n      hover(-1);\n      typed.current.text = \"\";\n      trigger.current?.focus({ preventScroll: true });\n    }\n  }\n  const rows = () =>\n    Array.from(\n      panel.current?.querySelectorAll<HTMLButtonElement>(\n        \"[role=menuitem],[aria-checked=true]\",\n      ) ?? [],\n    );\n  useEffect(() => mount(true), []);\n  useEffect(() => {\n    if (!visible || !mounted) return;\n    function position() {\n      const a = trigger.current!.getBoundingClientRect(),\n        w = Math.min(280, innerWidth - 24),\n        h = panel.current?.offsetHeight ?? 310,\n        x =\n          align === \"center\"\n            ? a.left + (a.width - w) / 2\n            : align === \"start\"\n              ? a.left\n              : a.right - w;\n      place({\n        sheet: innerWidth < 640,\n        left: Math.max(12, Math.min(innerWidth - w - 12, x)),\n        top: Math.max(\n          12,\n          a.bottom + 8 + h > innerHeight - 12 ? a.top - h - 8 : a.bottom + 8,\n        ),\n      });\n    }\n    position();\n    if (pending.current)\n      rows()\n        .at(pending.current > 0 ? 0 : -1)\n        ?.focus({ preventScroll: true });\n    function outside(e: PointerEvent) {\n      if (\n        !panel.current?.contains(e.target as Node) &&\n        !trigger.current?.contains(e.target as Node)\n      )\n        toggle(false);\n    }\n    function esc(e: KeyboardEvent) {\n      if (e.key === \"Escape\" || e.key === \"Tab\") {\n        e.preventDefault();\n        toggle(false);\n      }\n    }\n    document.addEventListener(\"pointerdown\", outside);\n    document.addEventListener(\"keydown\", esc);\n    window.addEventListener(\"resize\", position);\n    window.addEventListener(\"scroll\", position, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside);\n      document.removeEventListener(\"keydown\", esc);\n      window.removeEventListener(\"resize\", position);\n      window.removeEventListener(\"scroll\", position, true);\n    };\n  }, [visible, mounted, align]);\n  const trans = reduce ? instant : presets.snappy;\n  function group(\n    label: string,\n    values: readonly string[],\n    value: string,\n    select: (v: string) => void,\n  ) {\n    return (\n      <div className={s.group} role=\"group\" aria-label={label}>\n        <span>{label}</span>\n        <div>\n          {values.map((v) => (\n            <button\n              key={v}\n              type=\"button\"\n              aria-label={v[0].toUpperCase() + v.slice(1)}\n              role=\"menuitemradio\"\n              tabIndex={-1}\n              aria-checked={value === v}\n              onClick={(e) => {\n                select(v);\n                e.currentTarget.focus();\n              }}\n            >\n              {value === v && (\n                <motion.i\n                  layoutId={reduce ? undefined : id + label}\n                  transition={trans}\n                />\n              )}\n              {label === \"Theme\" ? (\n                <Icon name={v} />\n              ) : (\n                <PresenceDot status={v as UserStatus} />\n              )}\n            </button>\n          ))}\n        </div>\n      </div>\n    );\n  }\n  function row(item: UserMenuItem, i: number, exit = false) {\n    return (\n      <motion.button\n        type=\"button\"\n        className={s.item}\n        key={item.label}\n        initial={reduce ? false : { opacity: 0, y: 4 }}\n        animate={{ opacity: 1, y: 0 }}\n        transition={\n          reduce\n            ? instant\n            : { ...presets.snappy, delay: i * durations.waveStep }\n        }\n        role=\"menuitem\"\n        aria-busy={exit && busy}\n        tabIndex={-1}\n        onFocus={() => hover(i)}\n        onPointerMove={() => hover(i)}\n        onClick={async () => {\n          if (busy) return;\n          if (!exit) {\n            toggle(false);\n            item.onSelect?.();\n            return;\n          }\n          try {\n            report(false);\n            wait(true);\n            await onSignOut?.();\n            toggle(false);\n          } catch {\n            report(true);\n          } finally {\n            wait(false);\n          }\n        }}\n      >\n        {active === i && (\n          <motion.i\n            layoutId={reduce ? undefined : id + \"row\"}\n            transition={trans}\n          />\n        )}{\" \"}\n        {item.icon}\n        {exit && busy ? \"Signing out…\" : item.label}\n        <span className={s.caption} aria-hidden>\n          {item.keys?.join(\" \")}\n        </span>\n      </motion.button>\n    );\n  }\n  const content = (\n    <AnimatePresence>\n      {visible && mounted && (\n        <motion.div\n          className={s.root + \" \" + (portal ? s.layer : s.inline)}\n          initial={{ opacity: 0 }}\n          animate={{ opacity: 1 }}\n          exit={{ opacity: 0 }}\n          transition={reduce ? instant : { duration: durations.fast }}\n        >\n          {sheet && <div className={s.scrim} />}\n          <motion.div\n            className={s.surface + \" \" + (sheet ? s.sheet : \"\")}\n            ref={panel}\n            id={id}\n            role=\"menu\"\n            aria-label=\"Account\"\n            style={sheet ? {} : portal ? { left: pos.left, top: pos.top } : {}}\n            initial={\n              reduce\n                ? false\n                : { opacity: 0, scale: sheet ? 1 : 0.94, y: sheet ? 90 : -8 }\n            }\n            animate={{ opacity: 1, scale: 1, y: 0 }}\n            transition={trans}\n            drag={sheet && !reduce ? \"y\" : false}\n            dragConstraints={{ top: 0, bottom: 0 }}\n            dragElastic={{ top: 0, bottom: 0.8 }}\n            onDragEnd={(_, d) => {\n              if (d.offset.y > 65 || d.velocity.y > 520) toggle(false);\n            }}\n            onKeyDown={(e) => {\n              const list = rows(),\n                el = e.target as HTMLButtonElement,\n                i = list.indexOf(el);\n              if (!list.length) return;\n              if (\n                [\"ArrowLeft\", \"ArrowRight\"].includes(e.key) &&\n                el.getAttribute(\"role\") === \"menuitemradio\"\n              ) {\n                e.preventDefault();\n                const buttons = Array.from(\n                  el.parentElement!.querySelectorAll(\"button\"),\n                );\n                buttons[\n                  (buttons.indexOf(el) +\n                    (e.key === \"ArrowLeft\" ? -1 : 1) +\n                    buttons.length) %\n                    buttons.length\n                ].click();\n                return;\n              }\n              let index = (\n                {\n                  ArrowDown: (i + 1) % list.length,\n                  ArrowUp: (i + list.length - 1) % list.length,\n                  Home: 0,\n                  End: list.length - 1,\n                } as Record<string, number>\n              )[e.key];\n              if (/^[a-z]$/i.test(e.key)) {\n                const now = Date.now();\n                typed.current.text =\n                  (now - typed.current.time > 600 ? \"\" : typed.current.text) +\n                  e.key.toLowerCase();\n                typed.current.time = now;\n                index = list.findIndex((a) =>\n                  a.innerText\n                    .trim()\n                    .toLowerCase()\n                    .startsWith(typed.current.text),\n                );\n              }\n              if (index >= 0) {\n                e.preventDefault();\n                hover(-1);\n                list[index].focus();\n              }\n            }}\n          >\n            <header>\n              {portrait}\n              <div>\n                <div className={s.title}>\n                  {user.name}{\" \"}\n                  {user.plan && (\n                    <small className={s.caption}>{user.plan}</small>\n                  )}\n                </div>\n                <div className={s.caption}>{user.email}</div>\n              </div>\n            </header>\n            {items.map((item, i) => row(item, i))}\n            {showTheme &&\n              group(\n                \"Theme\",\n                [\"light\", \"dark\", \"system\"],\n                theme ?? mode,\n                (v) => {\n                  paint(v as ThemePreference);\n                  onThemeChange?.(v as ThemePreference);\n                },\n              )}\n            {showStatus &&\n              group(\n                \"Status\",\n                userStatuses.map((a) => a.value),\n                current,\n                (v) => {\n                  update(v as UserStatus);\n                  onStatusChange?.(v as UserStatus);\n                },\n              )}\n            {onSignOut &&\n              row(\n                {\n                  icon: <Icon name=\"exit\" />,\n                  label: \"Sign out\",\n                  keys: signOutKeys,\n                },\n                items.length,\n                true,\n              )}\n            {error && <div role=\"alert\">Sign out failed. Try again.</div>}\n          </motion.div>\n        </motion.div>\n      )}\n    </AnimatePresence>\n  );\n  return (\n    <div className={s.wrap}>\n      <div className={s.root}>\n        <button\n          type=\"button\"\n          ref={trigger}\n          className={s.trigger + \" \" + className}\n          aria-haspopup=\"menu\"\n          aria-expanded={visible}\n          aria-controls={visible ? id : undefined}\n          aria-label={\n            \"Account menu, \" + user.name + (showStatus ? \", \" + current : \"\")\n          }\n          onClick={(e) => toggle(!visible, e.detail ? 0 : 1)}\n          onKeyDown={(e) => {\n            if (e.key === \"ArrowDown\" || e.key === \"ArrowUp\") {\n              e.preventDefault();\n              toggle(true, e.key === \"ArrowDown\" ? 1 : -1);\n            }\n          }}\n        >\n          {portrait}\n          {showName && (\n            <span>\n              {user.name}\n              <Icon name=\"arrow\" />\n            </span>\n          )}\n        </button>\n      </div>\n      {portal ? mounted && createPortal(content, document.body) : content}\n    </div>\n  );\n}\nexport function UserMenuPreview() {\n  const [msg, set] = useState(\"\");\n  return (\n    <div className={s.frame}>\n      <UserMenu\n        portal={false}\n        defaultOpen\n        showName\n        user={{ name: \"Emma Collins\", email: \"emma@example.com\", plan: \"Pro\" }}\n        items={[\"Profile\", \"Settings\", \"Billing\"].map((label, i) => ({\n          label,\n          keys: [[\"⌘\", \"P\"], [\"⌘\", \",\"], []][i],\n          icon: <Icon name={label} />,\n          onSelect: () => set(label + \" selected\"),\n        }))}\n        signOutKeys={[\"⇧\", \"⌘\", \"Q\"]}\n        onSignOut={() => set(\"Signed out · Demo\")}\n        onThemeChange={(m) => set(m + \" theme selected\")}\n      />\n      <output className={s.caption}>{msg}</output>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/user-menu/user-menu.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/user-menu/user-menu.module.css",
+      "content": ".root {\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n  color: var(--ms-free-foreground);\n  width: 100%;\n  min-width: 0;\n}\n.caption {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.title {\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.root button {\n  font: inherit;\n  color: inherit;\n  border: 0;\n  background: none;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  border-radius: 10px;\n  padding: 0 10px;\n  min-height: 36px;\n}\n.root button:disabled {\n  cursor: default;\n  opacity: 0.5;\n}\n.root button:focus-visible,\n.root a:focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: -2px;\n}\n.root .primary {\n  background: var(--studio-fill);\n  color: var(--studio-on);\n}\n.root .soft {\n  background: var(--ms-free-surface-muted);\n}\n.surface {\n  box-sizing: border-box;\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-border);\n  box-shadow:\n    0 8px 30px color-mix(in srgb, var(--ms-free-foreground) 8%, transparent),\n    var(--ms-free-shadow-resting);\n  border-radius: 18px;\n}\n.frame,\n.wrap {\n  display: grid;\n  justify-items: center;\n  width: 100%;\n  min-width: 0;\n}\n.frame {\n  height: 398px;\n  align-content: space-between;\n}\n.wrap {\n  position: relative;\n}\n.root .trigger {\n  height: 40px;\n  padding: 0;\n  max-width: 100%;\n  border-radius: 20px;\n}\n.trigger > span:last-child:not(.avatar) {\n  display: flex;\n  gap: 6px;\n  align-items: center;\n  overflow: hidden;\n}\n.trigger[aria-expanded=\"true\"] svg {\n  transform: rotate(180deg);\n}\n.avatar {\n  display: grid;\n  place-items: center;\n  width: 40px;\n  height: 40px;\n  flex: none;\n  position: relative;\n  border-radius: 50%;\n  background: var(--studio-fill);\n  color: var(--studio-on);\n}\n.avatar img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  border-radius: 50%;\n}\n.dot {\n  display: block;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: var(--ms-free-text-muted);\n}\n.dot[data-state=\"available\"] {\n  background: #16a34a;\n}\n.dot[data-state=\"away\"] {\n  background: #d97706;\n}\n.dot[data-state=\"busy\"] {\n  background: #dc2626;\n}\n.avatar .dot {\n  position: absolute;\n  bottom: 0;\n  right: 0;\n  box-shadow: 0 0 0 2px var(--ms-free-surface);\n}\n.layer,\n.scrim {\n  position: fixed;\n  inset: 0;\n  z-index: 50;\n  pointer-events: none;\n}\n.scrim {\n  background: color-mix(in srgb, black 22%, transparent);\n  pointer-events: auto;\n  z-index: 0;\n}\n.surface {\n  position: absolute;\n  pointer-events: auto;\n  width: min(280px, 100vw - 24px);\n  padding: 6px;\n  overflow: auto;\n  max-height: calc(100dvh - 24px);\n  transform-origin: top center;\n}\n.inline {\n  display: grid;\n  justify-items: center;\n  position: absolute;\n  top: 48px;\n  z-index: 4;\n}\n.inline .surface {\n  width: min(280px, 100%);\n}\n.sheet {\n  bottom: 0;\n  width: 100%;\n  padding: 16px 12px 24px;\n  border-radius: 20px 20px 0 0;\n  touch-action: pan-x;\n}\n.sheet:before {\n  content: \"\";\n  display: block;\n  width: 36px;\n  height: 4px;\n  border-radius: 3px;\n  background: var(--ms-free-border);\n  margin: 0 auto 10px;\n}\n.surface header,\n.group {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px;\n  text-align: left;\n}\n.surface header {\n  border-bottom: 1px solid var(--ms-free-border);\n  margin-bottom: 5px;\n}\n.surface header > div {\n  min-width: 0;\n}\n.surface header > div > div {\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.surface small {\n  padding: 2px 6px;\n  background: var(--ms-free-surface-muted);\n  border-radius: 8px;\n}\n.root .item {\n  position: relative;\n  isolation: isolate;\n  width: 100%;\n  height: 40px;\n  justify-content: flex-start;\n  gap: 10px;\n}\n.item span,\n.group > div {\n  margin-left: auto;\n}\n.item i,\n.group button i:first-child:not(.dot) {\n  position: absolute;\n  inset: 0;\n  background: var(--ms-free-surface-muted);\n  border-radius: 10px;\n  z-index: -1;\n}\n.group {\n  border-block: 1px solid var(--ms-free-border);\n  min-height: 44px;\n  padding: 6px 10px;\n}\n.group > div {\n  display: flex;\n  background: var(--ms-free-surface-muted);\n  border-radius: 12px;\n  padding: 2px;\n}\n.group button {\n  min-height: 30px;\n  width: 34px;\n  position: relative;\n  isolation: isolate;\n  padding: 0;\n}\n.group button i:first-child:not(.dot) {\n  background: var(--ms-free-surface);\n  box-shadow: var(--ms-free-shadow-resting);\n}\n@media (max-width: 639px) {\n  .trigger > span:last-child:not(.avatar) {\n    display: none;\n  }\n  .sheet .item {\n    height: 44px;\n  }\n}\n.wrap > .root:not(.inline) {\n  display: flex;\n  justify-content: center;\n}\n.trigger > span:last-child:not(.avatar) {\n  min-width: 0;\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

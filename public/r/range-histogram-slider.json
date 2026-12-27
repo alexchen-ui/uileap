@@ -1,0 +1,173 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "range-histogram-slider",
+  "type": "registry:component",
+  "title": "UILeap Range histogram slider",
+  "description": "Filter a distribution with two independently adjustable handles.",
+  "categories": [
+    "Sliders"
+  ],
+  "docs": "Read https://uileap.dev/components/range-histogram-slider/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Sliders",
+      "range-histogram-slider"
+    ],
+    "docs": "https://uileap.dev/components/range-histogram-slider",
+    "markdown": "https://uileap.dev/components/range-histogram-slider/markdown",
+    "whenToUse": "Narrow prices while keeping their distribution visible.",
+    "whenNotToUse": "Use a plain range for sparse data.",
+    "keyboard": "Arrows — Step the focused handle. Page Up / Down — Move to a bin edge. Home / End — Move to a limit.",
+    "motion": "One moving clip highlights bars and track. Reduced motion skips springs.",
+    "accessibility": "Named handles expose their current limits.",
+    "performance": "Keep callbacks stable while dragging.",
+    "responsive": "Each handle has a 44px target.",
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "initial": "required",
+        "description": "Visible slider label."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "initial": "smallest",
+        "description": "Lower bound."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "initial": "largest",
+        "description": "Upper bound."
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "initial": "1",
+        "description": "Tick interval."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Block input."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "Root class."
+      },
+      {
+        "name": "data",
+        "type": "number[]",
+        "initial": "required",
+        "description": "Raw observations."
+      },
+      {
+        "name": "value",
+        "type": "[number, number]",
+        "initial": "—",
+        "description": "Controlled limits."
+      },
+      {
+        "name": "defaultValue",
+        "type": "[number, number]",
+        "initial": "full range",
+        "description": "Initial limits."
+      },
+      {
+        "name": "onValueChange",
+        "type": "(range: [number, number]) => void",
+        "initial": "—",
+        "description": "Live change."
+      },
+      {
+        "name": "onValueCommit",
+        "type": "(range: [number, number]) => void",
+        "initial": "—",
+        "description": "Release or key change."
+      },
+      {
+        "name": "bins",
+        "type": "number",
+        "initial": "32",
+        "description": "Bar count."
+      },
+      {
+        "name": "snapToBins",
+        "type": "boolean",
+        "initial": "true",
+        "description": "Snap near edges."
+      },
+      {
+        "name": "minStepsBetweenThumbs",
+        "type": "number",
+        "initial": "1",
+        "description": "Required gap."
+      },
+      {
+        "name": "format",
+        "type": "(v: number) => string",
+        "initial": "String",
+        "description": "Value formatting."
+      },
+      {
+        "name": "thumbLabels",
+        "type": "[string, string]",
+        "initial": "auto",
+        "description": "Accessible names."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "initial": "—",
+        "description": "Form key."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/range-histogram-slider/range-histogram-slider.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/range-histogram-slider/range-histogram-slider.tsx",
+      "content": "\"use client\";\nimport {\n  useId,\n  useMemo,\n  useState,\n  useRef,\n  useEffect,\n  type Ref,\n  type ReactNode,\n} from \"react\";\nimport {\n  motion,\n  AnimatePresence,\n  animate,\n  useMotionValue,\n  useTransform,\n} from \"motion/react\";\nimport { presets, durations, instant } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport s from \"./range-histogram-slider.module.css\";\ntype Pair = [number, number];\nexport type RangeHistogramSliderProps = {\n  label: string;\n  data: number[];\n  value?: Pair;\n  defaultValue?: Pair;\n  onValueChange?: (v: Pair) => void;\n  onValueCommit?: (v: Pair) => void;\n  min?: number;\n  max?: number;\n  step?: number;\n  bins?: number;\n  snapToBins?: boolean;\n  minStepsBetweenThumbs?: number;\n  format?: (v: number) => string;\n  thumbLabels?: [string, string];\n  name?: string;\n  disabled?: boolean;\n  className?: string;\n};\nexport function histogram(\n  data: number[],\n  min: number,\n  max: number,\n  bins: number,\n) {\n  const counts: number[] = Array(Math.max(1, Math.floor(bins))).fill(0);\n  for (const v of data)\n    if (v >= min && v <= max)\n      counts[\n        Math.min(\n          counts.length - 1,\n          Math.floor(((v - min) * counts.length) / (max - min || 1)),\n        )\n      ]++;\n  return counts;\n}\nexport function RangeHistogramSlider({\n  label,\n  data,\n  value,\n  defaultValue,\n  onValueChange,\n  onValueCommit,\n  min: lower,\n  max: upper,\n  step = 1,\n  bins = 32,\n  snapToBins = true,\n  minStepsBetweenThumbs = 1,\n  format = String,\n  thumbLabels = [label + \", minimum\", label + \", maximum\"],\n  name,\n  disabled,\n  className = \"\",\n}: RangeHistogramSliderProps) {\n  const reduced = useReducedMotion(),\n    inc = step > 0 ? step : 1;\n  const [small, big] = useMemo(\n    () =>\n      data.reduce(\n        ([a, b], v) =>\n          Number.isFinite(v) ? [Math.min(a, v), Math.max(b, v)] : [a, b],\n        [Infinity, -Infinity],\n      ),\n    [data],\n  );\n  const min = lower ?? (small === Infinity ? 0 : small),\n    max = Math.max(min + inc, upper ?? big),\n    span = max - min,\n    gap = Math.min(span, Math.max(0, minStepsBetweenThumbs) * inc);\n  const counts = useMemo(\n      () => histogram(data, min, max, bins),\n      [data, min, max, bins],\n    ),\n    peak = Math.max(1, ...counts),\n    stride = span / counts.length;\n  const [inner, set] = useState<Pair>(defaultValue ?? [min, max]);\n  const clamp = (n: number, l: number, h: number) =>\n    Number(Math.max(l, Math.min(n, h)).toFixed(9));\n  const snap = (v: number) => min + Math.round((v - min) / inc) * inc;\n  const [a, b] = value ?? inner,\n    lo = clamp(snap(a), min, max - gap),\n    hi = clamp(snap(b), lo + gap, max);\n  const pair: Pair = [lo, hi],\n    bounds = [\n      [min, hi - gap],\n      [lo + gap, max],\n    ],\n    percent = (n: number) => ((n - min) * 100) / span;\n  const handles = useRef<(HTMLDivElement | null)[]>([]),\n    gesture = useRef<{\n      i: number;\n      offset: number;\n      last: number;\n      time: number;\n      speed: number;\n      raw: number;\n    } | null>(null);\n  const left = useMotionValue(percent(lo)),\n    right = useMotionValue(percent(hi)),\n    clipPath = useTransform(\n      () => \"inset(0 \" + (100 - right.get()) + \"% 0 \" + left.get() + \"%)\",\n    ),\n    positions = [left, right];\n  const leftPct = useTransform(left, (n) => n + \"%\"),\n    rightPct = useTransform(right, (n) => n + \"%\");\n  function move(i: number, v: number) {\n    const pos = positions[i];\n    if (reduced) pos.jump(v);\n    else animate(pos, v, presets.snappy);\n  }\n  useEffect(() => {\n    if (disabled) gesture.current = null;\n    pair.forEach((n, i) => {\n      if (gesture.current?.i !== i) move(i, percent(n));\n    });\n  }, [lo, hi, min, max, disabled, reduced]);\n  function update(i: number, n: number, commit = false) {\n    const next: Pair = [lo, hi];\n    next[i] = clamp(snap(n), bounds[i][0], bounds[i][1]);\n    if (next[i] !== pair[i]) {\n      if (!value) set(next);\n      onValueChange?.(next);\n    }\n    if (commit) {\n      move(i, percent(next[i]));\n      onValueCommit?.(next);\n    }\n  }\n  const bars = (\n    <div className={s.bars}>\n      {counts.map((n, i) => (\n        <span key={i} style={{ height: Math.max(2, (n / peak) * 100) + \"%\" }} />\n      ))}\n    </div>\n  );\n  return (\n    <div className={s.root + \" \" + className}>\n      <div className={s.row}>\n        <span className={s.title}>{label}</span>\n        <span aria-hidden>\n          {format(lo)} – {format(hi)}\n        </span>\n      </div>\n      <div\n        className={s.area}\n        onPointerDown={(e) => {\n          if (disabled || !e.isPrimary || e.button !== 0) return;\n          const r = e.currentTarget.getBoundingClientRect(),\n            v = min + ((e.clientX - r.left) * span) / r.width;\n          let i = handles.current.indexOf(e.target as HTMLDivElement),\n            direct = i >= 0;\n          if (!direct) i = Math.abs(v - lo) < Math.abs(v - hi) ? 0 : 1;\n          handles.current[i]?.focus({ preventScroll: true });\n          e.currentTarget.setPointerCapture(e.pointerId);\n          gesture.current = {\n            i,\n            offset: direct ? v - pair[i] : 0,\n            last: e.clientX,\n            time: e.timeStamp,\n            speed: 0,\n            raw: direct ? pair[i] : v,\n          };\n          if (!direct) {\n            move(i, percent(clamp(v, bounds[i][0], bounds[i][1])));\n            update(i, v);\n          }\n        }}\n        onPointerMove={(e) => {\n          const g = gesture.current;\n          if (!g || !e.isPrimary) return;\n          const r = e.currentTarget.getBoundingClientRect(),\n            i = g.i;\n          g.raw = min + ((e.clientX - r.left) * span) / r.width - g.offset;\n          g.speed =\n            ((e.clientX - g.last) * span) /\n            r.width /\n            Math.max(10, e.timeStamp - g.time);\n          g.time = e.timeStamp;\n          g.last = e.clientX;\n          const v = clamp(g.raw, bounds[i][0], bounds[i][1]);\n          positions[i].jump(\n            percent(v) +\n              (reduced ? 0 : 2 * Math.tanh(percent(g.raw) - percent(v))),\n          );\n          update(i, v);\n        }}\n        onPointerUp={(e) => {\n          const g = gesture.current;\n          if (!g || !e.isPrimary) return;\n          gesture.current = null;\n          let v =\n            g.raw +\n            (reduced || e.timeStamp - g.time > 65\n              ? 0\n              : clamp(g.speed * 60, -stride, stride));\n          const edge = min + Math.round((v - min) / stride) * stride;\n          if (snapToBins && Math.abs(v - edge) < stride * 0.3) v = edge;\n          update(g.i, v, true);\n        }}\n        onLostPointerCapture={() => {\n          const g = gesture.current;\n          if (g) {\n            gesture.current = null;\n            move(g.i, percent(pair[g.i]));\n          }\n        }}\n      >\n        <div aria-hidden className={s.dim}>\n          {bars}\n        </div>\n        <motion.div aria-hidden className={s.fill} style={{ clipPath }}>\n          {bars}\n        </motion.div>\n        {pair.map((v, i) => (\n          <motion.div\n            key={i}\n            ref={(el) => {\n              handles.current[i] = el;\n            }}\n            className={s.knob}\n            style={{ left: i ? rightPct : leftPct }}\n            role=\"slider\"\n            aria-label={thumbLabels[i]}\n            aria-valuenow={v}\n            aria-valuemin={bounds[i][0]}\n            aria-valuemax={bounds[i][1]}\n            aria-valuetext={format(v)}\n            aria-disabled={disabled}\n            tabIndex={disabled ? -1 : 0}\n            onKeyDown={(e) => {\n              if (disabled) return;\n              const d: Record<string, number> = {\n                ArrowRight: 1,\n                ArrowUp: 1,\n                ArrowDown: -1,\n                ArrowLeft: -1,\n                PageUp: 1,\n                PageDown: -1,\n              };\n              const dir = d[e.key];\n              if (e.key === \"Home\" || e.key === \"End\") {\n                e.preventDefault();\n                update(i, bounds[i][Number(e.key === \"End\")], true);\n              } else if (dir) {\n                e.preventDefault();\n                const next =\n                  min +\n                  stride *\n                    (Math.floor(((v - min) * dir) / stride + 1e-7) + 1) *\n                    dir;\n                update(\n                  i,\n                  e.shiftKey || e.key.startsWith(\"Page\") ? next : v + dir * inc,\n                  true,\n                );\n              }\n            }}\n          />\n        ))}\n      </div>\n      {name &&\n        pair.map((v, i) => (\n          <input\n            key={i}\n            type=\"hidden\"\n            name={name}\n            value={v}\n            disabled={disabled}\n          />\n        ))}\n    </div>\n  );\n}\nconst prices = Array.from({ length: 480 }, (_, i) =>\n  Math.round(\n    32 +\n      120 * Math.pow(((i * 71) % 479) / 479, 1.7) +\n      55 * Math.sin(i) ** 2 +\n      (i % 9 === 0 ? 300 * Math.abs(Math.cos(i)) : 0),\n  ),\n);\nexport function RangeHistogramSliderPreview() {\n  const [v, set] = useState<Pair>([80, 260]);\n  return (\n    <div className={s.frame}>\n      <RangeHistogramSlider\n        label=\"Price per night\"\n        thumbLabels={[\"Minimum price\", \"Maximum price\"]}\n        min={0}\n        max={600}\n        step={5}\n        bins={40}\n        data={prices}\n        value={v}\n        onValueChange={set}\n        format={(n) => \"$\" + n}\n      />\n      <div className={s.row}>\n        <span className={s.caption}>Lisbon stays</span>\n        <output>\n          {prices.filter((x) => x >= v[0] && x <= v[1]).length} of{\" \"}\n          {prices.length}\n        </output>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/range-histogram-slider/range-histogram-slider.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/range-histogram-slider/range-histogram-slider.module.css",
+      "content": ".root {\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n  color: var(--ms-free-foreground);\n  width: 100%;\n  min-width: 0;\n}\n.caption {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.title {\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.frame {\n  width: 100%;\n}\n.row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: 4px;\n  font-variant-numeric: tabular-nums;\n}\n.area {\n  margin: 14px 22px 38px;\n  position: relative;\n  height: 92px;\n  touch-action: pan-y;\n  user-select: none;\n  cursor: pointer;\n}\n.area:has([aria-disabled=\"true\"]) {\n  opacity: 0.5;\n  pointer-events: none;\n}\n.dim,\n.fill {\n  position: absolute;\n  inset: 0;\n  border-bottom: 4px solid currentColor;\n  pointer-events: none;\n  color: var(--ms-free-border);\n}\n.fill {\n  color: var(--studio-fill);\n}\n.bars {\n  height: calc(100% - 11px);\n  display: flex;\n  gap: 2px;\n  align-items: end;\n}\n.bars span {\n  flex: 1;\n  background: currentColor;\n  border-radius: 3px 3px 0 0;\n}\n.knob {\n  position: absolute;\n  top: calc(100% - 2px);\n  width: 44px;\n  height: 44px;\n  transform: translate(-50%, -50%);\n  display: grid;\n  place-items: center;\n  cursor: grab;\n  border-radius: 50%;\n}\n.knob:before {\n  content: \"\";\n  width: 24px;\n  height: 24px;\n  background: var(--ms-free-surface);\n  border-radius: 50%;\n  border: 1px solid var(--ms-free-border);\n  box-shadow: var(--ms-free-shadow-resting);\n}\n.knob:focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: -6px;\n  z-index: 1;\n}\n.knob:active {\n  cursor: grabbing;\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

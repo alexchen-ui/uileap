@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-marquee",
+  "type": "registry:component",
+  "title": "UILeap Logo marquee",
+  "description": "Loop integration marks with a pause control and a static reduced motion layout.",
+  "categories": [
+    "Marketing"
+  ],
+  "docs": "Read https://uileap.dev/components/blocks/logo-marquee/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "block",
+    "tags": [
+      "Marketing",
+      "logo-marquee"
+    ],
+    "docs": "https://uileap.dev/components/blocks/logo-marquee",
+    "markdown": "https://uileap.dev/components/blocks/logo-marquee/markdown",
+    "whenToUse": "Show familiar integrations or customers on a landing page.",
+    "whenNotToUse": "Use a searchable list for a complete directory.",
+    "keyboard": "Space — Toggle logo motion.",
+    "motion": "One linear track pauses in place. Reduced motion wraps the original list.",
+    "accessibility": "The duplicate list is hidden from assistive technology. The pause toggle reports its pressed state.",
+    "performance": "One transform moves both copies without per-frame React updates.",
+    "responsive": "The introduction stacks inside narrow containers.",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "initial": "Connected tools",
+        "description": "Section heading."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "initial": "Sample copy",
+        "description": "Introduction."
+      },
+      {
+        "name": "brands",
+        "type": "LogoMarqueeBrand[]",
+        "initial": "Sample marks",
+        "description": "Names and inline icons with optional color and colorIcon."
+      },
+      {
+        "name": "tone",
+        "type": "\"mono\" or \"color\"",
+        "initial": "color",
+        "description": "Use current text color or brand artwork."
+      }
+    ]
+  },
+  "dependencies": [],
+  "files": [
+    {
+      "path": "ui/free/logo-marquee/logo-marquee.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/logo-marquee/logo-marquee.tsx",
+      "content": "\"use client\";\nimport { useId, useState, type ReactNode } from \"react\";\nimport { durations } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport s from \"./logo-marquee.module.css\";\nexport type LogoMarqueeBrand = {\n  name: string;\n  icon: ReactNode;\n  color?: string;\n  colorIcon?: ReactNode;\n};\nexport type LogoMarqueeProps = {\n  title?: string;\n  description?: string;\n  brands?: LogoMarqueeBrand[];\n  tone?: \"mono\" | \"color\";\n};\nconst sample = [\n  \"Orbit\",\n  \"Layers\",\n  \"Summit\",\n  \"Prism\",\n  \"Grid\",\n  \"Bloom\",\n  \"Signal\",\n].map((name, i) => ({\n  name,\n  icon: (\n    <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"currentColor\">\n      {Array.from({ length: i + 3 }, (_, j) => (\n        <ellipse\n          key={j}\n          cx=\"12\"\n          cy=\"6\"\n          rx={4 - i * 0.36}\n          ry=\"6\"\n          transform={\"rotate(\" + (j * 360) / (i + 3) + \" 12 12)\"}\n        />\n      ))}\n    </svg>\n  ),\n  color: [\n    \"#4279ed\",\n    \"#8593ee\",\n    \"#14a486\",\n    \"#df566f\",\n    \"#eb8920\",\n    \"#ad62ea\",\n    \"#2895da\",\n  ][i],\n}));\nexport function LogoMarquee({\n  title = \"Connected tools\",\n  description = \"Bring your team’s favorite tools into one workspace.\",\n  brands = sample,\n  tone = \"color\",\n}: LogoMarqueeProps) {\n  const id = useId(),\n    reduced = useReducedMotion();\n  const [paused, set] = useState(false);\n  const moving = !reduced && brands.length > 1;\n  return (\n    <section className={s.root} aria-labelledby={id}>\n      <header>\n        <h2 id={id} className={s.title}>\n          {title}\n        </h2>\n        <span className={s.caption}>{description}</span>\n      </header>\n      <div className={moving ? s.window : undefined}>\n        <div\n          className={moving ? s.track : s.staticList}\n          style={{\n            animationDuration: brands.length * durations.spin * 4 + \"s\",\n            animationPlayState: paused ? \"paused\" : \"running\",\n          }}\n        >\n          {(moving ? [false, true] : [false]).map((copy) => (\n            <ul key={String(copy)} aria-hidden={copy || undefined}>\n              {brands.map((b, i) => (\n                <li key={i} className={s.title}>\n                  <span\n                    aria-hidden\n                    style={{ color: tone === \"color\" ? b.color : undefined }}\n                  >\n                    {tone === \"color\" ? (b.colorIcon ?? b.icon) : b.icon}\n                  </span>\n                  {b.name}\n                </li>\n              ))}\n            </ul>\n          ))}\n        </div>\n      </div>\n      {moving && (\n        <button\n          type=\"button\"\n          onClick={() => set(!paused)}\n          aria-pressed={paused}\n          aria-label=\"Pause logo motion\"\n        >\n          <svg\n            width=\"14\"\n            height=\"14\"\n            aria-hidden\n            viewBox=\"0 0 16 16\"\n            fill=\"currentColor\"\n          >\n            <path d={paused ? \"M4 2L14 8L4 14Z\" : \"M4 2h3v12H4zM9 2h3v12H9z\"} />\n          </svg>\n          {paused ? \"Play\" : \"Pause\"}\n        </button>\n      )}\n    </section>\n  );\n}\nexport function LogoMarqueePreview() {\n  return (\n    <div className={s.frame}>\n      <LogoMarquee />\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/logo-marquee/logo-marquee.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/logo-marquee/logo-marquee.module.css",
+      "content": ".root {\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n  color: var(--ms-free-foreground);\n  width: 100%;\n  min-width: 0;\n  box-sizing: border-box;\n  overflow-wrap: anywhere;\n}\n.caption {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.title {\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n  margin: 0;\n}\n:global(.ul-sample):has(> .frame) {\n  width: min(100%, 620px);\n}\n.frame {\n  width: 100%;\n  min-width: 0;\n}\n.root {\n  container-type: inline-size;\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-border);\n  border-radius: 18px;\n  overflow: hidden;\n}\n.root header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n  padding: 22px;\n}\n.caption {\n  max-width: 240px;\n}\n.window {\n  mask-image: linear-gradient(\n    to right,\n    transparent,\n    black 9%,\n    black 91%,\n    transparent\n  );\n  overflow: hidden;\n}\n.track {\n  width: max-content;\n  min-width: 200%;\n  display: flex;\n  animation: travel linear infinite;\n}\n.root ul {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  justify-content: space-around;\n  list-style: none;\n  flex: 1;\n  margin: 0;\n  padding: 28px 22px;\n  gap: 44px;\n  border-block: 1px solid var(--ms-free-border);\n}\n.root li,\n.root button {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.root li span {\n  display: flex;\n}\n.staticList ul {\n  flex-wrap: wrap;\n  gap: 18px;\n}\n.root button {\n  margin: 4px 8px 4px auto;\n  min-height: 40px;\n  background: transparent;\n  border: 0;\n  font: inherit;\n  color: inherit;\n  border-radius: 10px;\n  padding: 0 12px;\n  cursor: pointer;\n}\n.root button:hover {\n  background: var(--ms-free-surface-muted);\n}\n@keyframes travel {\n  to {\n    transform: translateX(-50%);\n  }\n}\n@container (max-width:480px) {\n  .root header {\n    flex-direction: column;\n    align-items: flex-start;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .track {\n    animation: none;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

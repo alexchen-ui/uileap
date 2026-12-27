@@ -301,6 +301,7 @@ export async function render(config, dir, report) {
     modes = ["no-preference", "reduce"],
     steps = [],
     budgets = {},
+    requireMotionEvidence = false,
     largeText = false,
     height = 900,
     firstView = [],
@@ -323,6 +324,7 @@ export async function render(config, dir, report) {
         "modes",
         "steps",
         "budgets",
+        "requireMotionEvidence",
         "largeText",
         "height",
         "firstView",
@@ -364,6 +366,15 @@ export async function render(config, dir, report) {
       typeof largeText === "boolean",
     "Invalid case count",
   );
+  check(typeof requireMotionEvidence === "boolean", "Invalid motion evidence flag");
+  if (requireMotionEvidence) {
+    const samples = steps.filter(a => a.op === "sample");
+    const animated = samples.filter(a => a.mode === "no-preference" && a.min >= 2);
+    check(modes.length === 2 && animated.length > 0 && animated.every(a =>
+      samples.some(b => b.mode === "reduce" && b.selector === a.selector &&
+        b.property === a.property && b.max === 1)),
+      "Pair normal motion samples with a static reduced sample for each selector and property");
+  }
   for (const [key, v] of Object.entries(budgets))
     check(
       ["nodes", "requests", "bytes", "loadMs"].includes(key) &&

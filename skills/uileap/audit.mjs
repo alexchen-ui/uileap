@@ -92,10 +92,35 @@ function analyze(file, source) {
     });
   }
   function style(prop, value, line) {
+    // A formatted media timestamp cannot be an animation duration.
+    if (prop === "duration" && /^(?:\d+:)?\d+:[0-5]\d$/.test(value)) return;
     const key = prop.replace(/-([a-z])/g, (_, l) => l.toUpperCase());
     for (const [rule, re] of rules.slice(0, 8)) {
       if (re.test(prop + ":" + value)) add(rule, line, key + value);
     }
+  }
+  if (/\.html?$/i.test(file)) {
+    let html;
+    try { html = host("node-html-parser"); }
+    catch { html = host("next/dist/compiled/node-html-parser"); }
+    const root = html.parse(source, { lowerCaseTagName: true });
+    const css = host("postcss");
+    let offset = 0, line = 1;
+    for (const item of root.querySelectorAll("*")) {
+      const [start] = item.range;
+      while (offset < start) if (source[offset++] === "\n") line++;
+      const tag = item.rawTagName.toLowerCase();
+      const attrs = Object.fromEntries(Object.entries(item.rawAttributes).map(([k,v]) => [k.toLowerCase(), v]));
+      if (tag === "img" && !Object.hasOwn(attrs, "alt")) add("image", line, tag + attrs.src);
+      if (["div","span"].includes(tag) && Object.hasOwn(attrs, "onclick")) add("pointer", line, tag + attrs.onclick);
+      if (attrs.style) css.parse("x{" + attrs.style + "}").walkDecls(d => style(d.prop, d.value, line));
+      if (tag === "style") {
+        const header = source.slice(start,source.indexOf(">",start)+1);
+        const base = line + header.split("\n").length - 2;
+        css.parse(item.rawText, {from:file}).walkDecls(d => style(d.prop,d.value,base+d.source.start.line));
+      }
+    }
+    return;
   }
   if (/\.s?css$/i.test(file)) {
     const parser = host(file.endsWith(".scss") ? "postcss-scss" : "postcss");
@@ -222,7 +247,7 @@ function scan(path) {
   if (
     !stat.isFile() ||
     seen.has(path) ||
-    !/\.(?:[cm]?[jt]sx?|css|scss)$/i.test(path) ||
+    !/\.(?:[cm]?[jt]sx?|css|scss|html?)$/i.test(path) ||
     /\.(?:min\.js|d\.ts)$/.test(path)
   )
     return;

@@ -1,0 +1,100 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.frame,
+.root {
+  text-align: center;
+  display: grid;
+  gap: 9px;
+  width: 100%;
+}
+.number {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  transform: scale(1.28);
+  width: 70%;
+  margin: auto;
+}
+.number > span {
+  height: 1lh;
+}
+.number b,
+.number b span {
+  display: block;
+}
+.number .title {
+  margin-left: 4px;
+}
+.track {
+  height: 72px;
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 14px;
+}
+.track:active {
+  cursor: grabbing;
+}
+.track:focus-visible {
+  outline: 2px solid var(--studio-fill);
+  outline-offset: -2px;
+}
+.track[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: default;
+}
+.tape,
+.track i,
+.tape > span {
+  position: absolute;
+  left: 50%;
+  top: 0;
+}
+.tape > span {
+  width: 1px;
+  background: var(--ms-free-border);
+}
+.tape small {
+  position: absolute;
+  top: 35px;
+  transform: translateX(-50%);
+  left: 0;
+}
+.track i {
+  height: 36px;
+  width: 2px;
+  background: var(--studio-fill);
+  transform: translateX(-50%);
+}
+.track:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--ms-free-surface),
+    transparent 20% 80%,
+    var(--ms-free-surface)
+  );
+  pointer-events: none;
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero-section",
+  "type": "registry:component",
+  "title": "UILeap Hero section",
+  "description": "Present a product promise and primary action above a working preview.",
+  "categories": [
+    "Marketing"
+  ],
+  "docs": "Read https://uileap.dev/components/blocks/hero-section/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "block",
+    "tags": [
+      "Marketing",
+      "hero-section"
+    ],
+    "docs": "https://uileap.dev/components/blocks/hero-section",
+    "markdown": "https://uileap.dev/components/blocks/hero-section/markdown",
+    "whenToUse": "Present a product promise and primary action above a working preview.",
+    "whenNotToUse": "Use a simpler layout for a single static message.",
+    "keyboard": "Enter — Follow the primary link or activate a demo control.",
+    "motion": "Shared spring presets respect reduced motion.",
+    "accessibility": "Named controls include visible keyboard focus.",
+    "performance": "Keep example data small and paginate large lists.",
+    "responsive": "The layout adapts to container width and wraps long text.",
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "initial": "—",
+        "description": "Main heading."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "initial": "—",
+        "description": "Short value statement."
+      },
+      {
+        "name": "primaryAction",
+        "type": "HeroAction",
+        "initial": "—",
+        "description": "Main link or callback."
+      },
+      {
+        "name": "secondaryAction",
+        "type": "HeroAction",
+        "initial": "—",
+        "description": "Alternative action."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "initial": "—",
+        "description": "Product preview."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "initial": "—",
+        "description": "Support or status text."
+      },
+      {
+        "name": "variant",
+        "type": "string",
+        "initial": "centered",
+        "description": "Centered, split or minimal."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/hero-section/hero-section.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/hero-section/hero-section.tsx",
+      "content": "\"use client\";\nimport { useId, useState, type ReactNode } from \"react\";\nimport { motion } from \"motion/react\";\nimport { presets, instant } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport s from \"./hero-section.module.css\";\nexport type HeroAction = { label: string; href?: string; onClick?: () => void };\nexport type HeroSectionProps = {\n  title: string;\n  description: string;\n  primaryAction: HeroAction;\n  secondaryAction?: HeroAction;\n  media?: ReactNode;\n  note?: string;\n  variant?: \"centered\" | \"split\" | \"minimal\";\n};\nexport function HeroSection({\n  title,\n  description,\n  primaryAction,\n  secondaryAction,\n  media,\n  note,\n  variant = \"centered\",\n}: HeroSectionProps) {\n  const id = useId(),\n    reduce = useReducedMotion(),\n    spring = reduce ? instant : presets.smooth;\n  function action(a: HeroAction, primary = false) {\n    const cls = primary ? s.primary : s.secondary;\n    return a.href ? (\n      <a className={cls} href={a.href} onClick={a.onClick}>\n        {a.label}\n      </a>\n    ) : (\n      <button type=\"button\" className={cls} onClick={a.onClick}>\n        {a.label}\n      </button>\n    );\n  }\n  return (\n    <section className={s.root} aria-labelledby={id}>\n      <div className={s.layout} data-mode={variant}>\n        <motion.div\n          transition={spring}\n          initial={reduce ? false : { opacity: 0, y: 10 }}\n          animate={{ opacity: 1, y: 0 }}\n        >\n          <h2 className={s.heading} id={id}>\n            {title}\n          </h2>\n          <p>{description}</p>\n          <div className={s.actions}>\n            {action(primaryAction, true)}\n            {secondaryAction && action(secondaryAction)}\n          </div>\n          {note && (\n            <p className={s.caption} role=\"status\">\n              {note}\n            </p>\n          )}\n        </motion.div>\n        {media && variant !== \"minimal\" && (\n          <motion.div\n            className={s.media}\n            initial={reduce ? false : { opacity: 0, y: 24, rotateX: 9 }}\n            animate={{ opacity: 1, y: 0, rotateX: 0 }}\n            transition={spring}\n          >\n            {media}\n          </motion.div>\n        )}\n      </div>\n    </section>\n  );\n}\nconst stats = [\n  [\"$482.9K\", \"118%\", \"214\", \"$6.1K\"],\n  [\"$451.8K\", \"114%\", \"572\", \"$19.4K\"],\n  [\"$389.2K\", \"107%\", \"1,802\", \"$84.2K\"],\n];\nfunction Dashboard() {\n  const [range, change] = useState(0),\n    reduce = useReducedMotion();\n  return (\n    <div className={s.card}>\n      <header>\n        <strong>Revenue overview</strong>\n        <div>\n          {[\"30D\", \"90D\", \"12M\"].map((v, i) => (\n            <button\n              key={v}\n              type=\"button\"\n              aria-pressed={range === i}\n              onClick={() => change(i)}\n            >\n              {v}\n            </button>\n          ))}\n        </div>\n      </header>\n      <dl aria-live=\"polite\">\n        {[\"MRR\", \"Net retention\", \"New customers\", \"Churned MRR\"].map(\n          (label, i) => {\n            const path = Array.from({ length: 16 }, (_, j) =>\n              [\n                j * 8,\n                Math.round(\n                  22 +\n                    Math.sin(j * 0.9 + i + range) * 3 +\n                    Math.cos(j * 1.7) * 2 -\n                    j * (i === 3 ? -0.6 : 1.1),\n                ),\n              ].join(\",\"),\n            ).join(\" \");\n            return (\n              <div key={label}>\n                <dt className={s.caption}>{label}</dt>\n                <dd className={s.heading}>{stats[range][i]}</dd>\n                <svg\n                  aria-hidden=\"true\"\n                  viewBox=\"0 0 120 40\"\n                  preserveAspectRatio=\"none\"\n                >\n                  <motion.polyline\n                    fill=\"none\"\n                    stroke=\"currentColor\"\n                    strokeWidth=\"1.4\"\n                    vectorEffect=\"non-scaling-stroke\"\n                    initial={false}\n                    animate={{ points: path }}\n                    transition={reduce ? instant : presets.smooth}\n                  />\n                </svg>\n              </div>\n            );\n          },\n        )}\n      </dl>\n    </div>\n  );\n}\nexport function HeroSectionPreview() {\n  const [trial, start] = useState(false),\n    [demo, book] = useState(false);\n  return (\n    <div className={s.frame}>\n      <HeroSection\n        title=\"See where revenue grows\"\n        description=\"Follow recurring revenue, retention and churn in one place.\"\n        primaryAction={{\n          label: trial ? \"Trial started\" : \"Start free trial\",\n          onClick: () => start(!trial),\n        }}\n        secondaryAction={{\n          label: demo ? \"Demo requested\" : \"Book a demo\",\n          onClick: () => book(!demo),\n        }}\n        note={\n          demo\n            ? \"Demo request simulated.\"\n            : trial\n              ? \"Trial simulated. No account created.\"\n              : \"Free for 14 days.\"\n        }\n        media={<Dashboard />}\n      />\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/hero-section/hero-section.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/hero-section/hero-section.module.css",
+      "content": ".root {\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n  color: var(--ms-free-foreground);\n  width: 100%;\n  min-width: 0;\n  box-sizing: border-box;\n  overflow-wrap: anywhere;\n}\n.caption {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.title {\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n  margin: 0;\n}\n:global(.ul-sample):has(> .frame) {\n  width: min(100%, 620px);\n}\n.frame {\n  width: 100%;\n  min-width: 0;\n}\n.heading {\n  font: var(--ms-type-metric);\n  letter-spacing: var(--ms-type-metric-tracking);\n  margin: 0;\n  text-wrap: balance;\n}\n.root {\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-border);\n  border-radius: 18px;\n  padding: clamp(14px, 3vw, 26px);\n  container-type: inline-size;\n}\n.frame {\n  color: var(--ms-free-foreground);\n}\n.root :is(input, textarea, button, select),\n.frame button {\n  box-sizing: border-box;\n  font: inherit;\n  color: inherit;\n  background: transparent;\n  min-width: 0;\n  border: 0;\n  border-radius: 10px;\n}\n.root :is(input, textarea, select) {\n  width: 100%;\n  border: 1px solid var(--ms-free-border);\n  padding: 10px 12px;\n  min-height: 42px;\n}\n.root [aria-invalid=\"true\"] {\n  border-color: currentColor;\n  border-style: dashed;\n}\n.frame button,\n.root button {\n  cursor: pointer;\n  padding: 8px 12px;\n  min-height: 38px;\n}\n.frame button:hover,\n.root button:hover,\n.frame button[aria-pressed=\"true\"] {\n  background: var(--ms-free-surface-muted);\n}\n.root button.primary {\n  background: var(--studio-fill);\n  color: var(--studio-on);\n  min-height: 42px;\n  padding-inline: 18px;\n}\n.root button.primary:hover {\n  opacity: 0.88;\n}\n.root button:disabled {\n  opacity: 0.65;\n  cursor: default;\n}\n.tabs {\n  display: flex;\n  gap: 4px;\n  justify-content: center;\n  flex-wrap: wrap;\n  margin-bottom: 12px;\n}\n.root :focus-visible,\n.tabs button:focus-visible {\n  outline: 2px solid currentColor;\n  outline-offset: 2px;\n}\n.root button.primary:focus-visible {\n  outline-color: var(--ms-free-foreground);\n}\n\n.root {\n  background:\n    radial-gradient(ellipse at bottom, var(--ms-free-border), transparent 75%),\n    var(--ms-free-surface-muted);\n}\n.layout {\n  display: grid;\n  text-align: center;\n  gap: 22px;\n  perspective: 900px;\n  padding-top: 14px;\n}\n.layout > div {\n  min-width: 0;\n}\n.layout h2 {\n  max-width: 18ch;\n  margin: auto;\n}\n.layout p {\n  max-width: 42ch;\n  margin: 14px auto;\n}\n.actions,\n.card header,\n.card header > div {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n.actions a,\n.actions button {\n  box-sizing: border-box;\n  max-width: 100%;\n  background: var(--ms-free-surface);\n  border-radius: 10px;\n  display: inline-flex;\n  align-items: center;\n  padding: 10px 14px;\n  min-height: 42px;\n  text-decoration: none;\n  color: inherit;\n}\n.actions a.primary {\n  background: var(--studio-fill);\n  color: var(--studio-on);\n}\n.card {\n  border: 1px solid var(--ms-free-border);\n  border-radius: 16px;\n  padding: 12px;\n  background: var(--ms-free-surface);\n  text-align: left;\n  box-shadow: var(--ms-free-shadow-resting);\n}\n.card header {\n  justify-content: space-between;\n}\n.card header button {\n  padding: 5px 8px;\n}\n.card dl {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  margin: 8px 0 0;\n}\n.card dl > div {\n  padding: 10px;\n  border-radius: 10px;\n  background: var(--ms-free-surface-muted);\n}\n.card dd {\n  margin: 6px 0;\n}\n.card svg {\n  width: 100%;\n  height: 44px;\n  display: block;\n}\n@container (min-width:650px) {\n  .layout[data-mode=\"split\"] {\n    grid-template-columns: 1fr 1fr;\n    align-items: center;\n    text-align: left;\n  }\n  .layout[data-mode=\"split\"] .actions {\n    justify-content: flex-start;\n  }\n}\n@container (max-width:300px) {\n  .actions > * {\n    width: 100%;\n    justify-content: center;\n  }\n  .card dl {\n    grid-template-columns: 1fr;\n  }\n  .card svg {\n    height: 28px;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

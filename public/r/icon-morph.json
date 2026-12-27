@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-morph",
+  "type": "registry:component",
+  "title": "UILeap Icon morph",
+  "description": "Switch between paired SVG icons without replacing the control.",
+  "categories": [
+    "Buttons"
+  ],
+  "docs": "Read https://uileap.dev/components/icon-morph/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Buttons",
+      "icon-morph"
+    ],
+    "docs": "https://uileap.dev/components/icon-morph",
+    "markdown": "https://uileap.dev/components/icon-morph/markdown",
+    "whenToUse": "Show the result of a compact button action.",
+    "whenNotToUse": "Use a visible explanation when an icon alone could be ambiguous.",
+    "keyboard": "Enter / Space — Activate the focused icon button. Keep a descriptive label on the button.",
+    "motion": "Paths and transforms reverse on springs. Reduced motion skips secondary accents.",
+    "accessibility": "Decorative SVGs stay hidden from assistive technology. Label the parent button.",
+    "performance": "The bell and heart effects fire only when activated.",
+    "responsive": "Adjust the SVG size separately from the touch target.",
+    "props": [
+      {
+        "name": "name",
+        "type": "IconMorphName",
+        "initial": "Required",
+        "description": "menu, play, plus, copy, theme, chevron, bell or heart."
+      },
+      {
+        "name": "state",
+        "type": "boolean",
+        "initial": "false",
+        "description": "Select the second drawing."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "initial": "24",
+        "description": "Rendered size in pixels."
+      },
+      {
+        "name": "strokeWidth",
+        "type": "number",
+        "initial": "1.75",
+        "description": "Stroke in viewBox units."
+      },
+      {
+        "name": "pointing",
+        "type": "down | right",
+        "initial": "down",
+        "description": "Resting chevron orientation."
+      },
+      {
+        "name": "turn",
+        "type": "number",
+        "initial": "180",
+        "description": "Chevron rotation in degrees."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "SVG class."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/icon-morph/icon-morph.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/icon-morph/icon-morph.tsx",
+      "content": "\"use client\";\nimport { type SVGProps, useState, useEffect, useRef } from \"react\";\nimport { motion, MotionConfig } from \"motion/react\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport { durations, instant, presets } from \"../../motion\";\nimport \"../foundation.css\";\nimport s from \"./icon-morph.module.css\";\nconst types = [\n  \"menu\",\n  \"play\",\n  \"plus\",\n  \"copy\",\n  \"theme\",\n  \"chevron\",\n  \"bell\",\n  \"heart\",\n] as const;\nexport type IconMorphName = (typeof types)[number];\nexport type IconMorphIconProps = Omit<\n  SVGProps<SVGSVGElement>,\n  \"children\" | \"ref\" | \"name\"\n> & { state?: boolean; size?: number };\nexport type ChevronIconProps = IconMorphIconProps & {\n  turn?: number;\n  pointing?: \"down\" | \"right\";\n};\nexport type IconMorphProps = ChevronIconProps & { name: IconMorphName };\nexport function IconMorph({\n  name,\n  state = false,\n  size = 24,\n  strokeWidth = 1.75,\n  turn = 180,\n  pointing = \"down\",\n  ...props\n}: IconMorphProps) {\n  const quiet = useReducedMotion(),\n    on = state,\n    was = useRef(on),\n    [pulse, burst] = useState(0);\n  useEffect(() => {\n    if (on && !was.current && !quiet) burst((i) => i + 1);\n    was.current = on;\n  }, [on, quiet]);\n  const tick = (\n    <motion.path\n      initial={false}\n      animate={{ pathLength: on ? 1 : 0, opacity: on ? 1 : 0 }}\n      d=\"M5 12l4.5 4.5L19 7\"\n    />\n  );\n  const dots = Array.from({ length: 8 }, (_, i) => i * 45);\n  return (\n    <MotionConfig transition={quiet ? instant : presets.responsive}>\n      <svg\n        width={size}\n        height={size}\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth={strokeWidth}\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        {...props}\n        aria-hidden\n        focusable=\"false\"\n      >\n        {name === \"menu\" ? (\n          [-1, 0, 1].map((i) => (\n            <motion.path\n              key={i}\n              initial={false}\n              d=\"M4 12H20\"\n              animate={{\n                y: on ? 0 : i * 6,\n                rotate: on ? i * 45 : 0,\n                opacity: on && !i ? 0 : 1,\n              }}\n            />\n          ))\n        ) : name === \"chevron\" ? (\n          <motion.path\n            initial={false}\n            animate={{\n              rotate: (pointing === \"right\" ? -90 : 0) + (on ? turn : 0),\n            }}\n            d=\"M5 9l7 7 7-7\"\n          />\n        ) : name === \"play\" ? (\n          [0, 1].map((i) => (\n            <motion.path\n              key={i}\n              fill=\"currentColor\"\n              stroke=\"none\"\n              initial={false}\n              animate={{\n                d: on\n                  ? i\n                    ? \"M14 4L18 4L18 20L14 20Z\"\n                    : \"M6 4L10 4L10 20L6 20Z\"\n                  : i\n                    ? \"M12 7.5L20 12L20 12L12 16.5Z\"\n                    : \"M6 4L12 7.5L12 16.5L6 20Z\",\n              }}\n            />\n          ))\n        ) : name === \"plus\" ? (\n          <motion.path\n            initial={false}\n            animate={{\n              d: on ? \"M5 12L9 16M9 16L19 6\" : \"M4 12L20 12M12 4L12 20\",\n            }}\n          />\n        ) : name === \"copy\" ? (\n          <>\n            <motion.g\n              initial={false}\n              animate={{ opacity: on ? 0 : 1, scale: on ? 0.6 : 1 }}\n            >\n              <rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\" />\n              <path d=\"M6 15H5Q3 15 3 13V5Q3 3 5 3H13Q15 3 15 5V6\" />\n            </motion.g>\n            {tick}\n          </>\n        ) : name === \"theme\" ? (\n          <>\n            <motion.g\n              initial={false}\n              animate={{\n                rotate: on ? 60 : 0,\n                scale: on ? 0.5 : 1,\n                opacity: on ? 0 : 1,\n              }}\n            >\n              <circle cx=\"12\" cy=\"12\" r=\"4\" />\n              {dots.map((d) => (\n                <path\n                  key={d}\n                  transform={\"rotate(\" + d + \" 12 12)\"}\n                  d=\"M12 2v2\"\n                />\n              ))}\n            </motion.g>\n            <motion.path\n              initial={false}\n              animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 0.3 }}\n              d=\"M10 3A9 9 0 1 0 21 14 8 8 0 0 1 10 3Z\"\n            />\n          </>\n        ) : name === \"bell\" ? (\n          <>\n            <motion.g\n              key={pulse}\n              initial={{ rotate: 0 }}\n              animate={{\n                rotate: on && pulse && !quiet ? [0, 19, -17, 11, -7, 0] : 0,\n              }}\n              transition={quiet ? instant : { duration: durations.considered }}\n            >\n              <path d=\"M4 17q2-3 2-7a6 6 0 1 1 12 0q0 4 2 7ZM10 20q2 2 4 0\" />\n            </motion.g>\n            <motion.path\n              initial={false}\n              animate={{ pathLength: on ? 0 : 1, opacity: on ? 0 : 1 }}\n              d=\"M3 3l18 18\"\n            />\n          </>\n        ) : (\n          <>\n            <motion.path\n              fill=\"currentColor\"\n              d=\"M12 21C10 19 2 14 2 8A5.5 5.5 0 0 1 12 5 5.5 5.5 0 0 1 22 8C22 14 14 19 12 21Z\"\n              initial={false}\n              animate={{ fillOpacity: on ? 1 : 0, scale: on ? 1.04 : 1 }}\n            />\n            {on &&\n              !!pulse &&\n              !quiet &&\n              dots.map((d) => (\n                <g key={pulse + \"-\" + d} transform={\"rotate(\" + d + \" 12 12)\"}>\n                  <motion.circle\n                    stroke=\"none\"\n                    fill=\"currentColor\"\n                    cx={12}\n                    r={1}\n                    initial={{ cy: 7, opacity: 1 }}\n                    animate={{ cy: 0, opacity: 0 }}\n                    transition={{ duration: durations.considered }}\n                  />\n                </g>\n              ))}\n          </>\n        )}\n      </svg>\n    </MotionConfig>\n  );\n}\nexport function MenuIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"menu\" />;\n}\nexport function PlayPauseIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"play\" />;\n}\nexport function PlusCheckIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"plus\" />;\n}\nexport function CopyCheckIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"copy\" />;\n}\nexport function SunMoonIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"theme\" />;\n}\nexport function ChevronIcon(props: ChevronIconProps) {\n  return <IconMorph {...props} name=\"chevron\" />;\n}\nexport function BellIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"bell\" />;\n}\nexport function HeartIcon(props: IconMorphIconProps) {\n  return <IconMorph {...props} name=\"heart\" />;\n}\nexport function IconMorphPreview() {\n  const [values, set] = useState(types.map((t) => t === \"bell\")),\n    [message, note] = useState(\"\"),\n    timer = useRef<number>(undefined);\n  useEffect(() => () => clearTimeout(timer.current), []);\n  const names = [\n    [\"Menu\", \"Menu open\"],\n    [\"Paused\", \"Playing\"],\n    [\"Add to list\", \"Added\"],\n    [\"Copy\", \"Copied\"],\n    [\"Light\", \"Dark\"],\n    [\"Show details\", \"Hide details\"],\n    [\"Alerts off\", \"Alerts on\"],\n    [\"128 likes\", \"129 likes\"],\n  ];\n  const labels = [\n    [\"Open menu\", \"Close menu\"],\n    [\"Play\", \"Pause\"],\n    [\"Add to list\", \"Remove from list\"],\n    [\"Copy install command\", \"Copy again\"],\n    [\"Switch tile to dark\", \"Switch tile to light\"],\n    names[5],\n    [\"Turn alerts on\", \"Turn alerts off\"],\n    [\"Like\", \"Unlike\"],\n  ];\n  async function change(i: number) {\n    if (i === 3) {\n      clearTimeout(timer.current);\n      try {\n        await navigator.clipboard.writeText(\n          \"npx shadcn@latest add https://uileap.dev/r/icon-morph.json\",\n        );\n        note(\"Copied install command\");\n        set((a) => a.map((v, j) => j === 3 || v));\n      } catch {\n        note(\"Copy failed. Try again.\");\n        set((a) => a.map((v, j) => (j === 3 ? false : v)));\n      }\n      timer.current = window.setTimeout(() => {\n        set((a) => a.map((v, j) => (j === 3 ? false : v)));\n        note(\"\");\n      }, 1800);\n    } else set((a) => a.map((v, j) => (j === i ? !v : v)));\n  }\n  return (\n    <div className={s.panel}>\n      {types.map((name, i) => (\n        <button\n          type=\"button\"\n          data-invert={i === 4 && values[i]}\n          aria-label={labels[i][+values[i]]}\n          aria-pressed={i === 3 ? undefined : values[i]}\n          key={name}\n          onClick={() => change(i)}\n        >\n          <IconMorph name={name} size={20} state={values[i]} />\n          {names[i][+values[i]]}\n        </button>\n      ))}\n      <span role=\"status\">{message}</span>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/icon-morph/icon-morph.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/icon-morph/icon-morph.module.css",
+      "content": ".panel {\n  width: 100%;\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(44%, 96px), 1fr));\n  gap: 8px;\n}\n.panel button {\n  cursor: pointer;\n  background: var(--ms-free-surface);\n  color: var(--ms-free-foreground);\n  border-radius: 14px;\n  display: grid;\n  justify-items: center;\n  align-content: center;\n  gap: 10px;\n  min-height: 94px;\n  border: 1px solid var(--ms-free-border);\n}\n.panel button:hover {\n  background: var(--ms-free-surface-muted);\n}\n.panel button[data-invert=\"true\"] {\n  background: var(--ms-free-foreground);\n  color: var(--ms-free-surface);\n}\n.panel > span {\n  grid-column: 1/-1;\n  text-align: center;\n  min-height: 20px;\n}\n@container (max-width:380px) {\n  .panel {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n@media (max-width: 520px) {\n  .panel {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

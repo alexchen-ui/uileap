@@ -1,0 +1,218 @@
+.frame {
+  container-type: inline-size;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  color: var(--ms-free-foreground);
+  background: var(--ms-free-surface);
+  border-radius: 20px;
+  padding: 16px;
+  border: 1px solid var(--ms-free-border);
+}
+.header,
+.tab,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.header strong,
+.row strong {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.frame small {
+  display: block;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.tab {
+  background: var(--ms-free-surface-muted);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
+  justify-content: start;
+}
+.tab button,
+.legend button {
+  appearance: none;
+  background: none;
+  border: none;
+  color: inherit;
+  padding: 6px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+}
+.tab button[aria-pressed="true"] {
+  background: var(--ms-free-surface);
+  box-shadow: var(--ms-free-shadow-resting);
+}
+.chart {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  container-type: inline-size;
+  box-sizing: border-box;
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.chart * {
+  box-sizing: border-box;
+}
+.legend {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.legend button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  text-align: left;
+}
+.legend button:hover,
+.legend button[aria-pressed="true"] {
+  background: var(--ms-free-surface-muted);
+}
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+.tip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  top: 0;
+  max-width: 100%;
+  background: var(--ms-free-foreground);
+  color: var(--ms-free-surface);
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: var(--ms-free-shadow-resting);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  overflow-wrap: anywhere;
+}
+.sr {
+  position: absolute;
+  inset: 0 auto auto 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+.chart :focus-visible,
+.frame button:focus-visible {
+  outline: 2px solid var(--ms-free-foreground);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .tab button,
+  .legend button {
+    min-height: 36px;
+  }
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 564px);
+}
+:global(main.fb-preview):has(.frame) {
+  grid-template-columns: minmax(0, 564px);
+}
+.stage {
+  --l: 148px;
+  --r: 96px;
+  position: relative;
+  touch-action: pan-y;
+  padding-top: 32px;
+}
+.stage[data-ranks="false"] {
+  --r: 58px;
+}
+.plot {
+  position: relative;
+  margin-inline: var(--l) var(--r);
+  border-inline: 1px solid var(--ms-free-border);
+  pointer-events: none;
+}
+.series {
+  position: absolute;
+  inset: 0;
+}
+.start,
+.end,
+.leftHead,
+.rightHead {
+  position: absolute;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.leftHead,
+.rightHead {
+  top: -28px;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--ms-free-text-secondary);
+}
+.rightHead {
+  left: 100%;
+}
+.start,
+.end {
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ms-free-foreground);
+  height: 20px;
+}
+.start {
+  right: calc(100% + 8px);
+  max-width: calc(var(--l) - 10px);
+}
+.start span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.end {
+  left: calc(100% + 8px);
+}
+.end span {
+  color: var(--ms-free-text-secondary);
+}
+.stage .tip {
+  width: max-content;
+  left: 0;
+  right: 0;
+  margin: auto;
+  text-align: center;
+  z-index: 3;
+}
+@container (max-width:440px) {
+  .stage {
+    --l: 116px;
+    --r: 80px;
+  }
+  .stage[data-ranks="false"] {
+    --r: 50px;
+  }
+}
+@container (max-width:245px) {
+  .stage {
+    --l: 48cqw;
+    --r: 31cqw;
+  }
+}

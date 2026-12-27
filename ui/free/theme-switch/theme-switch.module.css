@@ -1,0 +1,72 @@
+.toggle[data-tone] {
+  width: fit-content;
+}
+.toggle[data-square] {
+  min-width: 38px;
+  min-height: 38px;
+}
+.content,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.icon,
+.icon > span {
+  display: grid;
+  place-items: center;
+}
+.icon > span {
+  grid-area: 1/1;
+}
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: min(100%, 350px);
+  border-radius: 18px;
+  padding: 34px 4px 16px;
+  box-sizing: border-box;
+  background: var(--ms-free-surface-muted);
+  color: var(--ms-free-foreground);
+}
+.panel[data-mode="dark"] {
+  color-scheme: dark;
+}
+.panel[data-mode="light"] {
+  color-scheme: light;
+}
+.panel[data-mode] {
+  background: Canvas;
+  color: CanvasText;
+  --ms-free-surface: Canvas;
+  --ms-free-surface-muted: color-mix(in srgb, CanvasText 7%, Canvas);
+  --ms-free-foreground: CanvasText;
+  --ms-free-border: color-mix(in srgb, CanvasText 16%, transparent);
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.options {
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.options button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-transform: capitalize;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+}
+.options [aria-pressed="true"] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}

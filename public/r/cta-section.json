@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "cta-section",
+  "type": "registry:component",
+  "title": "UILeap CTA section",
+  "description": "Present a primary action in a centered panel, a split feature or a dismissible banner.",
+  "categories": [
+    "Marketing"
+  ],
+  "docs": "Read https://uileap.dev/components/blocks/cta-section/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "block",
+    "tags": [
+      "Marketing",
+      "cta-section"
+    ],
+    "docs": "https://uileap.dev/components/blocks/cta-section",
+    "markdown": "https://uileap.dev/components/blocks/cta-section/markdown",
+    "whenToUse": "Offer one clear next step at a decision point.",
+    "whenNotToUse": "Keep critical warnings visible instead of using a dismissible promotion.",
+    "keyboard": "Enter — Activate a link or button. Space — Activate a focused button.",
+    "motion": "The setup checklist advances on entry. The banner collapses before notifying its parent. Reduced motion completes instantly.",
+    "accessibility": "A heading labels each section. Demo confirmations are announced politely. Return focus after dismissal.",
+    "performance": "The setup timer is cleaned up when unmounted.",
+    "responsive": "The split visual wraps below the text and actions stack on small containers.",
+    "props": [
+      {
+        "name": "variant",
+        "type": "\"centered\" or \"split\" or \"banner\"",
+        "initial": "centered",
+        "description": "Placement."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "initial": "Sample heading",
+        "description": "Section heading."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "initial": "Sample text",
+        "description": "Supporting sentence."
+      },
+      {
+        "name": "primaryAction",
+        "type": "CtaAction",
+        "initial": "Sample",
+        "description": "Label, href, onClick or confirmedLabel."
+      },
+      {
+        "name": "secondaryAction",
+        "type": "CtaAction or null",
+        "initial": "Sample",
+        "description": "Optional secondary choice."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "initial": "No credit card required",
+        "description": "Centered small print."
+      },
+      {
+        "name": "faces",
+        "type": "string[]",
+        "initial": "[]",
+        "description": "Up to four avatar URLs."
+      },
+      {
+        "name": "points",
+        "type": "string[]",
+        "initial": "Examples",
+        "description": "Split benefits."
+      },
+      {
+        "name": "visual",
+        "type": "ReactNode",
+        "initial": "Checklist",
+        "description": "Replace the setup preview."
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "initial": "—",
+        "description": "Enable closing a banner and notify after exit."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "Additional section class."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/cta-section/cta-section.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/cta-section/cta-section.tsx",
+      "content": "\"use client\";\nimport { useId, useState, useRef, useEffect, type ReactNode } from \"react\";\nimport { motion, useInView, AnimatePresence } from \"motion/react\";\nimport { presets, durations, instant } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport s from \"./cta-section.module.css\";\nexport type CtaAction = {\n  label: string;\n  href?: string;\n  onClick?: () => void;\n  confirmedLabel?: string;\n};\nexport type CtaSectionProps = {\n  variant?: \"centered\" | \"split\" | \"banner\";\n  title?: string;\n  description?: string;\n  primaryAction?: CtaAction;\n  secondaryAction?: CtaAction | null;\n  note?: string;\n  faces?: string[];\n  points?: string[];\n  visual?: ReactNode;\n  onDismiss?: () => void;\n  className?: string;\n};\nconst examples = {\n  centered: [\n    \"Start building in minutes\",\n    \"Try the full workspace with your team for 14 days.\",\n    \"Start free trial\",\n    \"Trial started\",\n    \"Talk to sales\",\n    \"Demo requested\",\n  ],\n  split: [\n    \"One home for your team\",\n    \"Bring projects, feedback and releases together.\",\n    \"Create workspace\",\n    \"Workspace created\",\n    \"Book a demo\",\n    \"Demo requested\",\n  ],\n  banner: [\n    \"Meet the new workspace\",\n    \"Move your projects in a few steps.\",\n    \"See how it works\",\n    \"Opened\",\n  ],\n};\nfunction Action({ item }: { item: CtaAction }) {\n  const [done, set] = useState(false);\n  if (item.href)\n    return (\n      <a href={item.href} onClick={item.onClick}>\n        {item.label}\n      </a>\n    );\n  return (\n    <button\n      type=\"button\"\n      aria-live={item.onClick ? undefined : \"polite\"}\n      onClick={() => (item.onClick ? item.onClick() : set(!done))}\n    >\n      {done ? \"✓ \" + (item.confirmedLabel ?? item.label) : item.label}\n    </button>\n  );\n}\nfunction Setup() {\n  const ref = useRef<HTMLDivElement>(null),\n    seen = useInView(ref, { once: true }),\n    reduce = useReducedMotion();\n  const [step, set] = useState(0);\n  useEffect(() => {\n    if (!seen || reduce) return;\n    const timer = window.setInterval(\n      () =>\n        set((n) => {\n          return Math.min(n + 1, 3);\n        }),\n      durations.swap * 2000,\n    );\n    const stop = window.setTimeout(\n      () => clearInterval(timer),\n      durations.swap * 7000,\n    );\n    return () => {\n      clearInterval(timer);\n      clearTimeout(stop);\n    };\n  }, [seen, reduce]);\n  const n = reduce ? 3 : step;\n  return (\n    <div className={s.setup} ref={ref}>\n      <strong>Studio {n === 3 ? \"· Ready\" : \"\"}</strong>\n      <div\n        role=\"progressbar\"\n        aria-valuenow={n}\n        aria-valuemin={0}\n        aria-valuemax={3}\n        aria-label=\"Workspace setup\"\n        className={s.track}\n      >\n        <motion.div\n          initial={false}\n          animate={{ scaleX: n / 3 }}\n          transition={reduce ? instant : presets.smooth}\n        />\n      </div>\n      {[\"Create workspace\", \"Import projects\", \"Invite teammates\"].map(\n        (label, i) => (\n          <div key={label}>\n            {n > i ? \"✓\" : \"○\"} {label}\n          </div>\n        ),\n      )}\n    </div>\n  );\n}\nexport function CtaSection({\n  variant = \"centered\",\n  title,\n  description,\n  primaryAction,\n  secondaryAction,\n  note = \"No credit card required\",\n  faces = [],\n  points = [\"Unlimited projects\", \"Role-based access\", \"Cancel anytime\"],\n  visual,\n  onDismiss,\n  className = \"\",\n}: CtaSectionProps) {\n  const [closed, set] = useState(false),\n    id = useId(),\n    reduce = useReducedMotion();\n  const [heading, body, first, confirm, second, reply] = examples[variant];\n  const primary = primaryAction ?? { label: first, confirmedLabel: confirm },\n    secondary =\n      secondaryAction === undefined\n        ? { label: second, confirmedLabel: reply }\n        : secondaryAction;\n  const banner = variant === \"banner\",\n    split = variant === \"split\";\n  return (\n    <AnimatePresence initial={false} onExitComplete={onDismiss}>\n      {(!banner || !closed) && (\n        <motion.div\n          key=\"content\"\n          exit={{ height: 0, opacity: 0, overflow: \"hidden\" }}\n          transition={reduce ? instant : presets.smooth}\n        >\n          <section\n            aria-labelledby={id}\n            className={s.root + \" \" + className}\n            data-layout={variant}\n          >\n            <div className={s.main}>\n              <div>\n                <h2 id={id} className={banner ? s.title : s.heading}>\n                  {title ?? heading}\n                </h2>\n                <p className={s.caption}>{description ?? body}</p>\n                {split && points.map((x, i) => <p key={i}>✓　{x}</p>)}\n              </div>\n              <div className={s.actions}>\n                <Action key={variant + primary.label} item={primary} />\n                {!banner && secondary && (\n                  <Action\n                    key={\"second\" + variant + secondary.label}\n                    item={secondary}\n                  />\n                )}\n                {banner && onDismiss && (\n                  <button\n                    type=\"button\"\n                    aria-label=\"Dismiss\"\n                    onClick={() => set(true)}\n                  >\n                    ×\n                  </button>\n                )}\n              </div>\n              {!split && !banner && (\n                <div className={s.caption}>\n                  {faces.slice(0, 4).map((src, i) => (\n                    <img key={i} alt=\"\" width={24} height={24} src={src} />\n                  ))}{\" \"}\n                  {note}\n                </div>\n              )}\n            </div>\n            {split && (visual ?? <Setup />)}\n          </section>\n        </motion.div>\n      )}\n    </AnimatePresence>\n  );\n}\nexport function CtaSectionPreview() {\n  const [mode, set] = useState(0),\n    [closed, close] = useState(false),\n    ref = useRef<HTMLDivElement>(null),\n    reduce = useReducedMotion();\n  return (\n    <div className={s.frame} ref={ref}>\n      <div className={s.tabs}>\n        {[\"Centered\", \"Split\", \"Banner\"].map((x, i) => (\n          <button\n            type=\"button\"\n            key={x}\n            aria-pressed={i === mode}\n            onClick={() => {\n              set(i);\n              close(false);\n            }}\n          >\n            {x}\n          </button>\n        ))}\n      </div>\n      <AnimatePresence mode=\"wait\" initial={false}>\n        <motion.div\n          key={mode}\n          initial={{ opacity: 0, y: reduce ? 0 : 6 }}\n          animate={{ opacity: 1, y: 0 }}\n          exit={{ opacity: 0 }}\n          transition={reduce ? instant : presets.snappy}\n        >\n          {closed ? (\n            <button\n              autoFocus\n              type=\"button\"\n              onClick={() => {\n                close(false);\n                ref.current\n                  ?.querySelector<HTMLButtonElement>(\"[aria-pressed=true]\")\n                  ?.focus();\n              }}\n            >\n              Show the banner again\n            </button>\n          ) : (\n            <CtaSection\n              variant={mode === 2 ? \"banner\" : mode ? \"split\" : \"centered\"}\n              onDismiss={() => close(true)}\n            />\n          )}\n        </motion.div>\n      </AnimatePresence>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/foundation.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/foundation.css",
+      "content": ":root {\n  --ms-free-font-body: var(\n    --ms-font-body,\n    \"Inter Variable\",\n    Inter,\n    system-ui,\n    sans-serif\n  );\n  --ms-free-text-base: var(--ms-text-base, 14px);\n  --ms-free-leading-body: var(--ms-leading-body, 1.45);\n  --ms-free-tracking-body: var(--ms-tracking-label, -0.005em);\n  --ms-free-foreground: var(--ms-foreground, #111);\n  --ms-free-text-secondary: var(--ms-text-secondary, #575757);\n  --ms-free-text-muted: var(--ms-text-muted, #707070);\n  --ms-free-border: var(--ms-border, #e5e5e5);\n  --ms-free-surface: var(--ms-surface, white);\n  --ms-free-surface-muted: var(--ms-surface-muted, #f6f6f6);\n  --ms-free-shadow-resting: 0 1px 3px #0000000a;\n  --studio-fill: #000;\n  --studio-on: #fff;\n  --studio-small: 32px;\n  --studio-normal: 38px;\n  --studio-large: 44px;\n  --studio-round: 14px;\n  --studio-depth: 0 1px 4px #0001, 0 12px 32px #0001;\n}\n:root[data-theme=\"dark\"] {\n  --ms-free-foreground: #fafafa;\n  --ms-free-text-secondary: #ccc;\n  --ms-free-text-muted: #aaa;\n  --ms-free-border: #393939;\n  --ms-free-surface: #191919;\n  --ms-free-surface-muted: #222;\n  --studio-fill: white;\n  --studio-on: black;\n}\n:root[data-ms-accent]:not([data-ms-accent=\"neutral\"]) {\n  --studio-fill: var(--ms-accent, currentColor);\n  --studio-on: var(--ms-accent-foreground, white);\n}\n[data-ms-density=\"comfortable\"] {\n  --studio-small: 36px;\n  --studio-normal: 44px;\n  --studio-large: 50px;\n  --studio-round: 18px;\n}\n.ms-format {\n  box-sizing: border-box;\n  color: var(--ms-free-foreground);\n  -webkit-tap-highlight-color: transparent;\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n}\n.ms-format * {\n  box-sizing: border-box;\n}\n.ms-format:is(button, a),\n.ms-format :is(button, a) {\n  touch-action: manipulation;\n  cursor: pointer;\n}\n.ms-format:focus-visible,\n.ms-format :focus-visible {\n  outline: 2px solid var(--studio-fill);\n  outline-offset: 2px;\n}\n.ms-format:disabled,\n.ms-format :disabled {\n  opacity: 0.48;\n  cursor: not-allowed;\n}\n@media (prefers-reduced-motion: reduce) {\n  .ms-format,\n  .ms-format *,\n  .ms-format::before,\n  .ms-format *::before {\n    transition-duration: 0s !important;\n    animation: none !important;\n  }\n}\n\n/* Component type roles. Generated by scripts/type-roles.mjs */\n:root {\n  --ms-type-action: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-action-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-label: var(--ms-weight-medium, 500) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-label-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-control: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-control-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-field: var(--ms-weight-regular, 400) var(--ms-text-sm, 13px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-stat: var(--ms-weight-medium, 500) var(--ms-text-4xl, 36px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-stat-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-metric: var(--ms-weight-medium, 500) var(--ms-text-2xl, 22px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-metric-tracking: var(--ms-tracking-heading, -0.025em);\n  --ms-type-amount: var(--ms-weight-medium, 500) var(--ms-text-3xl, 28px)/var(--ms-leading-display, 1.1) var(--ms-font-display, \"Geist Variable\", Geist, system-ui, sans-serif);\n  --ms-type-amount-tracking: var(--ms-tracking-amount, -0.055em);\n  --ms-type-option: var(--ms-weight-medium, 500) var(--ms-text-xs, 12px)/var(--ms-leading-tight, 1) var(--ms-free-font-body);\n  --ms-type-option-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-free-font-body);\n  --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);\n  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-free-font-body);\n  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);\n  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);\n  --ms-type-code-tracking: normal;\n}\n"
+    },
+    {
+      "path": "ui/free/cta-section/cta-section.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/cta-section/cta-section.module.css",
+      "content": ".root {\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n  color: var(--ms-free-foreground);\n  width: 100%;\n  min-width: 0;\n  box-sizing: border-box;\n  overflow-wrap: anywhere;\n}\n.caption {\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n  color: var(--ms-free-text-secondary);\n}\n.title {\n  font: var(--ms-type-action);\n  letter-spacing: var(--ms-type-action-tracking);\n  margin: 0;\n}\n:global(.ul-sample):has(> .frame) {\n  width: min(100%, 620px);\n}\n.frame {\n  width: 100%;\n  min-width: 0;\n}\n.heading {\n  font: var(--ms-type-metric);\n  letter-spacing: var(--ms-type-metric-tracking);\n  margin: 0;\n  text-wrap: balance;\n}\n.root {\n  background: var(--ms-free-surface);\n  border: 1px solid var(--ms-free-border);\n  border-radius: 18px;\n  container-type: inline-size;\n  padding: clamp(16px, 4vw, 32px);\n  text-align: center;\n}\n.main {\n  display: grid;\n  align-content: center;\n  gap: 20px;\n}\n.main p {\n  margin: 8px 0 0;\n}\n.main img {\n  vertical-align: middle;\n  border-radius: 50%;\n  margin-inline-end: -4px;\n  object-fit: cover;\n}\n.main img:last-child {\n  margin-right: 6px;\n}\n.frame {\n  text-align: center;\n  color: var(--ms-free-foreground);\n}\n.tabs,\n.actions {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n.tabs {\n  margin-bottom: 12px;\n}\n.frame button,\n.actions button,\n.actions a {\n  cursor: pointer;\n  box-sizing: border-box;\n  padding: 10px 14px;\n  min-height: 42px;\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 12px;\n  font: inherit;\n  color: inherit;\n  background: transparent;\n  border: 0;\n  text-decoration: none;\n}\n.frame button:hover,\n.tabs button[aria-pressed=\"true\"],\n.actions button:hover,\n.actions a:hover {\n  background: var(--ms-free-surface-muted);\n}\n.root .actions > :first-child {\n  background: var(--studio-fill);\n  color: var(--studio-on);\n}\n.root .actions > :first-child:hover {\n  opacity: 0.85;\n}\n.root[data-layout=\"split\"] {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));\n  align-items: center;\n  gap: 20px;\n  text-align: start;\n}\n.root[data-layout=\"split\"] .actions {\n  justify-content: flex-start;\n}\n.setup {\n  display: grid;\n  gap: 14px;\n  background: var(--ms-free-surface-muted);\n  padding: 18px;\n  border-radius: 14px;\n}\n.track {\n  background: var(--ms-free-border);\n  border-radius: 8px;\n  overflow: hidden;\n  height: 4px;\n}\n.track > div {\n  height: 100%;\n  background: var(--studio-fill);\n  transform-origin: left;\n}\n.root[data-layout=\"banner\"] .main {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  text-align: start;\n  flex-wrap: wrap;\n}\n@container (max-width:430px) {\n  .actions {\n    width: 100%;\n  }\n  .actions > * {\n    flex: 1 0 100%;\n  }\n  .actions:has([aria-label=\"Dismiss\"]) > * {\n    flex: 1 1 auto;\n  }\n  .actions [aria-label=\"Dismiss\"] {\n    flex: 0 0 42px;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

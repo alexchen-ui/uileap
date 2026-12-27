@@ -1,0 +1,151 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.heading {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+  margin: 0;
+  text-wrap: balance;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  container-type: inline-size;
+  padding: clamp(16px, 4vw, 32px);
+  text-align: center;
+}
+.main {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+}
+.main p {
+  margin: 8px 0 0;
+}
+.main img {
+  vertical-align: middle;
+  border-radius: 50%;
+  margin-inline-end: -4px;
+  object-fit: cover;
+}
+.main img:last-child {
+  margin-right: 6px;
+}
+.frame {
+  text-align: center;
+  color: var(--ms-free-foreground);
+}
+.tabs,
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tabs {
+  margin-bottom: 12px;
+}
+.frame button,
+.actions button,
+.actions a {
+  cursor: pointer;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  min-height: 42px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+}
+.frame button:hover,
+.tabs button[aria-pressed="true"],
+.actions button:hover,
+.actions a:hover {
+  background: var(--ms-free-surface-muted);
+}
+.root .actions > :first-child {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+}
+.root .actions > :first-child:hover {
+  opacity: 0.85;
+}
+.root[data-layout="split"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: center;
+  gap: 20px;
+  text-align: start;
+}
+.root[data-layout="split"] .actions {
+  justify-content: flex-start;
+}
+.setup {
+  display: grid;
+  gap: 14px;
+  background: var(--ms-free-surface-muted);
+  padding: 18px;
+  border-radius: 14px;
+}
+.track {
+  background: var(--ms-free-border);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 4px;
+}
+.track > div {
+  height: 100%;
+  background: var(--studio-fill);
+  transform-origin: left;
+}
+.root[data-layout="banner"] .main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  flex-wrap: wrap;
+}
+@container (max-width:430px) {
+  .actions {
+    width: 100%;
+  }
+  .actions > * {
+    flex: 1 0 100%;
+  }
+  .actions:has([aria-label="Dismiss"]) > * {
+    flex: 1 1 auto;
+  }
+  .actions [aria-label="Dismiss"] {
+    flex: 0 0 42px;
+  }
+}

@@ -1,5 +1,11 @@
 /* UILeap site and showcase defaults */
 :root {
+  --ms-type-code-tracking: normal;
+  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);
+  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);
+  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-font-body, "Inter Variable", Inter, system-ui, sans-serif);
+  --ms-type-body-tracking: var(--ms-tracking-label, -0.005em);
+  --ms-type-body: var(--ms-weight-regular, 400) var(--ms-text-base, 14px)/var(--ms-leading-prose, 1.6) var(--ms-font-body, "Inter Variable", Inter, system-ui, sans-serif);
   --ms-font-body: "Inter Variable", Inter, system-ui, sans-serif;
   --ms-font-display: "Geist Variable", var(--ms-font-body);
   --ms-leading-body: 1.45;
@@ -211,4 +217,10 @@
   --ms-type-field-tracking: var(--ms-tracking-label, -0.005em);
   --ms-type-caption: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-body, 1.45) var(--ms-font-body, "Inter Variable", Inter, system-ui, sans-serif);
   --ms-type-caption-tracking: var(--ms-tracking-label, -0.005em);
+  --ms-type-body: var(--ms-weight-regular, 400) var(--ms-text-base, 14px)/var(--ms-leading-prose, 1.6) var(--ms-font-body, "Inter Variable", Inter, system-ui, sans-serif);
+  --ms-type-body-tracking: var(--ms-tracking-label, -0.005em);
+  --ms-type-heading: var(--ms-weight-medium, 500) var(--ms-text-lead, 15px)/var(--ms-leading-caption, 1.35) var(--ms-font-body, "Inter Variable", Inter, system-ui, sans-serif);
+  --ms-type-heading-tracking: var(--ms-tracking-section, -0.02em);
+  --ms-type-code: var(--ms-weight-regular, 400) var(--ms-text-xs, 12px)/var(--ms-leading-prose, 1.6) var(--font-code, ui-monospace, monospace);
+  --ms-type-code-tracking: normal;
 }

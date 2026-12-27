@@ -77,3 +77,10 @@ export function reveal(position: number, reduced: boolean | null, open = true) {
       : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },
   };
 }
+
+
+// Card orientation settles before the slower traveling light.
+export const foilMotion = {
+  tilt: { type: "spring" as const, stiffness: 160, damping: 22, mass: 0.7 },
+  light: { type: "spring" as const, stiffness: 120, damping: 22 },
+};

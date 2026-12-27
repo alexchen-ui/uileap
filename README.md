@@ -39,6 +39,16 @@ Each install link points to the live registry. For this exact release use the [l
 | --- | --- | --- |
 | [Button](https://uileap.dev/components/button) | A pressable React button with a spring release and a loading indicator that keeps keyboard focus. | [button](https://uileap.dev/r/button.json) |
 | [Action button](https://uileap.dev/components/action-button) | A React action button that shows progress, confirms success and permits retry after an error. | [action-button](https://uileap.dev/r/action-button.json) |
+| [Signature pad](https://uileap.dev/components/signature-pad) | Draw, replay and export a signature with pressure-sensitive ink. | [signature-pad](https://uileap.dev/r/signature-pad.json) |
+| [Hold to confirm](https://uileap.dev/components/hold-to-confirm) | Hold a button to commit a deliberate action. | [hold-to-confirm](https://uileap.dev/r/hold-to-confirm.json) |
+| [Icon morph](https://uileap.dev/components/icon-morph) | Switch between paired SVG icons without replacing the control. | [icon-morph](https://uileap.dev/r/icon-morph.json) |
+| [Theme switcher](https://uileap.dev/components/theme-switch) | Toggle light and dark themes with a reversible sun and moon transition. | [theme-switch](https://uileap.dev/r/theme-switch.json) |
+| [Slot text](https://uileap.dev/components/slot-text) | Roll a changing value into place one character at a time. | [slot-text](https://uileap.dev/r/slot-text.json) |
+| [Text morph](https://uileap.dev/components/text-morph) | Move shared characters between successive labels. | [text-morph](https://uileap.dev/r/text-morph.json) |
+| [In-view title](https://uileap.dev/components/in-view-title) | Reveal a heading as it enters the viewport. | [in-view-title](https://uileap.dev/r/in-view-title.json) |
+| [Text reveal](https://uileap.dev/components/text-reveal) | Reveal a short title word by word with a soft upward entrance. | [text-reveal](https://uileap.dev/r/text-reveal.json) |
+| [Wave text](https://uileap.dev/components/wave-text) | Animate a headline outward from a letter with three kinds of motion. | [wave-text](https://uileap.dev/r/wave-text.json) |
+| [Text shimmer](https://uileap.dev/components/text-shimmer) | Sweep light through a short status label until a task finishes. | [text-shimmer](https://uileap.dev/r/text-shimmer.json) |
 | [Button group](https://uileap.dev/components/button-group) | Group related React buttons in a horizontal or vertical toolbar with a moving highlight and optional menu. | [button-group](https://uileap.dev/r/button-group.json) |
 | [Switch](https://uileap.dev/components/switch) | An accessible React switch with a sliding thumb for settings that take effect immediately. | [switch](https://uileap.dev/r/switch.json) |
 | [Checkbox](https://uileap.dev/components/checkbox) | A React checkbox with a text label, supporting description and animated mixed state for group selection. | [checkbox](https://uileap.dev/r/checkbox.json) |
@@ -93,7 +103,84 @@ Each install link points to the live registry. For this exact release use the [l
 | [Expandable text](https://uileap.dev/components/expandable-text) | Preview a long passage in limited space. | [expandable-text](https://uileap.dev/r/expandable-text.json) |
 | [Expanding search](https://uileap.dev/components/expanding-search) | Find a project without a permanent search field. | [expanding-search](https://uileap.dev/r/expanding-search.json) |
 | [Floating button group](https://uileap.dev/components/floating-button-group) | Switch tools without leaving the canvas. | [floating-button-group](https://uileap.dev/r/floating-button-group.json) |
+| [Waffle chart](https://uileap.dev/components/waffle-chart) | Show shares as countable units in a grid. | [waffle-chart](https://uileap.dev/r/waffle-chart.json) |
+| [Slope chart](https://uileap.dev/components/slope-chart) | Follow a change in value and rank across two periods. | [slope-chart](https://uileap.dev/r/slope-chart.json) |
+| [Treemap](https://uileap.dev/components/treemap) | Explore nested totals by drilling into a treemap. | [treemap](https://uileap.dev/r/treemap.json) |
+| [Ridgeline](https://uileap.dev/components/ridgeline) | Compare smoothed distributions on a shared axis. | [ridgeline](https://uileap.dev/r/ridgeline.json) |
+| [Streamgraph](https://uileap.dev/components/streamgraph) | Track how several categories change together over time. | [streamgraph](https://uileap.dev/r/streamgraph.json) |
+| [Ruler slider](https://uileap.dev/components/ruler-slider) | Scrub a numbered tape under a fixed needle. | [ruler-slider](https://uileap.dev/r/ruler-slider.json) |
+| [Range histogram slider](https://uileap.dev/components/range-histogram-slider) | Filter a distribution with two independently adjustable handles. | [range-histogram-slider](https://uileap.dev/r/range-histogram-slider.json) |
+| [Resizable panels](https://uileap.dev/components/resizable-panels) | Divide a workspace into resizable panes with keyboard and pointer controls. | [resizable-panels](https://uileap.dev/r/resizable-panels.json) |
+| [JSON viewer](https://uileap.dev/components/json-viewer) | Explore nested JSON, find a value and copy its path. | [json-viewer](https://uileap.dev/r/json-viewer.json) |
+| [Phone input](https://uileap.dev/components/phone-input) | Choose a calling code, format local digits and submit an international number. | [phone-input](https://uileap.dev/r/phone-input.json) |
+| [Cookie consent](https://uileap.dev/components/cookie-consent) | Ask about optional cookies and let visitors revisit their choices. | [cookie-consent](https://uileap.dev/r/cookie-consent.json) |
+| [User menu](https://uileap.dev/components/user-menu) | Open an account menu from an avatar with theme and presence controls. | [user-menu](https://uileap.dev/r/user-menu.json) |
+| [Toast stack](https://uileap.dev/components/toast-stack) | Queue transient notifications and update a task in place. | [toast-stack](https://uileap.dev/r/toast-stack.json) |
+| [Swipe actions](https://uileap.dev/components/swipe-actions) | Reveal inbox actions with a horizontal swipe or a keyboard menu. | [swipe-actions](https://uileap.dev/r/swipe-actions.json) |
+| [Morph select](https://uileap.dev/components/morph-select) | Expand a compact selection into a grouped list with optional search. | [morph-select](https://uileap.dev/r/morph-select.json) |
+| [Logo marquee](https://uileap.dev/components/blocks/logo-marquee) | Loop integration marks with a pause control and a static reduced motion layout. | [logo-marquee](https://uileap.dev/r/logo-marquee.json) |
+| [FAQ section](https://uileap.dev/components/blocks/faq-section) | Answer questions with an accordion, category navigation or full text search. | [faq-section](https://uileap.dev/r/faq-section.json) |
+| [Stats band](https://uileap.dev/components/blocks/stats-band) | Count up to a set of metrics with contextual notes and small charts. | [stats-band](https://uileap.dev/r/stats-band.json) |
+| [CTA section](https://uileap.dev/components/blocks/cta-section) | Present a primary action in a centered panel, a split feature or a dismissible banner. | [cta-section](https://uileap.dev/r/cta-section.json) |
+| [Page header](https://uileap.dev/components/blocks/page-header) | Keep project actions and tabs within reach as the project summary folds on scroll. | [page-header](https://uileap.dev/r/page-header.json) |
+| [Site footer](https://uileap.dev/components/blocks/site-footer) | Combine site navigation, a newsletter and service status in a responsive footer. | [site-footer](https://uileap.dev/r/site-footer.json) |
+| [Contact section](https://uileap.dev/components/blocks/contact-section) | Collect a message, offer contact channels or show office hours in local time. | [contact-section](https://uileap.dev/r/contact-section.json) |
+| [Sign up form](https://uileap.dev/components/blocks/signup-form) | Create an account with a provider or a validated form and optional product updates. | [signup-form](https://uileap.dev/r/signup-form.json) |
+| [Comparison table](https://uileap.dev/components/blocks/comparison-table) | Compare products by feature group and hide identical rows. | [comparison-table](https://uileap.dev/r/comparison-table.json) |
+| [Empty states](https://uileap.dev/components/blocks/empty-states) | Recover from empty searches, lost connections, an empty inbox and missing pages. | [empty-states](https://uileap.dev/r/empty-states.json) |
+| [Plan comparison](https://uileap.dev/components/blocks/plan-comparison) | Compare two plans using the same billing period and feature set. | [plan-comparison](https://uileap.dev/r/plan-comparison.json) |
+| [Command palette](https://uileap.dev/components/blocks/command-palette) | Find grouped commands by multiple words and run the active result. | [command-palette](https://uileap.dev/r/command-palette.json) |
+| [Notification center](https://uileap.dev/components/blocks/notification-center) | Review updates, change read state and clear completed notifications. | [notification-center](https://uileap.dev/r/notification-center.json) |
+| [Centered login](https://uileap.dev/components/blocks/login-centered) | Offer a centered passwordless sign-in demo with code entry and provider choices. | [login-centered](https://uileap.dev/r/login-centered.json) |
+| [Mention input](https://uileap.dev/components/mention-input) | Tag people and channels in a text update while storing stable IDs. | [mention-input](https://uileap.dev/r/mention-input.json) |
+| [Rich text editor](https://uileap.dev/components/rich-text-editor) | Edit short release notes and inspect Markdown or HTML beside the draft. | [rich-text-editor](https://uileap.dev/r/rich-text-editor.json) |
+| [Line chart](https://uileap.dev/components/line-chart) | Compare time series with a toggleable legend and keyboard scrubbing. | [line-chart](https://uileap.dev/r/line-chart.json) |
+| [Sortable data table](https://uileap.dev/components/sortable-data-table) | Sort and select records without losing row identity when the order changes. | [sortable-data-table](https://uileap.dev/r/sortable-data-table.json) |
+| [Tree table](https://uileap.dev/components/tree-table) | Explore resource costs in a tree with sibling sorting and leaf totals. | [tree-table](https://uileap.dev/r/tree-table.json) |
+| [Newsletter signup](https://uileap.dev/components/blocks/newsletter-signup) | Collect newsletter subscriptions with a preview of the next edition. | [newsletter-signup](https://uileap.dev/r/newsletter-signup.json) |
+| [Comment thread](https://uileap.dev/components/comment-thread) | Review threaded feedback with replies, reactions and resolution. | [comment-thread](https://uileap.dev/r/comment-thread.json) |
+| [File upload](https://uileap.dev/components/blocks/file-upload) | Queue uploads with per-file progress, cancellation, validation and retry. | [file-upload](https://uileap.dev/r/file-upload.json) |
+| [Changelog feed](https://uileap.dev/components/blocks/changelog-feed) | Browse dated releases by change type, month and version. | [changelog-feed](https://uileap.dev/r/changelog-feed.json) |
+| [Sign in](https://uileap.dev/components/blocks/sign-in) | Demonstrate email-first sign-in with editable addresses, verification and provider choices. | [sign-in](https://uileap.dev/r/sign-in.json) |
+| [Site header](https://uileap.dev/components/blocks/site-header) | Navigate a responsive site with grouped links and a compact mobile menu. | [site-header](https://uileap.dev/r/site-header.json) |
+| [Hero section](https://uileap.dev/components/blocks/hero-section) | Present a product promise and primary action above a working preview. | [hero-section](https://uileap.dev/r/hero-section.json) |
+| [Blog grid](https://uileap.dev/components/blocks/blog-grid) | Filter a journal and return from a story without losing the current page. | [blog-grid](https://uileap.dev/r/blog-grid.json) |
+| [Split button](https://uileap.dev/components/split-button) | Pair a primary button with a menu of related actions. | [split-button](https://uileap.dev/r/split-button.json) |
+| [Hover card](https://uileap.dev/components/hover-card) | Preview a profile or reference on hover, focus or tap. | [hover-card](https://uileap.dev/r/hover-card.json) |
+| [Tree view](https://uileap.dev/components/tree-view) | Browse nested folders and choose a file with the keyboard or pointer. | [tree-view](https://uileap.dev/r/tree-view.json) |
+| [Reorderable list](https://uileap.dev/components/reorderable-list) | Reorder a short list using drag handles or the keyboard. | [reorderable-list](https://uileap.dev/r/reorderable-list.json) |
+| [Context menu](https://uileap.dev/components/context-menu) | Open a menu at the pointer or below a keyboard or touch target. | [context-menu](https://uileap.dev/r/context-menu.json) |
 | [Gauge](https://uileap.dev/components/gauge) | Compare usage with a fixed capacity. | [gauge](https://uileap.dev/r/gauge.json) |
+| [Number field](https://uileap.dev/components/number-field) | Adjust a bounded quantity in single steps. | [number-field](https://uileap.dev/r/number-field.json) |
+| [Money input](https://uileap.dev/components/money-input) | Enter a price with currency-specific precision. | [money-input](https://uileap.dev/r/money-input.json) |
+| [Scrub input](https://uileap.dev/components/scrub-input) | Fine-tune a numeric setting without leaving the canvas. | [scrub-input](https://uileap.dev/r/scrub-input.json) |
+| [Tag input](https://uileap.dev/components/tag-input) | Turn free text into removable, distinct tags. | [tag-input](https://uileap.dev/r/tag-input.json) |
+| [Shortcut recorder](https://uileap.dev/components/shortcut-recorder) | Capture a keyboard shortcut in settings. | [shortcut-recorder](https://uileap.dev/r/shortcut-recorder.json) |
+| [Time picker](https://uileap.dev/components/time-picker) | Choose a local time in hours and minutes. | [time-picker](https://uileap.dev/r/time-picker.json) |
+| [Password field](https://uileap.dev/components/password-field) | Check a password before submitting a form. | [password-field](https://uileap.dev/r/password-field.json) |
+| [Password strength](https://uileap.dev/components/password-strength) | Show which password requirements are met as users type. | [password-strength](https://uileap.dev/r/password-strength.json) |
+| [Search field](https://uileap.dev/components/search-field) | Filter a local list while typing. | [search-field](https://uileap.dev/r/search-field.json) |
+| [Inline edit](https://uileap.dev/components/inline-edit) | Rename an item without leaving its context. | [inline-edit](https://uileap.dev/r/inline-edit.json) |
+| [Form field](https://uileap.dev/components/form-field) | Pair a text field with a persistent label and inline error. | [form-field](https://uileap.dev/r/form-field.json) |
+| [Radio cards](https://uileap.dev/components/radio-cards) | Compare mutually exclusive choices with supporting details. | [radio-cards](https://uileap.dev/r/radio-cards.json) |
+| [Segmented control](https://uileap.dev/components/segmented-control) | Switch between related views in place. | [segmented-control](https://uileap.dev/r/segmented-control.json) |
+| [Rating](https://uileap.dev/components/rating) | Collect one score on a five-point scale. | [rating](https://uileap.dev/r/rating.json) |
+| [Toggle group](https://uileap.dev/components/toggle-group) | Combine independent formatting controls. | [toggle-group](https://uileap.dev/r/toggle-group.json) |
+| [Pagination](https://uileap.dev/components/pagination) | Browse one page of results at a time. | [pagination](https://uileap.dev/r/pagination.json) |
+| [Kbd](https://uileap.dev/components/kbd) | Display a shortcut next to its command. | [kbd](https://uileap.dev/r/kbd.json) |
+| [Status dot](https://uileap.dev/components/status-dot) | Display presence with a text label and distinct shape. | [status-dot](https://uileap.dev/r/status-dot.json) |
+| [Skeleton](https://uileap.dev/components/skeleton) | Replace a short content preview during loading. | [skeleton](https://uileap.dev/r/skeleton.json) |
+| [Stepper](https://uileap.dev/components/stepper) | Navigate a short ordered workflow. | [stepper](https://uileap.dev/r/stepper.json) |
+| [Usage meter](https://uileap.dev/components/usage-meter) | Compare consumption with a fixed allowance. | [usage-meter](https://uileap.dev/r/usage-meter.json) |
+| [Onboarding checklist](https://uileap.dev/components/onboarding-checklist) | Track several reversible setup tasks. | [onboarding-checklist](https://uileap.dev/r/onboarding-checklist.json) |
+| [Multi-select](https://uileap.dev/components/multi-select) | Choose several items from a searchable list. | [multi-select](https://uileap.dev/r/multi-select.json) |
+| [Scroll area](https://uileap.dev/components/scroll-area) | Constrain a long list within an inspector. | [scroll-area](https://uileap.dev/r/scroll-area.json) |
+| [Metric card](https://uileap.dev/components/metric-card) | Compare a metric with its previous period. | [metric-card](https://uileap.dev/r/metric-card.json) |
+| [Reactions](https://uileap.dev/components/reactions) | Add lightweight feedback to a message. | [reactions](https://uileap.dev/r/reactions.json) |
+| [Timeline](https://uileap.dev/components/timeline) | Read recent events in chronological context. | [timeline](https://uileap.dev/r/timeline.json) |
+| [Image compare](https://uileap.dev/components/image-compare) | Compare two images using a shared frame. | [image-compare](https://uileap.dev/r/image-compare.json) |
+| [OTP input](https://uileap.dev/components/blocks/otp-input) | Collect a numeric one-time code with native autofill. | [otp-input](https://uileap.dev/r/otp-input.json) |
+| [Sparkline](https://uileap.dev/components/sparkline) | Show the shape of a short numeric series. | [sparkline](https://uileap.dev/r/sparkline.json) |
 
 ## Expo
 

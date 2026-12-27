@@ -1,0 +1,101 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-shimmer",
+  "type": "registry:component",
+  "title": "UILeap Text shimmer",
+  "description": "Sweep light through a short status label until a task finishes.",
+  "categories": [
+    "Typography"
+  ],
+  "docs": "Read https://uileap.dev/components/text-shimmer/markdown before integration.",
+  "meta": {
+    "tier": "free",
+    "kind": "component",
+    "tags": [
+      "Typography",
+      "text-shimmer"
+    ],
+    "docs": "https://uileap.dev/components/text-shimmer",
+    "markdown": "https://uileap.dev/components/text-shimmer/markdown",
+    "whenToUse": "Show an indeterminate task in progress.",
+    "whenNotToUse": "Use a progress bar for a known percentage.",
+    "keyboard": "Enter / Space — Finish or restart the demo. The text itself does not receive focus.",
+    "motion": "Light travels left to right. New labels rise and fade. Reduced motion keeps the fade only.",
+    "accessibility": "The label exposes aria-busy. Place it in a polite live region for completion announcements.",
+    "performance": "The sweep pauses outside the viewport and on hidden pages.",
+    "responsive": "Keep the label short. Overflow is clipped at the available width.",
+    "props": [
+      {
+        "name": "children",
+        "type": "string",
+        "initial": "Required",
+        "description": "Short status label."
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "initial": "true",
+        "description": "Run while the operation is pending."
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "initial": "1.8",
+        "description": "Travel time in seconds before the pause."
+      },
+      {
+        "name": "as",
+        "type": "span | p | div | h2 | h3 | h4",
+        "initial": "span",
+        "description": "Outer element."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "initial": "—",
+        "description": "Outer styles."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "initial": "—",
+        "description": "Outer identifier."
+      }
+    ]
+  },
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "ui/free/text-shimmer/text-shimmer.tsx",
+      "type": "registry:component",
+      "target": "@components/uileap/free/text-shimmer/text-shimmer.tsx",
+      "content": "\"use client\";\nimport { useEffect, useRef, useState } from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { durations, presets, instant } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport styles from \"./text-shimmer.module.css\";\nexport type TextShimmerProps = {\n  children: string;\n  active?: boolean;\n  duration?: number;\n  as?: \"span\" | \"p\" | \"div\" | \"h2\" | \"h3\" | \"h4\";\n  id?: string;\n  className?: string;\n};\nexport function TextShimmer({\n  children,\n  active = true,\n  duration = 1.8,\n  as: Tag = \"span\",\n  id,\n  className,\n}: TextShimmerProps) {\n  const ref = useRef<HTMLSpanElement>(null),\n    reduced = useReducedMotion();\n  const [visible, view] = useState(false);\n  useEffect(() => {\n    const el = ref.current!;\n    let near = false;\n    const sync = () => view(near && !document.hidden);\n    const observer = new IntersectionObserver(\n      ([entry]) => {\n        near = entry.isIntersecting;\n        sync();\n      },\n      { rootMargin: \"64px\" },\n    );\n    observer.observe(el);\n    document.addEventListener(\"visibilitychange\", sync);\n    return () => {\n      observer.disconnect();\n      document.removeEventListener(\"visibilitychange\", sync);\n    };\n  }, []);\n  return (\n    <Tag className={className} id={id} aria-busy={active}>\n      <motion.span\n        className={styles.line}\n        ref={ref}\n        layout={reduced ? false : \"size\"}\n        transition={reduced ? instant : presets.morph}\n        data-busy={active}\n        data-moving={active && visible && !reduced}\n      >\n        <AnimatePresence initial={false} mode=\"popLayout\">\n          <motion.span\n            key={children}\n            className={styles.word}\n            initial={{\n              opacity: 0,\n              y: reduced ? 0 : 6,\n              filter: reduced ? \"none\" : \"blur(3px)\",\n            }}\n            animate={{\n              opacity: 1,\n              y: 0,\n              filter: reduced ? \"none\" : \"blur(0px)\",\n            }}\n            exit={{ opacity: 0, y: reduced ? 0 : -5 }}\n            transition={{ duration: durations.fast }}\n          >\n            {children}\n            <span\n              aria-hidden\n              className={styles.light}\n              style={{\n                animationDuration:\n                  (Number.isFinite(duration) && duration > 0 ? duration : 1.8) *\n                    1.32 +\n                  \"s\",\n              }}\n            >\n              {children}\n            </span>\n          </motion.span>\n        </AnimatePresence>\n      </motion.span>\n    </Tag>\n  );\n}\n"
+    },
+    {
+      "path": "ui/motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/motion.ts",
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+    },
+    {
+      "path": "ui/use-reduced-motion.ts",
+      "type": "registry:lib",
+      "target": "@components/uileap/use-reduced-motion.ts",
+      "content": "import { useSyncExternalStore } from \"react\";\n\nconst motionQuery = \"(prefers-reduced-motion: reduce)\";\nfunction subscribeMotion(update: () => void) {\n  const media = window.matchMedia(motionQuery);\n  media.addEventListener(\"change\", update);\n  return () => media.removeEventListener(\"change\", update);\n}\nexport function useReducedMotion() {\n  return useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionQuery).matches,\n    () => false,\n  );\n}\n\n"
+    },
+    {
+      "path": "ui/free/text-shimmer/text-shimmer.module.css",
+      "type": "registry:file",
+      "target": "@components/uileap/free/text-shimmer/text-shimmer.module.css",
+      "content": ".line {\n  display: inline-grid;\n  position: relative;\n  vertical-align: bottom;\n  max-width: 100%;\n  overflow: hidden;\n}\n.word {\n  grid-area: 1/1;\n  position: relative;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  isolation: isolate;\n}\n.light {\n  position: absolute;\n  inset: 0;\n  mask: linear-gradient(\n      90deg,\n      transparent,\n      currentColor 48%,\n      currentColor 52%,\n      transparent\n    )\n    no-repeat;\n  mask-size: 4.4em 100%;\n  animation: scan linear infinite paused;\n  opacity: 0;\n  pointer-events: none;\n  transition: opacity var(--ms-duration-snappy, 160ms);\n}\n.line[data-busy=\"true\"] .word {\n  color: color-mix(in srgb, currentColor 62%, transparent);\n}\n.line[data-busy=\"true\"] .light {\n  opacity: 1;\n}\n.line[data-moving=\"true\"] .light {\n  animation-play-state: running;\n}\n@keyframes scan {\n  0% {\n    mask-position: -4.4em 0;\n  }\n  76%,\n  100% {\n    mask-position: calc(100% + 4.4em) 0;\n  }\n}\n@media (prefers-reduced-motion: reduce), (forced-colors: active) {\n  .line[data-busy=\"true\"] .word {\n    color: inherit;\n  }\n  .light {\n    display: none;\n  }\n}\n"
+    },
+    {
+      "path": "ui/LICENSE.txt",
+      "type": "registry:file",
+      "target": "@components/uileap/LICENSE.txt",
+      "content": "MIT License\n\nCopyright (c) 2026 Swayno LLC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
+    }
+  ]
+}

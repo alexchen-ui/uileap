@@ -1,0 +1,41 @@
+.frame { width: min(100%,460px); min-width: 0; }
+.list { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.entry {
+  display: flex;
+  position: relative;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 56px;
+  min-width: 0;
+  padding: 7px 16px 7px 7px;
+  gap: 8px;
+  border: 1px solid var(--ms-free-border);
+  border-radius: var(--studio-round);
+  background: var(--ms-free-surface);
+  color: var(--ms-free-foreground);
+  transition: background-color var(--ms-duration-fast, 140ms), border-color var(--ms-duration-fast, 140ms);
+}
+.entry[data-moving="true"], .entry:has(.handle:active:not(:disabled)) {
+  border-color: var(--studio-fill);
+  background: color-mix(in srgb,var(--studio-fill) 7%,var(--ms-free-surface));
+}
+.entry .handle {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ms-free-text-muted);
+  touch-action: none;
+  cursor: grab;
+}
+.entry .handle:hover:not(:disabled) { color: var(--ms-free-foreground); background: var(--ms-free-surface-muted); }
+.entry .handle:active { cursor: grabbing; }
+.copy { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; user-select: text; }
+.copy strong { font: var(--ms-type-label); letter-spacing: var(--ms-type-label-tracking); }
+.copy small { color: var(--ms-free-text-muted); font: var(--ms-type-caption); letter-spacing: var(--ms-type-caption-tracking); }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .entry { transition: none; } }

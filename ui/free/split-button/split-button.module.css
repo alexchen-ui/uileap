@@ -1,0 +1,67 @@
+.pair { display: inline-flex; max-width: 100%; }
+.pair .main { border-start-end-radius: 0; border-end-end-radius: 0; }
+.pair[data-variant="secondary"] .main { min-width: 142px; }
+.pair .more { border-start-start-radius: 0; border-end-start-radius: 0; border-inline-start: none; }
+.pair button:focus-visible { z-index: 1; }
+.more::after {
+  content: "";
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid;
+  opacity: .25;
+}
+.icon { display: inline-flex; flex: none; }
+.more svg { transition: transform var(--ms-duration-standard, 180ms); }
+.more[data-state="open"] svg { transform: rotate(.5turn); }
+.panel {
+  box-sizing: border-box;
+  z-index: 1500;
+  width: max-content;
+  min-width: min(192px, var(--radix-dropdown-menu-content-available-width));
+  max-width: var(--radix-dropdown-menu-content-available-width);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow: auto;
+  padding: 5px;
+  border-radius: 16px;
+  border: 1px solid var(--ms-free-border);
+  background: var(--ms-free-surface);
+  color: var(--ms-free-foreground);
+  box-shadow: var(--studio-depth);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: expand var(--ms-duration-standard, 180ms) ease-out;
+}
+.panel[data-side="top"] { --offset: 5px; }
+.panel[data-state="closed"] {
+  pointer-events: none;
+  animation: dismiss var(--ms-duration-instant, 100ms) ease-in forwards;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 11px;
+  min-height: var(--studio-small);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  cursor: pointer;
+}
+.row[data-danger="true"] { color: var(--ms-danger, #c12835); }
+.row[data-highlighted] { outline: none; background: var(--ms-free-surface-muted); }
+.row[data-disabled] { opacity: .48; cursor: default; }
+@keyframes expand {
+  from { opacity: 0; transform: translateY(var(--offset, -5px)) scale(.97); }
+}
+@keyframes dismiss {
+  to { opacity: 0; transform: scale(.985); }
+}
+@media (pointer: coarse) {
+  .pair button, .row { min-height: var(--studio-large); }
+  .pair .more { width: var(--studio-large); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .panel[data-state="closed"] { animation: none; }
+  .more svg { transition: none; transform: none !important; }
+}

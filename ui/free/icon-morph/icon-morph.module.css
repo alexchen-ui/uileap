@@ -1,0 +1,40 @@
+.panel {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(44%, 96px), 1fr));
+  gap: 8px;
+}
+.panel button {
+  cursor: pointer;
+  background: var(--ms-free-surface);
+  color: var(--ms-free-foreground);
+  border-radius: 14px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  min-height: 94px;
+  border: 1px solid var(--ms-free-border);
+}
+.panel button:hover {
+  background: var(--ms-free-surface-muted);
+}
+.panel button[data-invert="true"] {
+  background: var(--ms-free-foreground);
+  color: var(--ms-free-surface);
+}
+.panel > span {
+  grid-column: 1/-1;
+  text-align: center;
+  min-height: 20px;
+}
+@container (max-width:380px) {
+  .panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,160 @@
+.root,
+.demo {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 520px;
+  grid-template-columns: minmax(0, 1fr);
+  margin: auto;
+  color: var(--ms-free-foreground);
+}
+.demo fieldset {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.demo > button {
+  justify-self: end;
+  min-width: 94px;
+}
+.pad {
+  position: relative;
+  aspect-ratio: 600/260;
+  overflow: hidden;
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.pad:focus-visible,
+.group button:focus-visible {
+  outline: 2px solid var(--ms-free-foreground);
+  outline-offset: 2px;
+}
+.rule,
+.hint {
+  position: absolute;
+  color: var(--ms-free-text-secondary);
+  pointer-events: none;
+}
+.rule {
+  left: 7%;
+  right: 7%;
+  top: 72%;
+  padding-top: 6px;
+  border-top: 1px dashed var(--ms-free-border);
+  overflow-wrap: anywhere;
+}
+.rule svg {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+}
+.hint {
+  left: 50%;
+  bottom: 32%;
+  transform: translateX(-50%);
+}
+.pad > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.edge {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: var(--ms-free-text-secondary);
+}
+.row,
+.group,
+.save {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+}
+.group {
+  gap: 0;
+}
+.group button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  width: 36px;
+  height: 36px;
+}
+.group button:disabled {
+  opacity: 0.36;
+}
+@media (hover: hover) {
+  .group button:enabled:hover {
+    background: var(--ms-free-surface-muted);
+  }
+}
+.mark,
+.dot {
+  border-radius: 50%;
+  background: currentColor;
+}
+.mark {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.dot {
+  position: relative;
+}
+[data-ink].dot,
+.pad [data-ink] {
+  fill: currentColor;
+  color: var(--ms-free-foreground);
+}
+.root [data-ink="blue"],
+.demo [data-ink="blue"] {
+  color: var(--ms-ink-blue, #1957bf);
+}
+.root [data-ink="violet"],
+.demo [data-ink="violet"] {
+  color: var(--ms-ink-violet, #693bb9);
+}
+:global([data-theme="dark"]) :is(.root, .demo) [data-ink="blue"] {
+  color: var(--ms-ink-blue-light, #80adff);
+}
+:global([data-theme="dark"]) :is(.root, .demo) [data-ink="violet"] {
+  color: var(--ms-ink-violet-light, #ba93ff);
+}
+.save {
+  justify-content: flex-end;
+  color: var(--ms-free-text-secondary);
+}
+.demo > .save > button {
+  margin-left: auto;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (pointer: coarse) {
+  .group button {
+    width: 40px;
+    height: 40px;
+  }
+}

@@ -41,3 +41,7 @@ Start with the narrowest failure and widest success. Test the midpoint until adj
 Measure on load before using a test runner that scrolls the element into view. Record actual top, bottom and hit-test result for the first field and primary action. A zero-width overflow report cannot prove reachability. On a short phone reserve space for navigation, the current object and editing first. Use a compact contact sheet or scrollable strip with visible selection, and place a blocking exception near the task. Keep a visible way to reach all items. At tablet widths check intermediate breakpoints too. Avoid CSS ordering that makes tab navigation jump across regions.
 
 Try a 64-character uninterrupted title, a composed character and a translated action. Switch objects and return. Preserve the full input. Prefer an intentional line clamp with a complete accessible name to clipping half a glyph. Verify that text and artwork cannot overlap at the maximum line count.
+
+## Compact work queues
+
+At 320 × 568 and 390 × 844 measure the first recovery control and the start of the next row. Try a small thumbnail, wrapping name and state in the middle, and a stable action column. Preserve touch targets and access to secondary information. Check the failed state, 125% text and both sides of the breakpoint. Status counts and the behavior of in-flight rows must be explicit. Compare a repeated activation, a filtered completion and a user moving focus away before resolution.

@@ -7,6 +7,12 @@ description: Select, install, compose and verify UILeap React controls, AI inter
 
 Start with the task the person should be able to finish. For “add AI to my editor”, identify what is selected, where a draft lives, who can approve an edit and how to undo it. A chat transcript alone cannot implement this task.
 
+## Multi-action pages
+
+For a page brief, search by task first and then by individual actions. An empty search is not evidence of a missing control. For a media library check filter-toolbar, file-dropzone, dialog, copy-button, animated-counter and toast with get_component. Verify when not to use each one. Use native video for playback. A download request cannot establish that a post was published. Record any custom implementation and the API mismatch it solves.
+
+Before reporting completion read checklist.md. For animated interactions use motion.md and run both motion modes. Document the observed intermediate state, interrupted return and final keyboard focus. A reduced-only run leaves normal motion unverified.
+
 ## Visible work and recovery
 
 Before choosing the layout, name the first editable control, the primary action and the one exception that needs attention. Budget their actual positions in a short phone viewport. In workspaces, keep the editor input and the failed item’s recovery action visible at entry at 390×844. A condensed exception row above a long list can be the real recovery control. Do not put a wall of previews ahead of editing. At 320×568 prioritize the input and primary action. Preserve touch target size. Keep document and keyboard order aligned with the visual layout.

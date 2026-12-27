@@ -1,0 +1,230 @@
+.root {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  color: var(--ms-free-foreground);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.caption {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.title {
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+  margin: 0;
+}
+:global(.ul-sample):has(> .frame) {
+  width: min(100%, 620px);
+}
+.frame {
+  width: 100%;
+  min-width: 0;
+}
+.heading {
+  font: var(--ms-type-metric);
+  letter-spacing: var(--ms-type-metric-tracking);
+  margin: 0;
+  text-wrap: balance;
+}
+.root {
+  background: var(--ms-free-surface);
+  border: 1px solid var(--ms-free-border);
+  border-radius: 18px;
+  padding: clamp(14px, 3vw, 26px);
+  container-type: inline-size;
+}
+.frame {
+  color: var(--ms-free-foreground);
+}
+.root :is(input, textarea, button, select),
+.frame button {
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  min-width: 0;
+  border: 0;
+  border-radius: 10px;
+}
+.root :is(input, textarea, select) {
+  width: 100%;
+  border: 1px solid var(--ms-free-border);
+  padding: 10px 12px;
+  min-height: 42px;
+}
+.root [aria-invalid="true"] {
+  border-color: currentColor;
+  border-style: dashed;
+}
+.frame button,
+.root button {
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 38px;
+}
+.frame button:hover,
+.root button:hover,
+.frame button[aria-pressed="true"] {
+  background: var(--ms-free-surface-muted);
+}
+.root button.primary {
+  background: var(--studio-fill);
+  color: var(--studio-on);
+  min-height: 42px;
+  padding-inline: 18px;
+}
+.root button.primary:hover {
+  opacity: 0.88;
+}
+.root button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.root :focus-visible,
+.tabs button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.root button.primary:focus-visible {
+  outline-color: var(--ms-free-foreground);
+}
+.frame .root,
+.root {
+  max-width: 410px;
+  margin: auto;
+  padding: 0;
+}
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.providers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.providers button,
+.card > button:not(.primary) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  border: 1px solid var(--ms-free-border);
+  padding: 6px;
+}
+.or,
+.row,
+.opt,
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.or:before,
+.or:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--ms-free-border);
+}
+.row,
+.meter {
+  justify-content: space-between;
+}
+.row,
+.root footer {
+  border-top: 1px solid var(--ms-free-border);
+  padding-block: 12px;
+}
+.root footer {
+  text-align: center;
+}
+.root footer span:not(:empty) {
+  display: block;
+  margin-bottom: 6px;
+}
+.box {
+  position: relative;
+}
+.root .box input[name="password"] {
+  padding-inline-end: 44px;
+}
+.box button {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  display: grid;
+  place-items: center;
+}
+.meter {
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.meter > div {
+  display: flex;
+  gap: 3px;
+}
+.meter div span {
+  width: 15px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 4px;
+}
+.opt input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  accent-color: var(--studio-fill);
+  flex-shrink: 0;
+}
+.caption button,
+.root footer button,
+.root a {
+  min-height: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+}
+@container (max-width:320px) {
+  .card {
+    padding: 12px;
+  }
+  .providers button {
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+  }
+}
+.root .caption button,
+.root footer button {
+  display: inline;
+  width: auto;
+  min-width: 0;
+  vertical-align: baseline;
+}
+.root footer {
+  padding-inline: 10px;
+}
+
+.root input:not([type="checkbox"]) {
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+@media (pointer: coarse), (max-width: 560px) {
+  .root input:not([type="checkbox"]) {
+    font-size: var(--ms-text-lg, 16px);
+  }
+}
