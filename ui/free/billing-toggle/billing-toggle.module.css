@@ -277,3 +277,9 @@
     padding-inline: 4px;
   }
 }
+
+
+.root .thumb{background:var(--ms-free-foreground)}
+.root .option[data-selected=true]{color:var(--ms-free-surface)}
+.root .badge[data-selected=true]{background:color-mix(in srgb,var(--ms-free-surface) 16%,transparent);color:var(--ms-free-surface)}
+

@@ -8,6 +8,8 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type MetricCardProps = {
+  animateOnView?: boolean;
+  baselineLabel?: string;
   label: string;
   value: number;
   previous: number;
@@ -16,6 +18,8 @@ export type MetricCardProps = {
   decimals?: number;
 };
 export function MetricCard({
+  animateOnView = true,
+  baselineLabel = "No baseline",
   label,
   value,
   previous,
@@ -39,7 +43,7 @@ export function MetricCard({
           >
             <Flip>
               {delta === null
-                ? "No baseline"
+                ? baselineLabel
                 : (delta > 0 ? "+" : "") + delta.toFixed(1) + "%"}
             </Flip>
           </motion.output>
@@ -49,7 +53,7 @@ export function MetricCard({
           suffix={suffix}
           decimals={decimals}
           size="lg"
-          animateOnView={false}
+          animateOnView={animateOnView}
         />
         <small>
           <Flip>

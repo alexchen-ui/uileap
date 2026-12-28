@@ -5,7 +5,7 @@
 
 # UILeap
 
-Build interactive interfaces with editable React source, CSS Modules and Motion. Try the [live library](https://uileap.dev), run the [preferences example](examples/main.tsx) or start with the [Expo screens](native/README.md).
+Animated React & React Native components for developers and AI agents. Explore 150 free React components and two Expo examples with editable source. Try the [live library](https://uileap.dev), run the [preferences example](examples/main.tsx) or start with the [Expo screens](native/README.md).
 
 [MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Verification](.github/workflows/ci.yml) · [Agent instructions](skills/uileap/SKILL.md) · [Contribute](CONTRIBUTING.md)
 
@@ -181,6 +181,12 @@ Each install link points to the live registry. For this exact release use the [l
 | [Image compare](https://uileap.dev/components/image-compare) | Compare two images using a shared frame. | [image-compare](https://uileap.dev/r/image-compare.json) |
 | [OTP input](https://uileap.dev/components/blocks/otp-input) | Collect a numeric one-time code with native autofill. | [otp-input](https://uileap.dev/r/otp-input.json) |
 | [Sparkline](https://uileap.dev/components/sparkline) | Show the shape of a short numeric series. | [sparkline](https://uileap.dev/r/sparkline.json) |
+| [Focus Timer](https://uileap.dev/components/focus-timer) | Track a focus or break session with a draggable minute dial. | [focus-timer](https://uileap.dev/r/focus-timer.json) |
+| [Storage Cleanup](https://uileap.dev/components/storage-cleanup) | Preview storage savings by category and undo the simulated cleanup. | [storage-cleanup](https://uileap.dev/r/storage-cleanup.json) |
+| [Copy Review](https://uileap.dev/components/copy-review) | Review suggested rewrites one by one and undo individual decisions. | [copy-review](https://uileap.dev/r/copy-review.json) |
+| [Shadow Editor](https://uileap.dev/components/shadow-editor) | Position a light source and copy a CSS box shadow. | [shadow-editor](https://uileap.dev/r/shadow-editor.json) |
+| [Split the Bill](https://uileap.dev/components/split-the-bill) | Split a restaurant bill including tips and allocate every remaining cent. | [split-the-bill](https://uileap.dev/r/split-the-bill.json) |
+| [Art Picker](https://uileap.dev/components/art-picker) | Browse three landscape prints and download the selected SVG. | [art-picker](https://uileap.dev/r/art-picker.json) |
 
 ## Expo
 

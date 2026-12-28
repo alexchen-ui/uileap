@@ -23,6 +23,8 @@ export const springs = {
 export const pressScale = 0.97;
 export const instant = { duration: 0 };
 export const durations = {
+  undoWindow: 5,
+  memoryPulse: 1.05,
   swap: 0.2,
   instant: 0.1,
   spin: 0.8,

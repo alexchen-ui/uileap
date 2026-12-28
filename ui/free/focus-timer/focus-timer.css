@@ -1,0 +1,389 @@
+/* Draft. Requires UILeap foundation. Only opt-in surfaces consume these aliases. */
+.ul-focus-timer [data-ul-draft] {
+  --uld-tight: var(--space-6, 6px);
+  --uld-gap: var(--space-8, var(--ms-space-2));
+  --uld-group: var(--space-12, var(--ms-space-3));
+  --uld-pad: var(--space-16, var(--ms-space-4));
+  --uld-room: var(--space-24, var(--ms-space-8));
+  --uld-icon: var(--icon-size, 15px);
+  --uld-stroke: var(--icon-stroke, 1.65);
+  container: uld / inline-size;
+  inline-size: 100%;
+  min-width: 0;
+  color: var(--ms-foreground);
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-focus-timer [data-ul-draft] > .ul-focus-timer-uld-shell {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--uld-pad);
+  padding: var(--uld-pad);
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-panel);
+}
+.ul-focus-timer {
+  --ink: var(--ms-foreground);
+  --line: var(--ms-border);
+  --paper: var(--ms-surface);
+  --muted: var(--ms-muted);
+  --wash: var(--ms-surface-muted);
+  --blue: #396ff4;
+  --good: #10876a;
+  --ring: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --mark: color-mix(in srgb, var(--ink) 19%, var(--paper));
+  color: var(--ink);
+  max-width: 1080px;
+  padding: 0 20px;
+  margin: auto;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+[data-theme="dark"] .ul-focus-timer {
+  --blue: #80a4ff;
+  --good: #64d4ac;
+}
+.ul-focus-timer * {
+  box-sizing: border-box;
+}
+.ul-focus-timer header,
+.ul-focus-timer button,
+.ul-focus-timer header b,
+.ul-focus-timer nav,
+.ul-focus-timer button span,
+.ul-focus-timer footer,
+.ul-focus-timer .ul-focus-timer-buttons,
+.ul-focus-timer .ul-focus-timer-readout > span,
+.ul-focus-timer .ul-focus-timer-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ul-focus-timer button {
+  position: relative;
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  padding: 0 14px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition: background var(--ms-duration-fast);
+  box-shadow: 0 2px 4px #00000005;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.ul-focus-timer button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ul-focus-timer button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ul-focus-timer button:enabled:hover {
+  background: var(--wash);
+}
+.ul-focus-timer button:has(> svg:only-child) {
+  padding: 0;
+}
+.ul-focus-timer svg:not(.ul-focus-timer-ticks) {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+.ul-focus-timer header {
+  height: 78px;
+  justify-content: flex-start;
+  gap: 16px;
+}
+.ul-focus-timer b {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-focus-timer img {
+  width: 30px;
+  height: 30px;
+}
+[data-theme="dark"] .ul-focus-timer img {
+  filter: invert(1);
+}
+.ul-focus-timer header span {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+}
+.ul-focus-timer header button {
+  margin-left: auto;
+}
+.ul-focus-timer nav,
+.ul-focus-timer .ul-focus-timer-switch {
+  width: fit-content;
+  margin: auto;
+  border-radius: 16px;
+  background: var(--ring);
+  gap: 0;
+  padding: 4px;
+}
+.ul-focus-timer nav {
+  margin-top: clamp(12px, calc(22vh - 145px), 96px);
+}
+.ul-focus-timer :is(nav, .ul-focus-timer-switch) button {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+  height: 34px;
+}
+.ul-focus-timer :is(nav, .ul-focus-timer-switch) button[aria-pressed="true"] {
+  color: var(--ink);
+}
+.ul-focus-timer button span {
+  position: relative;
+}
+.ul-focus-timer :is(nav, .ul-focus-timer-switch) i {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow:
+    0 1px 3px #0002,
+    0 0 0 1px #00000006;
+}
+.ul-focus-timer .ul-focus-timer-switch {
+  border-radius: 12px;
+  padding: 3px;
+}
+.ul-focus-timer .ul-focus-timer-switch i {
+  border-radius: 9px;
+}
+.ul-focus-timer .ul-focus-timer-switch button {
+  height: 27px;
+  padding: 0 11px;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.ul-focus-timer section {
+  display: grid;
+  align-items: center;
+  min-height: 480px;
+  margin: 20px auto 12px;
+  max-width: 410px;
+}
+.ul-focus-timer article {
+  min-width: 0;
+}
+.ul-focus-timer .ul-focus-timer-uld-shell {
+  border-radius: 28px;
+  padding: 24px;
+  box-shadow:
+    0 24px 60px -20px #11182715,
+    0 6px 16px -8px #11182710,
+    0 2px 3px #00000003;
+  gap: 22px;
+}
+.ul-focus-timer .ul-focus-timer-clock {
+  position: relative;
+  width: min(100%, 298px);
+  margin: auto;
+  color: var(--blue);
+}
+.ul-focus-timer .ul-focus-timer-clock.ul-focus-timer-green {
+  color: var(--good);
+}
+.ul-focus-timer .ul-focus-timer-ticks {
+  width: 100%;
+  display: block;
+  user-select: none;
+}
+.ul-focus-timer .ul-focus-timer-readout {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  color: var(--ink);
+  pointer-events: none;
+  gap: 6px;
+}
+.ul-focus-timer .ul-focus-timer-readout > span {
+  color: var(--muted);
+  gap: 6px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-focus-timer [role="timer"] {
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-stat);
+  letter-spacing: var(--ms-type-stat-tracking);
+}
+.ul-focus-timer button.ul-focus-timer-primary {
+  flex: 1;
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+}
+.ul-focus-timer button.ul-focus-timer-primary:enabled:hover {
+  background: color-mix(in srgb, var(--ink) 89%, var(--paper));
+}
+.ul-focus-timer .ul-focus-timer-buttons button,
+.ul-focus-timer .ul-focus-timer-primary {
+  height: 46px;
+  min-width: 46px;
+}
+.ul-focus-timer .ul-focus-timer-buttons .ul-focus-timer-primary svg:not(:last-child) {
+  fill: currentColor;
+  width: 14px;
+}
+.ul-focus-timer footer {
+  max-width: 410px;
+  margin: auto;
+  padding-bottom: 24px;
+  color: var(--muted);
+  text-align: center;
+  justify-content: space-between;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-focus-timer footer button {
+  color: var(--ink);
+  border-radius: 100%;
+  min-width: 34px;
+  height: 34px;
+}
+.ul-focus-timer small {
+  color: var(--muted);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-focus-timer .ul-focus-timer-complete {
+  display: grid;
+  justify-items: center;
+  padding: 34px 0;
+  color: var(--muted);
+}
+.ul-focus-timer .ul-focus-timer-complete h2 {
+  color: var(--ink);
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-focus-timer .ul-focus-timer-complete svg {
+  color: var(--good);
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 480px) {
+  .ul-focus-timer {
+    padding: 0 14px;
+  }
+  .ul-focus-timer nav button {
+    padding: 0 10px;
+  }
+  .ul-focus-timer .ul-focus-timer-uld-shell {
+    padding: 18px;
+    gap: 16px;
+  }
+  .ul-focus-timer .ul-focus-timer-switch button {
+    padding: 0 8px;
+    height: 32px;
+  }
+  .ul-focus-timer section {
+    min-height: 0;
+    margin-block: 28px;
+  }
+  .ul-focus-timer footer button {
+    min-width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 355px) {
+  .ul-focus-timer nav button {
+    padding: 0 8px;
+  }
+  .ul-focus-timer nav svg:not(.ul-focus-timer-ticks) {
+    display: none;
+  }
+  .ul-focus-timer .ul-focus-timer-switch button {
+    padding: 0 6px;
+  }
+  .ul-focus-timer .ul-focus-timer-uld-shell {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ul-focus-timer * {
+    transition: none !important;
+  }
+}
+
+
+.ul-focus-timer {
+  padding: 14px;
+}
+.ul-focus-timer .ul-focus-timer-uld-shell {
+  gap: 22px;
+  padding: 24px;
+}
+.ul-focus-timer .ul-focus-timer-switch button {
+  height: 32px;
+  padding: 0 18px;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.ul-focus-timer .ul-focus-timer-clock {
+  width: min(100%, 286px);
+}
+.ul-focus-timer .ul-focus-timer-ticks {
+  -webkit-tap-highlight-color: transparent;
+}
+.ul-focus-timer .ul-focus-timer-ticks:focus {
+  outline: none;
+}
+.ul-focus-timer .ul-focus-timer-ticks:focus-visible + .ul-focus-timer-readout::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  color: color-mix(in srgb, var(--blue) 85%, var(--ink));
+  pointer-events: none;
+}
+.ul-focus-timer .ul-focus-timer-green .ul-focus-timer-ticks:focus-visible + .ul-focus-timer-readout::after {
+  color: color-mix(in srgb, var(--good) 85%, var(--ink));
+}
+@media (forced-colors: active) {
+  .ul-focus-timer .ul-focus-timer-ticks:focus-visible + .ul-focus-timer-readout::after {
+    border-color: Highlight;
+  }
+}
+.ul-focus-timer [role="timer"] {
+  font: var(--ms-type-stat);
+  letter-spacing: var(--ms-type-stat-tracking);
+}
+.ul-focus-timer .ul-focus-timer-buttons {
+  max-width: 286px;
+  width: 100%;
+  margin: auto;
+}
+.ul-focus-timer .ul-focus-timer-buttons button {
+  border-radius: var(--ms-radius-pill);
+}
+.ul-focus-timer button.ul-focus-timer-primary svg {
+  fill: currentColor;
+  width: 14px;
+}
+@media (max-width: 360px) {
+  .ul-focus-timer .ul-focus-timer-uld-shell {
+    padding: 18px;
+    gap: 16px;
+  }
+}
+
+.ul-focus-timer {width:100%;max-width:410px;min-width:0;box-sizing:border-box;margin-inline:auto;text-align:left;}

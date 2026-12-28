@@ -1,0 +1,174 @@
+
+
+.ul-art-picker {
+  padding: 16px;
+  color: var(--ms-foreground);
+  --line: var(--ms-border);
+  --soft: var(--ms-muted);
+  --size: 40px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-art-picker * {
+  box-sizing: border-box;
+}
+.ul-art-picker :is(.ul-art-picker-line, .ul-art-picker-flex, button, a, .ul-art-picker-options, .ul-art-picker-icon, .ul-art-picker-sun, .ul-art-picker-tile) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ul-art-picker .ul-art-picker-line {
+  justify-content: space-between;
+  min-height: var(--size);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-art-picker strong {
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-art-picker small {
+  color: var(--soft);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-art-picker svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+.ul-art-picker :is(button, input, a) {
+  color: inherit;
+  background: var(--ms-surface);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+.ul-art-picker :is(button, a):disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.ul-art-picker .ul-art-picker-icon {
+  border-radius: 50%;
+  width: var(--size);
+  height: var(--size);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px #00000005;
+}
+.ul-art-picker .ul-art-picker-icon:hover {
+  background: var(--ms-surface-muted);
+}
+.ul-art-picker .ul-art-picker-black {
+  background: #191919;
+  color: white;
+  border-radius: 99px;
+  padding: 0 17px;
+  height: 42px;
+}
+.ul-art-picker .ul-art-picker-black:hover {
+  background: #292929;
+}
+.ul-art-picker .ul-art-picker-sun {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(#ffca54, #ffab23);
+  border: 2px solid white;
+  box-shadow:
+    0 3px 8px #8151272b,
+    0 0 0 6px #ffb42d1f;
+  width: 38px;
+  height: 38px;
+  color: #583306;
+}
+.ul-art-picker .ul-art-picker-sun {
+  border-radius: 50%;
+}
+.ul-art-picker .ul-art-picker-sun svg {
+  width: 20px;
+  height: 20px;
+}
+.ul-art-picker input[type="range"] {
+  width: 60%;
+  height: 36px;
+  accent-color: #191919;
+}
+.ul-art-picker output,
+.ul-art-picker code {
+  font-variant-numeric: tabular-nums;
+}
+.ul-art-picker .ul-art-picker-light output {
+  min-width: 34px;
+  text-align: end;
+}
+.ul-art-picker code {
+  color: var(--soft);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-art-picker textarea {
+  width: 100%;
+  margin-top: 10px;
+}
+.ul-art-picker .ul-art-picker-gallery {
+  max-width: 342px;
+  margin: auto;
+  text-align: center;
+}
+.ul-art-picker .ul-art-picker-stack {
+  position: relative;
+  height: clamp(294px, 86vw, 366px);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.ul-art-picker .ul-art-picker-print {
+  position: absolute;
+  width: 61%;
+  aspect-ratio: 3/4;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--ms-surface);
+  box-shadow:
+    0 16px 28px -10px #14263340,
+    0 2px 4px #0001;
+  cursor: grab;
+  user-select: none;
+}
+.ul-art-picker .ul-art-picker-print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 13px;
+  pointer-events: none;
+}
+.ul-art-picker .ul-art-picker-gallery .ul-art-picker-line {
+  margin: 8px auto 24px;
+  width: 88%;
+}
+.ul-art-picker .ul-art-picker-gallery small {
+  display: block;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.ul-art-picker .ul-art-picker-gallery .ul-art-picker-black {
+  width: 88%;
+  margin: auto;
+  height: 46px;
+}
+@media (max-width: 365px) {
+  .ul-art-picker .ul-art-picker-light {
+    padding: 16px;
+  }
+  .ul-art-picker .ul-art-picker-black {
+    padding: 0 12px;
+  }
+  .ul-art-picker .ul-art-picker-stack {
+    transform: scale(0.89);
+  }
+}
+
+.ul-art-picker {width:100%;max-width:414px;min-width:0;box-sizing:border-box;margin-inline:auto;text-align:left;}

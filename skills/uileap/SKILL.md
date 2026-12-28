@@ -9,9 +9,13 @@ Start with the task the person should be able to finish. For “add AI to my edi
 
 ## Multi-action pages
 
-For a page brief, search by task first and then by individual actions. An empty search is not evidence of a missing control. For a media library check filter-toolbar, file-dropzone, dialog, copy-button, animated-counter and toast with get_component. Verify when not to use each one. Use native video for playback. A download request cannot establish that a post was published. Record any custom implementation and the API mismatch it solves.
+Check the host for usable controls. For new components, start with the MCP discovery steps below. Search by page task, then by action. For a media library, for example, check file selection, filtering and recovery separately. Record the concrete gap if you need custom behavior.
 
-Before reporting completion read checklist.md. For animated interactions use motion.md and run both motion modes. Document the observed intermediate state, interrupted return and final keyboard focus. A reduced-only run leaves normal motion unverified.
+Before reporting completion read checklist.md. Check affected host interactions using motion.md. Keep the usual review lightweight. For a requested motion audit or suspected regression, exercise normal and reduced motion and record intermediate states, interruption, settling and keyboard focus. Report untested modes explicitly.
+
+## Preserve core behavior
+
+Read Usage, API reference and Notes for AI for the chosen component. Identify the visuals, interactions and motion that make it useful. Keep those when replacing demo content with application data. Check existing data sources and callbacks before dropping a feature. Respect explicit simplification requests and omit irrelevant optional controls when appropriate. Never invent production data or silently hide a core feature. If the host lacks required data or permissions, explain the gap, the visible effect and what would enable it.
 
 ## Visible work and recovery
 
@@ -38,16 +42,16 @@ Use a coherent art direction driven by the content. For narrative sequences cons
 
 ## Project context
 
-Set UILEAP to this installed public folder. From the host root run node "$UILEAP/studio.mjs" search "carousel editor" with the actual task. The search is local and supports English and Chinese aliases. Use the returned choices as candidates. Confirm their slugs through MCP. If design-system/MASTER.json exists, run node "$UILEAP/studio.mjs" resolve editor with your page slug. Page fields take precedence. Explicit user instructions and verified host requirements take priority over suggestions. Read design.md before writing project memory. Keep decisions in the host repository, never in the shared installation.
+Set UILEAP to this installed public folder. Use studio.mjs search only for optional design guidance such as layout, density and interaction constraints. It does not select components. If design-system/MASTER.json exists, run node "$UILEAP/studio.mjs" resolve editor with your page slug. Treat previously saved component lists as historical context. Check the installed API and current catalog before reuse. Read design.md before writing project memory. Keep decisions in the host repository, never in the shared installation.
 
 ## Discover and install
 
 Connect https://uileap.dev/api/mcp with OAuth or a personal token. A free account can browse all tiers, read documentation, install free components and load public skills. Pro source and Pro skills require Pro access. Never put a token in prompts, diffs or screenshots. Let the user approve browser authorization. A failed connection says nothing about catalog availability.
 
-- Call list_components to see live entries or search_components with a concrete task. Call get_component for each candidate. Check when to use it, counterexamples, props, keyboard behavior, dependency versions and license. Reject a candidate if its semantics conflict with the intended result.
+- With MCP, call search_components with an English description of the task. Look for a complete block and then search uncovered actions. For example, search "website analytics dashboard", then "live visitors" for the real-time section. Retry with a synonym if necessary. Use get_component on the top two or three plausible results when available. Compare when to use and when to avoid each, props, data shape, behavior, accessibility and access. Reuse the closest fit. If a block cannot represent the data, compose compatible smaller controls. Check the returned tier before installation.
 - For Web, pass the selected slugs together to get_install_command. Inspect registry targets and shared files before running the returned command in the package directory. Preserve local edits and review new dependencies. For an already installed component prefer the local API. For a new installation use the actual exported names and resolved aliases.
 - For native screens call get_install with the app/ slug and detected stack. React Native receives source. SwiftUI, Compose and Flutter receive specifications. Describe any port as project code and test it on that platform.
-- Without MCP read https://uileap.dev/llms.txt and the linked Markdown. Use only available free source or previously licensed files. On insufficient access offer a suitable free option or explain what remains blocked. Never regenerate a locked component from a preview.
+- If MCP is unavailable, read https://uileap.dev/llms.txt and follow the listed Markdown links for the same comparison. Use components.md for orientation only. When offline, limit work to verified installed interfaces and flag unavailable references. On authentication failure tell the user how to reconnect. Never infer access or reproduce locked implementation details. Use a suitable free alternative with approval.
 - For a licensed generation, migration or review request use get_skill with file uileap-pro and follow its selected workflow. If unavailable, continue within the public scope. Read other public files by name with get_skill or from this folder.
 
 ## Implement one complete interaction
@@ -58,7 +62,7 @@ Example: for a generated slide, store the original and draft separately. Review 
 
 ## Finish
 
-Run checklist.md against the changed paths. Use audit.mjs for quick feedback and studio.mjs review for comparable evidence. See checklist.md for the plan schema and exit codes. Never silently skip missing tools. Inspect the result in the running project. Report installed slugs, files, behavior checked, failures and anything still simulated. A build alone cannot confirm keyboard, screen reader or touch behavior.
+Run checklist.md against the changed paths. Check the affected interactions first. Use audit.mjs for quick feedback. Reserve studio.mjs review for requested audits, regressions or uncertain behavior. Routine edits need no full-page capture or user recordings. See checklist.md for the plan schema and exit codes. Never silently skip missing tools. Inspect the result in the running project. Report installed slugs, files, behavior checked, failures and anything still simulated. A build alone cannot confirm keyboard, screen reader or touch behavior.
 
 ## Pick the smallest useful path
 

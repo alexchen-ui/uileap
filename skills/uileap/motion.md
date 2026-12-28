@@ -30,6 +30,22 @@ export function DetailsArrow({ open }: { open: boolean }) {
 
 Place the arrow inside the named disclosure button. Set aria-expanded from open immediately. Keep the region available to keyboard users independently of the icon.
 
+## Host integration
+
+Read the component's Motion integration notes. Keep a mounted component keyed to its business identity. During refresh keep authorized data visible and label it as updating. Ignore stale responses and clear protected data when access is revoked. Avoid replacing the subtree with a loading screen after initial load.
+
+MetricCard and UsageMeter reveal on first view by default. Set animateOnView={false} for immediate display. AnimatedCounter alone starts static. Give LineChart stable series keys and updated data. It aligns complete ranges automatically. Use the loading prop only on the first request.
+
+For an asynchronous update, pass the latest successful value into the same card while the next request is pending.
+
+~~~tsx
+<section aria-busy={refreshing}>
+  {report && <MetricCard label="Visitors" value={report.total} previous={report.previous} />}
+</section>
+~~~
+
+On routine edits check affected triggers, continuity and final values. For explicit motion reviews or a suspected regression, see checklist.md for optional sampling. Keep the real final value accessible.
+
 ## Synchronization
 
 Use stable keys for the same object. Scope shared layout IDs per instance. Measure after fonts or content change. Prefer transform and opacity for isolated movement. Isolate layout changes when the surrounding document must reflow. Avoid forced reads and writes in the same frame. Do not animate every row on a streaming update.
@@ -38,7 +54,7 @@ On rapid open, close and reopen, replace the old destination. Disable pointer in
 
 ## Verification
 
-Record idle, first response, an intermediate frame, interrupted return and settled output. Repeat with two instances, keyboard activation, touch cancel, route change and slow network. Enable system reduced motion before opening the page. Remove decorative loops, shimmer, scale and long travel. Keep a readable progress message, completion cue and immediate dismissal. Test a live preference change where supported.
+For a focused regression review, record idle, first response, an intermediate frame, interrupted return and settled output. Repeat with two instances, keyboard activation, touch cancel, route change and slow network. Enable system reduced motion before opening the page. Remove decorative loops, shimmer, scale and long travel. Keep a readable progress message, completion cue and immediate dismissal. Test a live preference change where supported.
 
 ## Trace a selection marker
 

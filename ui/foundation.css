@@ -39,6 +39,8 @@
   --ms-duration-instant: 100ms;
   --ms-duration-exit: 140ms;
   --ms-duration-considered: 280ms;
+  --ms-duration-undoWindow: 5000ms;
+  --ms-duration-memoryPulse: 1050ms;
   --ms-duration-spring: 440ms;
   --ms-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }

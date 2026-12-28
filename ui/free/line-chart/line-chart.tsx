@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useLayoutEffect, useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
 import "../foundation.css";
@@ -19,14 +19,80 @@ export type LineChartProps = {
   label: string;
   data: LineDatum[];
   series: LineSeries[];
+  /** Optional extra samples. Omit to align automatically, or use zero to skip morphing. */
+  transitionSegments?: number;
+  emptyLabel?: string;
   loading?: boolean;
   formatValue?: (v: number) => string;
   onActiveChange?: (i: number | null) => void;
 };
+type Point = [number, number];
+function pathFor(points: Point[]) {
+  return points.map(([x,y],i)=>(i ? "L" : "M")+x+" "+y).join(" ");
+}
+
+// Walk both polylines on their combined grid. Each original observation stays
+// on the curve, including sharp extrema that a uniform grid could miss.
+function ordinates(points:Point[], grid:number[]) {
+  let j=1;
+  return grid.map(x=>{
+    while(j<points.length-1 && points[j][0]<x)j++;
+    const [x0,y0]=points[j-1], [x1,y1]=points[j];
+    return y0+(y1-y0)*(x-x0)/(x1-x0);
+  });
+}
+
+function Curve({target,continuous,segments,line,opacity,reduce}:{
+  target:string;continuous:boolean;segments?:number;line:LineSeries;opacity:number;reduce:boolean;
+}) {
+  const d=useMotionValue(target);
+  useLayoutEffect(()=>{
+    const current=d.get();
+    if(current===target)return;
+    if(reduce || segments===0 || !continuous || current.includes(" M") || !current.includes("L")){
+      d.jump(target);
+      return;
+    }
+    const parse=(path:string)=>path.trim().split(/[ML]/).slice(1).map(p=>p.trim().split(/\s+/).map(Number) as Point);
+    const a=parse(current), b=parse(target);
+    // A missing first or last sample must never be extrapolated.
+    if(a[0][0]!==0 || a[a.length-1][0]!==500){d.jump(target);return}
+    const xs=new Set([...a,...b].map(([x])=>x));
+    if(segments && Number.isInteger(segments) && segments>0 && segments<=512){
+      for(let j=1;j<segments;j++)xs.add(500*j/segments);
+    }
+    const grid=Array.from(xs).sort((x,y)=>x-y);
+    const from=ordinates(a,grid), to=ordinates(b,grid);
+    const tween=animate(0,1,{...presets.smooth,
+      onUpdate:t=>d.set(pathFor(grid.map((x,i)=>[x,from[i]+(to[i]-from[i])*t]))),
+      onComplete:()=>d.set(target),
+    });
+    return ()=>tween.stop();
+  },[target,segments,continuous,reduce,d]);
+  return <motion.path d={d} transition={reduce?instant:presets.smooth}
+    initial={reduce||line.dashed?false:{pathLength:0}}
+    animate={{pathLength:line.dashed?undefined:1,opacity}}
+    fill="none" stroke={line.color??"currentColor"} strokeWidth="2"
+    vectorEffect="non-scaling-stroke" strokeDasharray={line.dashed?"4 5":undefined}/>;
+}
+
+function AxisLabel({value,format,reduce}:{value:number;format:(v:number)=>string;reduce:boolean}){
+  const current=useMotionValue(value);
+  const text=useTransform(current,v=>format(Number(v.toFixed(2))));
+  useLayoutEffect(()=>{
+    if(reduce){current.jump(value);return}
+    const tween=animate(current,value,presets.smooth);
+    return ()=>tween.stop();
+  },[value,reduce,current]);
+  return <motion.span>{text}</motion.span>;
+}
+
 export function LineChart({
   label,
   data,
   series,
+  transitionSegments,
+  emptyLabel = "No visible data",
   loading,
   formatValue = String,
   onActiveChange,
@@ -101,7 +167,7 @@ export function LineChart({
         ))}
       </div>
       {loading || !values.length ? (
-        <p role="status">{loading ? "Loading…" : "No visible data"}</p>
+        <p role="status">{loading ? "Loading…" : emptyLabel}</p>
       ) : (
         <>
           <div
@@ -168,21 +234,9 @@ export function LineChart({
                   })
                   .join(" ");
                 return d.trim() ? (
-                  <motion.path
-                    key={l.key + data.length}
-                    d={d}
-                    transition={spring}
-                    initial={reduce || l.dashed ? false : { pathLength: 0 }}
-                    animate={{
-                      pathLength: l.dashed ? undefined : 1,
-                      opacity: off.includes(l.key) ? 0 : n ? 0.55 : 1,
-                    }}
-                    fill="none"
-                    stroke={l.color ?? "currentColor"}
-                    strokeWidth="2"
-                    vectorEffect="non-scaling-stroke"
-                    strokeDasharray={l.dashed ? "4 5" : undefined}
-                  />
+                  <Curve key={l.key} line={l} target={d} segments={transitionSegments}
+                    continuous={last>0 && data.every(row=>Number.isFinite(row.values[l.key]))}
+                    reduce={!!reduce} opacity={off.includes(l.key)?0:n?0.55:1}/>
                 ) : null;
               })}
               {visible.map((l) =>
@@ -204,7 +258,7 @@ export function LineChart({
                 style={{ top: 4 + j * 46 + "%" }}
                 key={j}
               >
-                {formatValue(Number(v.toFixed(2)))}
+                <AxisLabel value={v} format={formatValue} reduce={!!reduce}/>
               </span>
             ))}
             {(at !== null || !last) && (

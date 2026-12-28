@@ -5,7 +5,7 @@ Use these rules for changes involving UILeap. Incorporate them into the host ins
 ## Required decisions
 
 - Identify the package, route, target platform and UI owner. Name the user action and the point where the application confirms it. Define one recovery action for each failure.
-- Use the catalog and current component reference. Match a control by meaning. A route uses a link, an operation uses a button, an immediate preference uses a switch and an uncommitted choice uses a checkbox.
+- Discover new components with search_components and compare the top two or three plausible get_component results. If MCP is unavailable, use https://uileap.dev/llms.txt and its linked Markdown. Use the project design profile for layout only. Match a control by meaning. A route uses a link, an operation uses a button, an immediate preference uses a switch and an uncommitted choice uses a checkbox.
 - Prefer the host's existing primitives and semantic tokens. Map any missing roles once in its theme. Keep business data, validation, safe redirects, authorization and billing on the correct side of the trust boundary.
 - Read source targets before installation. Reuse shared dependencies. Avoid overwriting changes or installing parallel theme systems. Keep client boundaries as narrow as the interaction permits.
 - Plan for keyboard, touch, reduced motion and long translations. Keep a visible action for each gesture. A waiting state must explain whether a second action is safe.

@@ -1,4 +1,5 @@
 .tray {
+  box-sizing: border-box;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -23,6 +24,10 @@
   padding: 4px;
   gap: 3px;
   border-radius: 11px;
+}
+
+.tray[data-orientation="horizontal"] {
+  flex-wrap: wrap;
 }
 
 .tray[data-orientation="vertical"] {
@@ -231,4 +236,10 @@
   transition:
     opacity var(--ms-duration-instant, 100ms) ease,
     background var(--ms-duration-instant, 100ms) ease !important;
+}
+
+@media (max-width: 360px) {
+  .tray[data-orientation="horizontal"] .button:not([data-icon-only="true"]) {
+    padding-inline: 6px;
+  }
 }

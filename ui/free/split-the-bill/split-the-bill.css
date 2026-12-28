@@ -1,0 +1,215 @@
+
+
+.ul-split-the-bill {
+  padding: 16px;
+  color: var(--ms-foreground);
+  --line: var(--ms-border);
+  --soft: var(--ms-muted);
+  --size: 40px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-split-the-bill * {
+  box-sizing: border-box;
+}
+.ul-split-the-bill .ul-split-the-bill-box {
+  border: 1px solid var(--line);
+  padding: 22px;
+  background: var(--ms-surface);
+  border-radius: 26px;
+  box-shadow:
+    0 18px 46px -18px #1b273418,
+    0 2px 5px #1b273406;
+}
+.ul-split-the-bill :is(.ul-split-the-bill-line, .ul-split-the-bill-flex, button, a, .ul-split-the-bill-options, .ul-split-the-bill-icon, .ul-split-the-bill-sun, .ul-split-the-bill-tile) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ul-split-the-bill .ul-split-the-bill-line {
+  justify-content: space-between;
+  min-height: var(--size);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-split-the-bill strong {
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-split-the-bill small {
+  color: var(--soft);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-split-the-bill svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+.ul-split-the-bill :is(button, input, a) {
+  color: inherit;
+  background: var(--ms-surface);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+.ul-split-the-bill :is(button, a):disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.ul-split-the-bill .ul-split-the-bill-icon {
+  border-radius: 50%;
+  width: var(--size);
+  height: var(--size);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px #00000005;
+}
+.ul-split-the-bill .ul-split-the-bill-icon:hover {
+  background: var(--ms-surface-muted);
+}
+.ul-split-the-bill input[type="range"] {
+  width: 60%;
+  height: 36px;
+  accent-color: #191919;
+}
+.ul-split-the-bill output,
+.ul-split-the-bill code {
+  font-variant-numeric: tabular-nums;
+}
+.ul-split-the-bill code {
+  color: var(--soft);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-split-the-bill textarea {
+  width: 100%;
+  margin-top: 10px;
+}
+.ul-split-the-bill .ul-split-the-bill-bill {
+  border-radius: 20px;
+  padding: 20px 26px 24px;
+}
+.ul-split-the-bill .ul-split-the-bill-bill .ul-split-the-bill-line {
+  margin-top: 12px;
+}
+.ul-split-the-bill .ul-split-the-bill-bill .ul-split-the-bill-line:first-child {
+  margin: 0;
+  min-height: 24px;
+}
+.ul-split-the-bill .ul-split-the-bill-bill .ul-split-the-bill-line > svg {
+  color: var(--soft);
+  width: 19px;
+  height: 19px;
+}
+.ul-split-the-bill .ul-split-the-bill-amount {
+  display: grid;
+  text-align: center;
+  gap: 5px;
+  justify-items: center;
+  margin: 25px 0 28px;
+  --ms-type-stat: 500 clamp(38px, 13vw, 52px)/1.15 var(--ms-font-display);
+}
+.ul-split-the-bill .ul-split-the-bill-amount.ul-split-the-bill-large {
+  --ms-type-stat: 500 clamp(28px, 9.6vw, 38px)/1.15 var(--ms-font-display);
+}
+.ul-split-the-bill .ul-split-the-bill-amount > span:first-child {
+  color: var(--soft);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-split-the-bill .ul-split-the-bill-tear {
+  margin: 0 -26px 18px;
+  border-top: 1.5px dashed #dcdcdc;
+  position: relative;
+}
+.ul-split-the-bill .ul-split-the-bill-tear:before,
+.ul-split-the-bill .ul-split-the-bill-tear:after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  background: var(--ms-surface-muted);
+  border-radius: 50%;
+}
+.ul-split-the-bill .ul-split-the-bill-tear:before {
+  left: -11px;
+  clip-path: inset(0 0 0 50%);
+}
+.ul-split-the-bill .ul-split-the-bill-tear:after {
+  right: -11px;
+  clip-path: inset(0 50% 0 0);
+}
+.ul-split-the-bill .ul-split-the-bill-field {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--soft);
+}
+.ul-split-the-bill .ul-split-the-bill-field input {
+  width: 95px;
+  text-align: right;
+  cursor: text;
+  min-height: 38px;
+  color: var(--ms-foreground);
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+.ul-split-the-bill .ul-split-the-bill-field:focus-within {
+  outline: 2px solid #366deb;
+  outline-offset: 2px;
+}
+.ul-split-the-bill .ul-split-the-bill-field input:focus {
+  outline: none;
+}
+.ul-split-the-bill .ul-split-the-bill-options {
+  border-radius: 14px;
+  background: #f2f2f3;
+  padding: 3px;
+  gap: 0;
+}
+.ul-split-the-bill .ul-split-the-bill-options button {
+  position: relative;
+  background: none;
+  height: 34px;
+  width: 45px;
+  color: var(--soft);
+}
+.ul-split-the-bill .ul-split-the-bill-options button[aria-pressed="true"] {
+  color: #111;
+}
+.ul-split-the-bill .ul-split-the-bill-options i {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 1px 4px #0002;
+}
+.ul-split-the-bill .ul-split-the-bill-options span {
+  position: relative;
+}
+.ul-split-the-bill .ul-split-the-bill-bill output {
+  width: 28px;
+  text-align: center;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+@media (max-width: 365px) {
+  .ul-split-the-bill .ul-split-the-bill-bill {
+    padding: 16px;
+  }
+  .ul-split-the-bill .ul-split-the-bill-tear {
+    margin-inline: -16px;
+  }
+  .ul-split-the-bill .ul-split-the-bill-options button {
+    width: 40px;
+  }
+}
+
+.ul-split-the-bill {width:100%;max-width:414px;min-width:0;box-sizing:border-box;margin-inline:auto;text-align:left;}

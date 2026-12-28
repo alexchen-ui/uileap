@@ -1,3 +1,10 @@
+.root,
+.shell,
+.panel {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
 .root {
   position: relative;
   display: inline-flex;

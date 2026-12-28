@@ -126,6 +126,7 @@ export function Gauge({
     return () => cancelAnimationFrame(rafId);
   }, [inView, targetPct, reducedMotion]);
 
+  const inkId=React.useId();
   const animatedValue = min + (displayPct / 100) * (max - min);
   const liveBand = resolveThreshold(Math.round(animatedValue), thresholds);
   const finalBand = resolveThreshold(Math.round(clamped), thresholds);
@@ -151,24 +152,26 @@ export function Gauge({
     >
       <div className={styles.ring} aria-hidden="true">
         <svg className={styles.svg} viewBox="0 0 176 176">
-          <path className={styles.track} d={ARC_PATH} />
+          <defs><linearGradient id={inkId} x1="0" x2="1" y1="1" y2="0"><stop stopColor="#97979c"/><stop offset=".65" stopColor="var(--ms-free-foreground)"/><stop offset="1" stopColor="var(--ms-free-foreground)"/></linearGradient></defs>
+{Array.from({length:61},(_,i)=><path key={i} transform={"rotate("+(-135+i*4.5)+" 88 88)"} d={i%6?"M88 24v3":"M88 23v7"} stroke={thresholds?.some(t=>t.tone==="warning"&&Math.round(60*(t.from-min)/(max-min))===i)?"#ca5a12":i*100<=displayPct*60?"#323234":"#cbcbcf"} strokeWidth={thresholds?.some(t=>t.tone==="warning"&&Math.round(60*(t.from-min)/(max-min))===i)?2:1}/>)}
+<path className={styles.track} d={ARC_PATH} />
           <path
-            className={styles.arc}
+            className={styles.arc} style={tone==="accent"&&activeTone==="accent"?{stroke:"url(#"+inkId+")"}:undefined}
             d={ARC_PATH}
             strokeDasharray={ARC_LENGTH}
             strokeDashoffset={dashOffset}
           />
-        </svg>
+        <g transform={"rotate("+(-135+displayPct*2.7)+" 88 88)"}><circle cx="88" cy="14" r="7" fill="white" stroke={activeTone==="warning"?"#bc5219":"var(--ms-free-foreground)"} strokeWidth="2"/><circle cx="88" cy="14" r="3" fill={activeTone==="warning"?"#bc5219":"var(--ms-free-foreground)"}/></g></svg>
         <div className={styles.center}>
           <div className={styles.value}>
-            <span>{roundedPct}</span>
+            <span className={styles.reading}>{roundedPct}</span>
             <span className={styles.pct}>%</span>
           </div>
-          {liveBand && <span className={styles.band}>{liveBand.label}</span>}
+          <span className={styles.label}>{label}</span>
         </div>
       </div>
       <div className={styles.caption}>
-        <div className={styles.label}>{label}</div>
+        {liveBand && <span className={styles.band}>{liveBand.label}</span>}
         {detail && <div className={styles.detail}>{detail}</div>}
       </div>
     </div>

@@ -13,13 +13,13 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { render, compareImages } from "./browser.mjs";
 
+// Layout guidance only. Component discovery belongs to the live catalog.
 const profiles = [
   [
     "editor",
     "editor canvas carousel slides design-tool 编辑 轮播 画布 幻灯片",
     "compact",
     "Persistent canvas, inspector beside selection, drawer on narrow screens",
-    "ai-side-panel ai-inline-edit agent-plan agent-tasks",
     "Keep focus, selection and undo history during apply and cancel.",
   ],
   [
@@ -27,7 +27,6 @@ const profiles = [
     "dashboard analytics admin logistics metrics 工作台 后台 数据 看板 物流",
     "compact",
     "Task summary above a filterable list with aligned totals",
-    "tabs combobox progress dropdown-menu",
     "Preserve filters during refresh and distinguish no results from no records.",
   ],
   [
@@ -35,7 +34,6 @@ const profiles = [
     "chat assistant composer conversation 对话 助手 聊天",
     "balanced",
     "Reading column with a persistent composer",
-    "ai-chat ai-composer ai-answer model-picker",
     "Keep drafts on error, stop streaming and label the reply actions.",
   ],
   [
@@ -43,7 +41,6 @@ const profiles = [
     "landing homepage marketing website 营销 官网 首页",
     "spacious",
     "Product claim followed by a working preview and one primary link",
-    "button action-swap accordion",
     "Use brand artwork only where it explains the product.",
   ],
   [
@@ -51,7 +48,6 @@ const profiles = [
     "pricing checkout subscription billing 价格 定价 购买 会员",
     "balanced",
     "Billing terms next to the price and a single checkout action",
-    "radio-group button dialog",
     "Pending payment cannot grant access.",
   ],
   [
@@ -59,7 +55,6 @@ const profiles = [
     "settings form profile account preferences 设置 表单 资料 账户",
     "balanced",
     "One readable column, persistent labels and local recovery",
-    "input textarea switch checkbox select",
     "Distinguish staged edits from immediate saves.",
   ],
   [
@@ -67,7 +62,6 @@ const profiles = [
     "publish social scheduling approvals 发布 社媒 排期 审批",
     "compact",
     "Preview, destination and final confirmation in reading order",
-    "connector-setup agent-approvals agent-routines agent-run",
     "Reauthorize without publishing twice.",
   ],
   [
@@ -75,7 +69,6 @@ const profiles = [
     "native expo ios android mobile 移动 原生 手机",
     "balanced",
     "Safe-area shell with explicit alternatives to gestures",
-    "app/bottom-sheet app/bottom-sheet-seat",
     "Preserve draft on rotation and test Back, VoiceOver and TalkBack.",
   ],
   [
@@ -83,7 +76,6 @@ const profiles = [
     "login signup authentication password \u767b\u5f55 \u6ce8\u518c \u5bc6\u7801",
     "balanced",
     "Identity / credentials / recovery",
-    "input button action-swap",
     "Never echo a secret in errors or screenshots.",
   ],
   [
@@ -91,7 +83,6 @@ const profiles = [
     "store cart checkout ecommerce \u8d2d\u7269 \u7535\u5546 \u7ed3\u7b97",
     "balanced",
     "Cart / delivery / final amount",
-    "radio-group select button",
     "Keep tax, quantity and currency visible at confirmation.",
   ],
   [
@@ -99,7 +90,6 @@ const profiles = [
     "finance banking invoice ledger \u91d1\u878d \u8d26\u5355 \u94f6\u884c",
     "compact",
     "Balance / activity / transfer review",
-    "tabs combobox dialog",
     "Reconcile ambiguous transactions before retry.",
   ],
   [
@@ -107,7 +97,6 @@ const profiles = [
     "clinic medical health patient \u533b\u7597 \u9884\u7ea6 \u533b\u9662",
     "balanced",
     "Provider / available slot / confirmation",
-    "select radio-group dialog",
     "Mask personal details even in failure states.",
   ],
   [
@@ -115,7 +104,6 @@ const profiles = [
     "course education lesson \u6559\u80b2 \u8bfe\u7a0b \u5b66\u4e60",
     "balanced",
     "Syllabus / lesson / next activity",
-    "accordion progress button",
     "Progress follows confirmed completion.",
   ],
   [
@@ -123,7 +111,6 @@ const profiles = [
     "article blog news journalism \u65b0\u95fb \u535a\u5ba2 \u9605\u8bfb",
     "spacious",
     "Byline / article / references",
-    "accordion popover action-swap",
     "Avoid moving the reading column as images load.",
   ],
   [
@@ -131,7 +118,6 @@ const profiles = [
     "support helpdesk ticket \u5ba2\u670d \u5de5\u5355",
     "compact",
     "Inbox / thread / reply",
-    "combobox textarea ai-answer",
     "Confirm the recipient before posting.",
   ],
   [
@@ -139,7 +125,6 @@ const profiles = [
     "travel flight hotel trip \u65c5\u884c \u822a\u73ed \u9152\u5e97",
     "balanced",
     "Search / itinerary / fare",
-    "combobox select bottom-sheet",
     "Preserve passengers on fare expiration.",
   ],
   [
@@ -147,7 +132,6 @@ const profiles = [
     "developer api logs deployment \u5f00\u53d1 \u65e5\u5fd7 \u90e8\u7f72",
     "compact",
     "Environment / timeline / logs",
-    "select agent-run agent-approvals",
     "Display environment and revision before approval.",
   ],
   [
@@ -155,7 +139,6 @@ const profiles = [
     "media gallery photo assets \u7d20\u6750 \u76f8\u518c \u56fe\u5e93",
     "balanced",
     "Collection / selection / details",
-    "checkbox dialog slider",
     "Keep selected IDs across pagination.",
   ],
   [
@@ -163,7 +146,6 @@ const profiles = [
     "schedule calendar meeting \u65e5\u5386 \u4f1a\u8bae \u6392\u671f",
     "compact",
     "Timezone / date / agenda",
-    "select tabs popover",
     "Resolve ambiguous daylight saving times before sending.",
   ],
   [
@@ -171,7 +153,6 @@ const profiles = [
     "social community feed \u793e\u533a \u52a8\u6001\u6d41",
     "balanced",
     "Author / post / responses",
-    "action-swap textarea dropdown-menu",
     "Roll back a rejected reaction without losing drafts.",
   ],
   [
@@ -179,7 +160,6 @@ const profiles = [
     "generic general 通用",
     "balanced",
     "Task heading, content and action in source order",
-    "button input",
     "Keep host navigation and state ownership.",
   ],
 ];
@@ -377,18 +357,21 @@ function rank(query) {
     ...text.split(/[^a-z0-9-]+/),
     ...text.split(/[^a-z0-9]+/),
   ]);
-  const rows = profiles.map(([id, terms, density, layout, slugs, guard]) => {
+  const rows = profiles.map(([id, terms, density, layout, guard]) => {
     const hits = terms
       .split(" ")
       .filter((w) => (/^[a-z]/.test(w) ? words.has(w) : text.includes(w)));
+    if (id === "dashboard" && /(?:网站|访问|流量|访客)(?:数据|分析|趋势|统计|看板)|\b(?:web(?:site)?|site|visitor|traffic) analytics\b|\banalytics dashboard\b/i.test(text)) {
+      hits.push("website analytics");
+      layout = "Period filter, comparable totals, daily series and searchable sources";
+      guard = "Separate bots and human events. Label the timezone and partial days. Never add daily unique counts to calculate distinct visitors.";
+    }
     if (queue && id === "dashboard") {
       hits.push("work queue");
-      slugs = "input filter-toolbar action-button button alert empty-state";
       layout = "Status counts, searchable jobs and inline recovery";
       guard = "Keep rejected jobs visible and focusable. Deduplicate retry and restore the same job on undo.";
     } else if (!queue && library && id === "media") {
       hits.push("asset library");
-      slugs = "filter-toolbar file-dropzone dialog copy-button animated-counter toast";
       guard = "Preserve the selection and versions. Track downloads independently of publication.";
     }
     const [regions, narrow, behavior] = decisions[id];
@@ -402,7 +385,6 @@ function rank(query) {
       regions,
       narrow,
       behavior,
-      components: slugs.split(" "),
       guard,
     };
   });

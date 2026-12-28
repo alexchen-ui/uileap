@@ -16,6 +16,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "primary action"
+        ],
         "tags": [
           "Buttons",
           "button"
@@ -45,7 +48,7 @@
           {
             "name": "children",
             "type": "ReactNode",
-            "initial": "—",
+            "initial": "Required",
             "description": "Provide an action label. For an icon alone, supply aria-label."
           },
           {
@@ -89,6 +92,12 @@
             "type": "React.ComponentPropsWithoutRef<\"button\">",
             "initial": "—",
             "description": "Forward button attributes, ARIA labels and event handlers."
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Icon only."
           }
         ]
       },
@@ -141,6 +150,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "asynchronous submit"
+        ],
         "tags": [
           "Buttons",
           "action-button"
@@ -170,13 +182,13 @@
           {
             "name": "pendingLabel",
             "type": "string",
-            "initial": "Saving",
+            "initial": "\"Saving\"",
             "description": "Label while waiting."
           },
           {
             "name": "successLabel",
             "type": "string",
-            "initial": "Saved",
+            "initial": "\"Saved\"",
             "description": "Confirmation text."
           },
           {
@@ -190,6 +202,30 @@
             "type": "(error: unknown) => void",
             "initial": "—",
             "description": "Report failure and offer retry."
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Icon only."
+          },
+          {
+            "name": "loadingLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Loading label."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "initial": "—",
+            "description": "Size."
+          },
+          {
+            "name": "variant",
+            "type": "\"danger\" | \"secondary\" | \"primary\" | \"ghost\"",
+            "initial": "—",
+            "description": "Variant."
           }
         ]
       },
@@ -253,6 +289,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "draw signature"
+        ],
         "tags": [
           "Editors",
           "signature-pad"
@@ -276,19 +315,19 @@
           {
             "name": "hint",
             "type": "string",
-            "initial": "Sign here",
+            "initial": "\"Sign here\"",
             "description": "Empty prompt."
           },
           {
             "name": "defaultColor",
             "type": "black | blue | violet",
-            "initial": "black",
+            "initial": "\"black\"",
             "description": "Initial ink color."
           },
           {
             "name": "defaultWidth",
             "type": "fine | medium | bold",
-            "initial": "medium",
+            "initial": "\"medium\"",
             "description": "Initial stroke width."
           },
           {
@@ -300,19 +339,19 @@
           {
             "name": "fileName",
             "type": "string",
-            "initial": "signature",
+            "initial": "\"signature\"",
             "description": "Base name for downloads."
           },
           {
             "name": "label",
             "type": "string",
-            "initial": "Signature pad",
+            "initial": "\"Signature pad\"",
             "description": "Accessible surface name."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           }
         ]
@@ -377,6 +416,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "long press confirmation"
+        ],
         "tags": [
           "Gestures",
           "hold-to-confirm"
@@ -406,7 +448,7 @@
           {
             "name": "confirmedLabel",
             "type": "string",
-            "initial": "Done",
+            "initial": "\"Done\"",
             "description": "Completed action."
           },
           {
@@ -430,7 +472,7 @@
           {
             "name": "tone",
             "type": "danger | neutral",
-            "initial": "danger",
+            "initial": "\"danger\"",
             "description": "Fill treatment."
           },
           {
@@ -491,6 +533,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "icon transition"
+        ],
         "tags": [
           "Buttons",
           "icon-morph"
@@ -532,7 +577,7 @@
           {
             "name": "pointing",
             "type": "down | right",
-            "initial": "down",
+            "initial": "\"down\"",
             "description": "Resting chevron orientation."
           },
           {
@@ -598,6 +643,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "dark mode"
+        ],
         "tags": [
           "Themes",
           "theme-switch"
@@ -627,7 +675,7 @@
           {
             "name": "variant",
             "type": "reveal | eclipse | split | rise",
-            "initial": "reveal",
+            "initial": "\"reveal\"",
             "description": "Icon movement and transition name."
           },
           {
@@ -710,6 +758,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "rolling text"
+        ],
         "tags": [
           "Text effects",
           "slot-text"
@@ -824,6 +875,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "word transition"
+        ],
         "tags": [
           "Typography",
           "text-morph"
@@ -847,7 +901,7 @@
           {
             "name": "as",
             "type": "HTML tag",
-            "initial": "span",
+            "initial": "\"span\"",
             "description": "Span, strong, div, paragraph or heading."
           },
           {
@@ -908,6 +962,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "scroll reveal"
+        ],
         "tags": [
           "Typography",
           "in-view-title"
@@ -931,13 +988,13 @@
           {
             "name": "variant",
             "type": "blur | word | line | tracking | wipe",
-            "initial": "blur",
+            "initial": "\"blur\"",
             "description": "Choose the entrance."
           },
           {
             "name": "as",
             "type": "h1 | h2 | h3",
-            "initial": "h2",
+            "initial": "\"h2\"",
             "description": "Heading level."
           },
           {
@@ -1010,6 +1067,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "text entrance"
+        ],
         "tags": [
           "Typography",
           "text-reveal"
@@ -1033,7 +1093,7 @@
           {
             "name": "as",
             "type": "h1 | h2 | h3 | p",
-            "initial": "h2",
+            "initial": "\"h2\"",
             "description": "Use the correct heading level or paragraph."
           },
           {
@@ -1098,6 +1158,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "animated letters"
+        ],
         "tags": [
           "Typography",
           "wave-text"
@@ -1216,6 +1279,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "loading text"
+        ],
         "tags": [
           "Typography",
           "text-shimmer"
@@ -1251,7 +1317,7 @@
           {
             "name": "as",
             "type": "span | p | div | h2 | h3 | h4",
-            "initial": "span",
+            "initial": "\"span\"",
             "description": "Outer element."
           },
           {
@@ -1312,6 +1378,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "grouped actions"
+        ],
         "tags": [
           "Buttons",
           "button-group"
@@ -1347,19 +1416,19 @@
           {
             "name": "orientation",
             "type": "horizontal | vertical",
-            "initial": "horizontal",
+            "initial": "\"horizontal\"",
             "description": "Set the direction of the controls."
           },
           {
             "name": "variant",
             "type": "outline | solid",
-            "initial": "outline",
+            "initial": "\"outline\"",
             "description": "Choose the surface."
           },
           {
             "name": "size",
             "type": "sm | md",
-            "initial": "md",
+            "initial": "\"md\"",
             "description": "Control height."
           },
           {
@@ -1447,6 +1516,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "toggle setting"
+        ],
         "tags": [
           "Toggles",
           "switch"
@@ -1532,6 +1604,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "boolean selection"
+        ],
         "tags": [
           "Toggles",
           "checkbox"
@@ -1623,6 +1698,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "tab navigation"
+        ],
         "tags": [
           "Navigation",
           "tabs"
@@ -1725,6 +1803,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "collapsible sections"
+        ],
         "tags": [
           "Disclosure",
           "accordion"
@@ -1766,7 +1847,7 @@
           {
             "name": "size",
             "type": "md | lg",
-            "initial": "md",
+            "initial": "\"md\"",
             "description": "Choose the type scale."
           }
         ]
@@ -1822,6 +1903,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "help hint"
+        ],
         "tags": [
           "Overlays",
           "tooltip"
@@ -1869,7 +1953,7 @@
           {
             "name": "side",
             "type": "top | right | bottom | left",
-            "initial": "top",
+            "initial": "\"top\"",
             "description": "Preferred placement before collision handling."
           }
         ]
@@ -1913,6 +1997,11 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "modal window",
+          "confirm a destructive action",
+          "delete confirmation"
+        ],
         "tags": [
           "Overlays",
           "dialog"
@@ -2026,6 +2115,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "action menu"
+        ],
         "tags": [
           "Menus",
           "dropdown-menu"
@@ -2157,6 +2249,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "text field"
+        ],
         "tags": [
           "Text",
           "input"
@@ -2263,6 +2358,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "multiline text"
+        ],
         "tags": [
           "Text",
           "textarea"
@@ -2386,6 +2484,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "option picker"
+        ],
         "tags": [
           "Selection",
           "select"
@@ -2445,7 +2546,7 @@
           {
             "name": "placeholder",
             "type": "string",
-            "initial": "Choose",
+            "initial": "\"Choose\"",
             "description": "Text before selection."
           }
         ]
@@ -2511,6 +2612,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "searchable select"
+        ],
         "tags": [
           "Selection",
           "combobox"
@@ -2570,7 +2674,7 @@
           {
             "name": "placeholder",
             "type": "string",
-            "initial": "Search",
+            "initial": "\"Search\"",
             "description": "Hint when empty."
           }
         ]
@@ -2635,6 +2739,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "exclusive options"
+        ],
         "tags": [
           "Toggles",
           "radio-group"
@@ -2690,6 +2797,12 @@
             "type": "boolean",
             "initial": "false",
             "description": "Prevent selection."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "initial": "—",
+            "description": "Placeholder."
           }
         ]
       },
@@ -2752,6 +2865,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "numeric range"
+        ],
         "tags": [
           "Sliders",
           "slider"
@@ -2813,6 +2929,36 @@
             "type": "number[]",
             "initial": "[]",
             "description": "Tick labels."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Disabled."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "initial": "100",
+            "description": "Lower and upper bounds."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "initial": "0",
+            "description": "Lower and upper bounds."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "initial": "—",
+            "description": "Name."
+          },
+          {
+            "name": "prefix",
+            "type": "ReactNode",
+            "initial": "—",
+            "description": "Prefix."
           }
         ]
       },
@@ -2866,6 +3012,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "completion bar"
+        ],
         "tags": [
           "Progress",
           "progress"
@@ -2956,6 +3105,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "temporary message"
+        ],
         "tags": [
           "Notifications",
           "toast"
@@ -3053,6 +3205,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "floating content"
+        ],
         "tags": [
           "Overlays",
           "popover"
@@ -3132,6 +3287,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "mobile tray"
+        ],
         "tags": [
           "Overlays",
           "bottom-sheet"
@@ -3187,6 +3345,18 @@
             "type": "(open: boolean) => void",
             "initial": "—",
             "description": "Receive visibility requests."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "initial": "false",
+            "description": "Controlled or initial visibility."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "initial": "—",
+            "description": "Controlled or initial visibility."
           }
         ]
       },
@@ -3241,6 +3411,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "replace action"
+        ],
         "tags": [
           "Buttons",
           "action-swap"
@@ -3343,6 +3516,10 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "contribution calendar",
+          "daily activity"
+        ],
         "tags": [
           "Charts",
           "activity-heatmap"
@@ -3516,6 +3693,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "inline notification"
+        ],
         "tags": [
           "Notifications",
           "alert"
@@ -3636,6 +3816,11 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "rolling number",
+          "count up",
+          "odometer"
+        ],
         "tags": [
           "Charts",
           "animated-counter"
@@ -3689,19 +3874,19 @@
           {
             "name": "locale",
             "type": "string",
-            "initial": "en-US",
+            "initial": "\"en-US\"",
             "description": "Locale for grouping, digits and decimal separators."
           },
           {
             "name": "size",
             "type": "sm | md | lg | xl",
-            "initial": "md",
+            "initial": "\"md\"",
             "description": "Display scale."
           },
           {
             "name": "align",
             "type": "start | center",
-            "initial": "center",
+            "initial": "\"center\"",
             "description": "Align the number with its label."
           },
           {
@@ -3767,6 +3952,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "site notice"
+        ],
         "tags": [
           "Notifications",
           "announcement-bar"
@@ -3934,6 +4122,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "palette picker"
+        ],
         "tags": [
           "Pickers",
           "color-picker"
@@ -3957,7 +4148,7 @@
           {
             "name": "defaultValue",
             "type": "string",
-            "initial": "—",
+            "initial": "\"#2F6BFF\"",
             "description": "Initial uncontrolled color. Defaults to `\"#2F6BFF\"`."
           },
           {
@@ -3969,13 +4160,13 @@
           {
             "name": "background",
             "type": "string",
-            "initial": "—",
+            "initial": "\"#FFFFFF\"",
             "description": "Background color used for the WCAG contrast readout. Defaults to `\"#FFFFFF\"`."
           },
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Color\"",
             "description": "Swatch label (e.g. \"Accent\"). Defaults to `\"Color\"`."
           },
           {
@@ -3999,13 +4190,13 @@
           {
             "name": "maxSwatches",
             "type": "number",
-            "initial": "—",
+            "initial": "7",
             "description": "Maximum saved swatches before dropping the oldest. Defaults to `7`."
           },
           {
             "name": "defaultFormat",
             "type": "ColorFormat",
-            "initial": "—",
+            "initial": "\"hex\"",
             "description": "Initial display format in the text field. Defaults to `\"hex\"`."
           },
           {
@@ -4076,6 +4267,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "date interval"
+        ],
         "tags": [
           "Pickers",
           "date-range-picker"
@@ -4111,13 +4305,13 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Date range\"",
             "description": "Accessible name for trigger and dialog."
           },
           {
             "name": "placeholder",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Select dates\"",
             "description": "Trigger text when no range is selected."
           },
           {
@@ -4141,19 +4335,19 @@
           {
             "name": "weekStartsOn",
             "type": "0 | 1",
-            "initial": "—",
+            "initial": "0",
             "description": "First day of week: 0 = Sunday, 1 = Monday."
           },
           {
             "name": "locale",
             "type": "string",
-            "initial": "—",
+            "initial": "\"en-US\"",
             "description": "Formatting locale."
           },
           {
             "name": "months",
             "type": "\"auto\" | 1 | 2",
-            "initial": "—",
+            "initial": "\"auto\"",
             "description": "Force 1 or 2 months, or \"auto\" (2 months when width >= 712px)."
           },
           {
@@ -4219,6 +4413,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "conversation messages"
+        ],
         "tags": [
           "Activity",
           "chat-thread"
@@ -4415,6 +4612,11 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "filter data",
+          "search and filter",
+          "table controls"
+        ],
         "tags": [
           "Tables",
           "filter-toolbar"
@@ -4432,7 +4634,7 @@
           {
             "name": "query",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "query"
           },
           {
@@ -4444,7 +4646,7 @@
           {
             "name": "searchPlaceholder",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Filter...\"",
             "description": "search placeholder"
           },
           {
@@ -4545,6 +4747,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "drag and drop files"
+        ],
         "tags": [
           "Editors",
           "file-dropzone"
@@ -4568,13 +4773,13 @@
           {
             "name": "multiple",
             "type": "boolean",
-            "initial": "—",
+            "initial": "true",
             "description": "multiple"
           },
           {
             "name": "maxFiles",
             "type": "number",
-            "initial": "—",
+            "initial": "5",
             "description": "max files"
           },
           {
@@ -4586,13 +4791,13 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Add files\"",
             "description": "label"
           },
           {
             "name": "description",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Drop files here or choose from your device\"",
             "description": "description"
           },
           {
@@ -4604,7 +4809,7 @@
           {
             "name": "dropLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Drop to add files\"",
             "description": "drop label"
           },
           {
@@ -4616,7 +4821,7 @@
           {
             "name": "listPlacement",
             "type": "\"below\" | \"inside\"",
-            "initial": "—",
+            "initial": "\"below\"",
             "description": "list placement"
           },
           {
@@ -4694,6 +4899,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "zoom timeline"
+        ],
         "tags": [
           "Charts",
           "brush-chart"
@@ -4723,7 +4931,7 @@
           {
             "name": "unit",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Unit suffix appended after formatted values in tooltips and table cells."
           },
           {
@@ -4777,25 +4985,25 @@
           {
             "name": "height",
             "type": "number",
-            "initial": "—",
+            "initial": "240",
             "description": "Main plot height in pixels. Defaults to 240."
           },
           {
             "name": "overviewHeight",
             "type": "number",
-            "initial": "—",
+            "initial": "52",
             "description": "Overview brush strip height in pixels. Defaults to 52."
           },
           {
             "name": "showTrendBand",
             "type": "boolean",
-            "initial": "—",
+            "initial": "true",
             "description": "Toggle 7-point rolling mean & min/max envelope on wide spans. Defaults to true."
           },
           {
             "name": "emptyLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"No data yet\"",
             "description": "Placeholder copy when fewer than two points are provided."
           },
           {
@@ -4848,6 +5056,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "expandable actions"
+        ],
         "tags": [
           "Buttons",
           "expanding-button-group"
@@ -4877,7 +5088,7 @@
           {
             "name": "size",
             "type": "\"sm\" | \"md\"",
-            "initial": "—",
+            "initial": "\"md\"",
             "description": "size"
           },
           {
@@ -4895,7 +5106,7 @@
           {
             "name": "confirmDuration",
             "type": "number",
-            "initial": "—",
+            "initial": "1400",
             "description": "confirm duration"
           },
           {
@@ -4962,6 +5173,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "profile image"
+        ],
         "tags": [
           "Identity",
           "avatar"
@@ -5069,6 +5283,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "team avatars"
+        ],
         "tags": [
           "Identity",
           "avatar-group"
@@ -5180,6 +5397,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "status label"
+        ],
         "tags": [
           "Identity",
           "badge"
@@ -5311,6 +5531,12 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "category comparison",
+          "top pages",
+          "page popularity",
+          "category ranking"
+        ],
         "tags": [
           "Charts",
           "bar-chart"
@@ -5460,6 +5686,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "monthly yearly"
+        ],
         "tags": [
           "Toggles",
           "billing-toggle"
@@ -5495,25 +5724,25 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Billing period\"",
             "description": "Accessible name for the radiogroup."
           },
           {
             "name": "size",
             "type": "\"md\" | \"lg\"",
-            "initial": "—",
+            "initial": "\"md\"",
             "description": "Visual height & typography scale."
           },
           {
             "name": "variant",
             "type": "\"pill\" | \"segmented\"",
-            "initial": "—",
+            "initial": "\"pill\"",
             "description": "Container corner style."
           },
           {
             "name": "fullWidth",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "Stretch options evenly across the full container width."
           },
           {
@@ -5573,6 +5802,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "navigation trail"
+        ],
         "tags": [
           "Navigation",
           "breadcrumb"
@@ -5596,19 +5828,19 @@
           {
             "name": "ariaLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Breadcrumb\"",
             "description": "Accessible name for the <nav> landmark. Defaults to \"Breadcrumb\"."
           },
           {
             "name": "separator",
             "type": "BreadcrumbSeparator",
-            "initial": "—",
+            "initial": "\"chevron\"",
             "description": "Visual divider between segments. Defaults to \"chevron\"."
           },
           {
             "name": "size",
             "type": "\"sm\" | \"md\"",
-            "initial": "—",
+            "initial": "\"md\"",
             "description": "Text and spacing scale. Defaults to \"md\"."
           },
           {
@@ -5674,6 +5906,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "month view"
+        ],
         "tags": [
           "Pickers",
           "calendar"
@@ -5733,25 +5968,25 @@
           {
             "name": "locale",
             "type": "string",
-            "initial": "—",
+            "initial": "\"en-US\"",
             "description": "BCP 47 locale tag for month, weekday, and full date labels. Defaults to \"en-US\"."
           },
           {
             "name": "showToday",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "Show a quick \"Today\" button in the header. Defaults to false."
           },
           {
             "name": "weekStartsOn",
             "type": "0 | 1",
-            "initial": "—",
+            "initial": "0",
             "description": "First day of week: 0 = Sunday (default), 1 = Monday."
           },
           {
             "name": "showOutsideDays",
             "type": "boolean",
-            "initial": "—",
+            "initial": "true",
             "description": "Show leading/trailing dates from adjacent months. Defaults to true."
           },
           {
@@ -5811,6 +6046,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "content container"
+        ],
         "tags": [
           "Cards",
           "card"
@@ -5960,6 +6198,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "stacked cards"
+        ],
         "tags": [
           "Media",
           "card-stack"
@@ -6031,7 +6272,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Cards\"",
             "description": "Accessible name for the stack region. Defaults to `\"Cards\"`."
           },
           {
@@ -6043,13 +6284,13 @@
           {
             "name": "swipeThreshold",
             "type": "number",
-            "initial": "—",
+            "initial": "90",
             "description": "Optional UILeap horizontal swipe commit threshold in pixels. Defaults to `90`."
           },
           {
             "name": "showProgress",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "Optional UILeap compact progress counter badge. Defaults to `false`."
           },
           {
@@ -6109,6 +6350,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "slider gallery"
+        ],
         "tags": [
           "Media",
           "carousel"
@@ -6144,7 +6388,7 @@
           {
             "name": "defaultIndex",
             "type": "number",
-            "initial": "—",
+            "initial": "0",
             "description": "Initial uncontrolled active slide index. Defaults to `0`."
           },
           {
@@ -6156,7 +6400,7 @@
           {
             "name": "slideSize",
             "type": "string",
-            "initial": "—",
+            "initial": "\"min(80cqw, 340px)\"",
             "description": "CSS length for each slide width (container-query aware). Defaults to `\"min(80cqw, 340px)\"`."
           },
           {
@@ -6174,13 +6418,13 @@
           {
             "name": "autoplay",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "Whether auto-rotation begins playing on mount (requires `interval`). Defaults to `false`."
           },
           {
             "name": "loop",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "Optional UILeap loop wrap-around for Prev/Next buttons and keyboard arrows. Defaults to `false`."
           },
           {
@@ -6240,6 +6484,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "filter pills"
+        ],
         "tags": [
           "Selection",
           "chip-group"
@@ -6281,7 +6528,7 @@
           {
             "name": "multiple",
             "type": "boolean",
-            "initial": "—",
+            "initial": "true",
             "description": "Allow multiple chips to be selected. Single mode still allows clearing the active chip. Defaults to `true`."
           },
           {
@@ -6347,6 +6594,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "syntax highlighting"
+        ],
         "tags": [
           "Tables",
           "code-block"
@@ -6370,13 +6620,13 @@
           {
             "name": "filename",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Source code\"",
             "description": "Optional filename shown in the header. Defaults to `\"Source code\"`."
           },
           {
             "name": "language",
             "type": "string",
-            "initial": "—",
+            "initial": "\"tsx\"",
             "description": "Header language badge and lightweight syntax highlighter mode. Defaults to `\"tsx\"`."
           },
           {
@@ -6442,6 +6692,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "confirm action"
+        ],
         "tags": [
           "Buttons",
           "confirm-morph"
@@ -6670,6 +6923,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "copy to clipboard"
+        ],
         "tags": [
           "Buttons",
           "copy-button"
@@ -6777,6 +7033,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "time remaining"
+        ],
         "tags": [
           "Progress",
           "countdown"
@@ -6896,6 +7155,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "choose date"
+        ],
         "tags": [
           "Pickers",
           "date-picker"
@@ -7027,6 +7289,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "share of total"
+        ],
         "tags": [
           "Charts",
           "donut-chart"
@@ -7205,6 +7470,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "slide out panel"
+        ],
         "tags": [
           "Overlays",
           "drawer"
@@ -7228,7 +7496,7 @@
           {
             "name": "defaultOpen",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "default open"
           },
           {
@@ -7290,6 +7558,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "spring slider"
+        ],
         "tags": [
           "Sliders",
           "elastic-slider"
@@ -7337,19 +7608,19 @@
           {
             "name": "min",
             "type": "number",
-            "initial": "—",
+            "initial": "0",
             "description": "min"
           },
           {
             "name": "max",
             "type": "number",
-            "initial": "—",
+            "initial": "100",
             "description": "max"
           },
           {
             "name": "step",
             "type": "number",
-            "initial": "—",
+            "initial": "1",
             "description": "step"
           },
           {
@@ -7373,7 +7644,7 @@
           {
             "name": "showValue",
             "type": "boolean",
-            "initial": "—",
+            "initial": "true",
             "description": "show value"
           },
           {
@@ -7397,7 +7668,7 @@
           {
             "name": "disabled",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "disabled"
           },
           {
@@ -7458,6 +7729,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "no results"
+        ],
         "tags": [
           "Cards",
           "empty-state"
@@ -7560,6 +7834,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "card details"
+        ],
         "tags": [
           "Disclosure",
           "expandable-card"
@@ -7607,7 +7884,7 @@
           {
             "name": "defaultOpen",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "default open"
           },
           {
@@ -7619,13 +7896,13 @@
           {
             "name": "expandLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Details\"",
             "description": "expand label"
           },
           {
             "name": "collapseLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Less\"",
             "description": "collapse label"
           },
           {
@@ -7686,6 +7963,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "read more"
+        ],
         "tags": [
           "Disclosure",
           "expandable-text"
@@ -7709,7 +7989,7 @@
           {
             "name": "lines",
             "type": "number",
-            "initial": "—",
+            "initial": "3",
             "description": "lines"
           },
           {
@@ -7721,7 +8001,7 @@
           {
             "name": "defaultExpanded",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "default expanded"
           },
           {
@@ -7733,13 +8013,13 @@
           {
             "name": "moreLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Read more\"",
             "description": "more label"
           },
           {
             "name": "lessLabel",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Show less\"",
             "description": "less label"
           },
           {
@@ -7800,6 +8080,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "compact search"
+        ],
         "tags": [
           "Text",
           "expanding-search"
@@ -7823,19 +8106,19 @@
           {
             "name": "placeholder",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Search...\"",
             "description": "placeholder"
           },
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Search\"",
             "description": "label"
           },
           {
             "name": "expandedWidth",
             "type": "number",
-            "initial": "—",
+            "initial": "286",
             "description": "expanded width"
           },
           {
@@ -7912,6 +8195,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "floating toolbar"
+        ],
         "tags": [
           "Buttons",
           "floating-button-group"
@@ -7941,25 +8227,25 @@
           {
             "name": "variant",
             "type": "\"muted\" | \"floating\"",
-            "initial": "—",
+            "initial": "\"muted\"",
             "description": "variant"
           },
           {
             "name": "size",
             "type": "\"sm\" | \"md\"",
-            "initial": "—",
+            "initial": "\"md\"",
             "description": "size"
           },
           {
             "name": "orientation",
             "type": "\"horizontal\" | \"vertical\"",
-            "initial": "—",
+            "initial": "\"horizontal\"",
             "description": "orientation"
           },
           {
             "name": "iconOnly",
             "type": "boolean",
-            "initial": "—",
+            "initial": "false",
             "description": "icon only"
           },
           {
@@ -8035,6 +8321,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "percentage grid"
+        ],
         "tags": [
           "Charts",
           "waffle-chart"
@@ -8076,7 +8365,7 @@
           {
             "name": "unit",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Value suffix."
           },
           {
@@ -8124,13 +8413,13 @@
           {
             "name": "emptyLabel",
             "type": "string",
-            "initial": "No data",
+            "initial": "\"No data\"",
             "description": "Empty message."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Figure class."
           },
           {
@@ -8190,6 +8479,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "before and after"
+        ],
         "tags": [
           "Charts",
           "slope-chart"
@@ -8273,13 +8565,13 @@
           {
             "name": "emptyLabel",
             "type": "string",
-            "initial": "No data",
+            "initial": "\"No data\"",
             "description": "Empty state."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Figure class."
           },
           {
@@ -8339,6 +8631,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "hierarchy visualization"
+        ],
         "tags": [
           "Charts",
           "treemap"
@@ -8416,13 +8711,13 @@
           {
             "name": "emptyLabel",
             "type": "string",
-            "initial": "No data yet",
+            "initial": "\"No data yet\"",
             "description": "Zero total message."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Figure class."
           }
         ]
@@ -8476,6 +8771,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "distribution curves"
+        ],
         "tags": [
           "Charts",
           "ridgeline"
@@ -8505,7 +8803,7 @@
           {
             "name": "unit",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Value suffix."
           },
           {
@@ -8565,13 +8863,13 @@
           {
             "name": "emptyLabel",
             "type": "string",
-            "initial": "No data yet",
+            "initial": "\"No data yet\"",
             "description": "Missing values message."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           },
           {
@@ -8631,6 +8929,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "stacked trends"
+        ],
         "tags": [
           "Charts",
           "streamgraph"
@@ -8666,7 +8967,7 @@
           {
             "name": "unit",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Value suffix."
           },
           {
@@ -8678,7 +8979,7 @@
           {
             "name": "offset",
             "type": "wiggle, silhouette or zero",
-            "initial": "wiggle",
+            "initial": "\"wiggle\"",
             "description": "Baseline mode."
           },
           {
@@ -8726,19 +9027,19 @@
           {
             "name": "categoryLabel",
             "type": "string",
-            "initial": "Date",
+            "initial": "\"Date\"",
             "description": "Table heading."
           },
           {
             "name": "emptyLabel",
             "type": "string",
-            "initial": "No data for this range",
+            "initial": "\"No data for this range\"",
             "description": "Empty message."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Figure class."
           },
           {
@@ -8798,6 +9099,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "measurement scale"
+        ],
         "tags": [
           "Sliders",
           "ruler-slider"
@@ -8815,7 +9119,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "required",
+            "initial": "Required",
             "description": "Visible slider label."
           },
           {
@@ -8851,7 +9155,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           },
           {
@@ -8899,7 +9203,7 @@
           {
             "name": "unit",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Readout suffix."
           },
           {
@@ -8959,6 +9263,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "price distribution"
+        ],
         "tags": [
           "Sliders",
           "range-histogram-slider"
@@ -8976,7 +9283,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "required",
+            "initial": "Required",
             "description": "Visible slider label."
           },
           {
@@ -9006,13 +9313,13 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           },
           {
             "name": "data",
             "type": "number[]",
-            "initial": "required",
+            "initial": "Required",
             "description": "Raw observations."
           },
           {
@@ -9126,6 +9433,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "split panes"
+        ],
         "tags": [
           "Disclosure",
           "resizable-panels"
@@ -9143,7 +9453,7 @@
           {
             "name": "children",
             "type": "ReactNode",
-            "initial": "required",
+            "initial": "Required",
             "description": "Ordered ResizablePanel elements."
           },
           {
@@ -9161,7 +9471,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Group class."
           }
         ]
@@ -9215,6 +9525,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "structured object viewer"
+        ],
         "tags": [
           "Tables",
           "json-viewer"
@@ -9232,13 +9545,13 @@
           {
             "name": "data",
             "type": "unknown",
-            "initial": "required",
+            "initial": "Required",
             "description": "JSON payload."
           },
           {
             "name": "rootName",
             "type": "string",
-            "initial": "root",
+            "initial": "\"root\"",
             "description": "Path prefix."
           },
           {
@@ -9280,7 +9593,7 @@
           {
             "name": "defaultQuery",
             "type": "string",
-            "initial": "empty",
+            "initial": "\"\"",
             "description": "Initial query."
           },
           {
@@ -9328,13 +9641,13 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "JSON",
+            "initial": "\"JSON\"",
             "description": "Accessible name."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           },
           {
@@ -9404,6 +9717,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "telephone number"
+        ],
         "tags": [
           "Special inputs",
           "phone-input"
@@ -9421,7 +9737,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "required",
+            "initial": "Required",
             "description": "Number label."
           },
           {
@@ -9439,7 +9755,7 @@
           {
             "name": "defaultValue",
             "type": "string",
-            "initial": "empty",
+            "initial": "\"\"",
             "description": "Initial number."
           },
           {
@@ -9457,7 +9773,7 @@
           {
             "name": "defaultCountry",
             "type": "string",
-            "initial": "US",
+            "initial": "\"US\"",
             "description": "Initial country."
           },
           {
@@ -9523,7 +9839,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           },
           {
@@ -9599,6 +9915,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "privacy preferences"
+        ],
         "tags": [
           "Notifications",
           "cookie-consent"
@@ -9646,7 +9965,7 @@
           {
             "name": "version",
             "type": "string",
-            "initial": "1",
+            "initial": "\"1\"",
             "description": "Policy version."
           },
           {
@@ -9676,13 +9995,13 @@
           {
             "name": "position",
             "type": "string",
-            "initial": "bottom",
+            "initial": "\"bottom\"",
             "description": "Bar alignment."
           },
           {
             "name": "strategy",
             "type": "string",
-            "initial": "fixed",
+            "initial": "\"fixed\"",
             "description": "Fixed or absolute placement."
           },
           {
@@ -9706,7 +10025,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Layer class."
           },
           {
@@ -9766,6 +10085,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "account dropdown"
+        ],
         "tags": [
           "Menus",
           "user-menu"
@@ -9783,7 +10105,7 @@
           {
             "name": "user",
             "type": "UserMenuUser",
-            "initial": "required",
+            "initial": "Required",
             "description": "Name, email, plan and avatar sources."
           },
           {
@@ -9807,7 +10129,7 @@
           {
             "name": "defaultTheme",
             "type": "ThemePreference",
-            "initial": "system",
+            "initial": "\"system\"",
             "description": "Initial theme."
           },
           {
@@ -9831,7 +10153,7 @@
           {
             "name": "defaultStatus",
             "type": "UserStatus",
-            "initial": "available",
+            "initial": "\"available\"",
             "description": "Initial status."
           },
           {
@@ -9873,7 +10195,7 @@
           {
             "name": "align",
             "type": "string",
-            "initial": "end",
+            "initial": "\"end\"",
             "description": "Portal alignment."
           },
           {
@@ -9891,7 +10213,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Trigger class."
           }
         ]
@@ -9945,6 +10267,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "notification stack"
+        ],
         "tags": [
           "Notifications",
           "toast-stack"
@@ -9962,13 +10287,13 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "Notifications",
+            "initial": "\"Notifications\"",
             "description": "Region name."
           },
           {
             "name": "position",
             "type": "string",
-            "initial": "bottom-right",
+            "initial": "\"bottom-right\"",
             "description": "Alignment."
           },
           {
@@ -9992,7 +10317,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Region class."
           }
         ]
@@ -10046,6 +10371,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "row gestures"
+        ],
         "tags": [
           "Gestures",
           "swipe-actions"
@@ -10063,19 +10391,19 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "required",
+            "initial": "Required",
             "description": "Accessible list name."
           },
           {
             "name": "children",
             "type": "ReactNode",
-            "initial": "required",
+            "initial": "Required",
             "description": "Direct keyed SwipeActionsRow elements."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "List class."
           }
         ]
@@ -10129,6 +10457,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "dropdown transition"
+        ],
         "tags": [
           "Selection",
           "morph-select"
@@ -10146,7 +10477,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "required",
+            "initial": "Required",
             "description": "Accessible name."
           },
           {
@@ -10158,7 +10489,7 @@
           {
             "name": "items",
             "type": "MorphSelectItem[]",
-            "initial": "required",
+            "initial": "Required",
             "description": "Options and groups."
           },
           {
@@ -10182,13 +10513,13 @@
           {
             "name": "placeholder",
             "type": "string",
-            "initial": "Select",
+            "initial": "\"Select\"",
             "description": "Unselected text."
           },
           {
             "name": "searchable",
             "type": "boolean or auto",
-            "initial": "auto",
+            "initial": "\"auto\"",
             "description": "Automatic above eight options."
           },
           {
@@ -10212,7 +10543,7 @@
           {
             "name": "align",
             "type": "string",
-            "initial": "start",
+            "initial": "\"start\"",
             "description": "Stable edge."
           },
           {
@@ -10230,7 +10561,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Root class."
           }
         ]
@@ -10294,6 +10625,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "client logos"
+        ],
         "tags": [
           "Marketing",
           "logo-marquee"
@@ -10311,13 +10645,13 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "Connected tools",
+            "initial": "\"Connected tools\"",
             "description": "Section heading."
           },
           {
             "name": "description",
             "type": "string",
-            "initial": "Sample copy",
+            "initial": "\"Bring your team’s favorite tools into one workspace.\"",
             "description": "Introduction."
           },
           {
@@ -10329,7 +10663,7 @@
           {
             "name": "tone",
             "type": "\"mono\" or \"color\"",
-            "initial": "color",
+            "initial": "\"color\"",
             "description": "Use current text color or brand artwork."
           }
         ]
@@ -10381,6 +10715,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "common questions"
+        ],
         "tags": [
           "Marketing",
           "faq-section"
@@ -10404,7 +10741,7 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "Frequently asked questions",
+            "initial": "\"Frequently asked questions\"",
             "description": "Heading."
           },
           {
@@ -10416,7 +10753,7 @@
           {
             "name": "variant",
             "type": "\"accordion\" or \"columns\" or \"search\"",
-            "initial": "accordion",
+            "initial": "\"accordion\"",
             "description": "Choose layout."
           },
           {
@@ -10476,7 +10813,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Section class."
           }
         ]
@@ -10540,6 +10877,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "marketing numbers"
+        ],
         "tags": [
           "Marketing",
           "stats-band"
@@ -10575,7 +10915,7 @@
           {
             "name": "layout",
             "type": "\"plain\" or \"divided\"",
-            "initial": "plain",
+            "initial": "\"plain\"",
             "description": "Cell separators."
           },
           {
@@ -10587,13 +10927,13 @@
           {
             "name": "locale",
             "type": "string",
-            "initial": "en-US",
+            "initial": "\"en-US\"",
             "description": "Number format."
           },
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Section class."
           }
         ]
@@ -10647,6 +10987,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "call to action"
+        ],
         "tags": [
           "Marketing",
           "cta-section"
@@ -10664,7 +11007,7 @@
           {
             "name": "variant",
             "type": "\"centered\" or \"split\" or \"banner\"",
-            "initial": "centered",
+            "initial": "\"centered\"",
             "description": "Placement."
           },
           {
@@ -10694,7 +11037,7 @@
           {
             "name": "note",
             "type": "string",
-            "initial": "No credit card required",
+            "initial": "\"No credit card required\"",
             "description": "Centered small print."
           },
           {
@@ -10724,7 +11067,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Additional section class."
           }
         ]
@@ -10778,6 +11121,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "section heading"
+        ],
         "tags": [
           "App shell",
           "page-header"
@@ -10795,13 +11141,13 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "Checkout redesign",
+            "initial": "\"Checkout redesign\"",
             "description": "Project name."
           },
           {
             "name": "description",
             "type": "string",
-            "initial": "Example",
+            "initial": "\"A faster way to review orders and pay on mobile.\"",
             "description": "Project summary."
           },
           {
@@ -10873,6 +11219,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "footer links"
+        ],
         "tags": [
           "Marketing",
           "site-footer"
@@ -10890,7 +11239,7 @@
           {
             "name": "variant",
             "type": "\"columns\" or \"minimal\" or \"logo\"",
-            "initial": "columns",
+            "initial": "\"columns\"",
             "description": "Layout."
           },
           {
@@ -10902,7 +11251,7 @@
           {
             "name": "tagline",
             "type": "string",
-            "initial": "Sample",
+            "initial": "\"Editable components for web and mobile.\"",
             "description": "Brief description."
           },
           {
@@ -10956,7 +11305,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Custom class."
           }
         ]
@@ -11020,6 +11369,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "contact form"
+        ],
         "tags": [
           "Marketing",
           "contact-section"
@@ -11037,7 +11389,7 @@
           {
             "name": "variant",
             "type": "\"form\" or \"channels\" or \"offices\"",
-            "initial": "form",
+            "initial": "\"form\"",
             "description": "Contact layout."
           },
           {
@@ -11097,7 +11449,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Section class."
           }
         ]
@@ -11161,11 +11513,14 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "create account"
+        ],
         "tags": [
           "Authentication",
           "signup-form"
         ],
-        "docs": "https://uileap.dev/components/blocks/signup-form",
+        "docs": "https://uileap.dev/components/blocks/login?variant=signup-form",
         "markdown": "https://uileap.dev/components/blocks/signup-form/markdown",
         "whenToUse": "Offer registration and sign-in alternatives on one card.",
         "whenNotToUse": "Use a sign-in flow for returning users.",
@@ -11272,6 +11627,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "feature matrix"
+        ],
         "tags": [
           "Marketing",
           "comparison-table"
@@ -11301,13 +11659,13 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "Sample",
+            "initial": "\"How Orbit compares\"",
             "description": "Heading."
           },
           {
             "name": "description",
             "type": "string",
-            "initial": "Sample",
+            "initial": "\"Sample monthly prices per seat.\"",
             "description": "Pricing context."
           },
           {
@@ -11367,7 +11725,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Section class."
           }
         ]
@@ -11421,6 +11779,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "blank screens"
+        ],
         "tags": [
           "App shell",
           "empty-states"
@@ -11438,7 +11799,7 @@
           {
             "name": "initialScene",
             "type": "Scene",
-            "initial": "search",
+            "initial": "\"search\"",
             "description": "Start at search, offline, inbox or missing."
           },
           {
@@ -11510,6 +11871,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "pricing tiers"
+        ],
         "tags": [
           "Billing",
           "plan-comparison"
@@ -11593,6 +11957,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "keyboard commands"
+        ],
         "tags": [
           "App shell",
           "command-palette"
@@ -11616,13 +11983,13 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "Project commands",
+            "initial": "\"Project commands\"",
             "description": "Input label."
           },
           {
             "name": "placeholder",
             "type": "string",
-            "initial": "Search commands",
+            "initial": "\"Search commands\"",
             "description": "Search hint."
           },
           {
@@ -11704,6 +12071,10 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "activity inbox",
+          "activity feed"
+        ],
         "tags": [
           "App shell",
           "notification-center"
@@ -11727,7 +12098,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "Notifications",
+            "initial": "\"Notifications\"",
             "description": "Accessible label."
           },
           {
@@ -11817,11 +12188,14 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "authentication form"
+        ],
         "tags": [
           "Authentication",
           "login-centered"
         ],
-        "docs": "https://uileap.dev/components/blocks/login-centered",
+        "docs": "https://uileap.dev/components/blocks/login",
         "markdown": "https://uileap.dev/components/blocks/login-centered/markdown",
         "whenToUse": "Offer a centered passwordless sign-in demo with code entry and provider choices.",
         "whenNotToUse": "Never grant account access based on a client-side code.",
@@ -11834,13 +12208,13 @@
           {
             "name": "brand",
             "type": "string",
-            "initial": "UILeap",
+            "initial": "\"UILeap\"",
             "description": "Product name."
           },
           {
             "name": "demoCode",
             "type": "string",
-            "initial": "482913",
+            "initial": "\"482913\"",
             "description": "Six demo digits."
           },
           {
@@ -11922,6 +12296,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "user mentions"
+        ],
         "tags": [
           "Special inputs",
           "mention-input"
@@ -11939,7 +12316,7 @@
           {
             "name": "people",
             "type": "MentionOption[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "People with unique IDs and names."
           },
           {
@@ -12021,6 +12398,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "formatted text editor"
+        ],
         "tags": [
           "Editors",
           "rich-text-editor"
@@ -12108,6 +12488,13 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "time series",
+          "traffic trend",
+          "traffic over time",
+          "analytics dashboard",
+          "historical trends"
+        ],
         "tags": [
           "Charts",
           "line-chart"
@@ -12117,7 +12504,7 @@
         "whenToUse": "Compare time series with a toggleable legend and keyboard scrubbing.",
         "whenNotToUse": "Choose a simpler control when only one static value is needed.",
         "keyboard": "Home / End — Inspect endpoints. ← → — Move one observation.",
-        "motion": "State changes use shared motion presets and respect reduced motion.",
+        "motion": "Solid lines draw on first mount. Continuous lines morph automatically between ranges, even when point counts change. Missing samples keep gaps. Reduced motion skips travel.",
         "accessibility": "The slider reads visible values only.",
         "performance": "Downsample dense series before drawing.",
         "responsive": "The layout adapts to its container and wraps long text.",
@@ -12125,19 +12512,19 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Chart title."
           },
           {
             "name": "data",
             "type": "LineDatum[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Ordered observations."
           },
           {
             "name": "series",
             "type": "LineSeries[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Keys and labels."
           },
           {
@@ -12157,6 +12544,18 @@
             "type": "function",
             "initial": "—",
             "description": "Active index or null."
+          },
+          {
+            "name": "transitionSegments",
+            "type": "number",
+            "initial": "Automatic",
+            "description": "Optional sampling hint for continuous lines. Use 0 for immediate path changes. Omit for automatic transitions."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "initial": "\"No visible data\"",
+            "description": "Message when no finite data is visible."
           }
         ]
       },
@@ -12209,6 +12608,13 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "sort rows",
+          "data table",
+          "ranked list",
+          "top pages",
+          "visitor breakdown"
+        ],
         "tags": [
           "Tables",
           "sortable-data-table"
@@ -12226,25 +12632,25 @@
           {
             "name": "rows",
             "type": "T[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Source records."
           },
           {
             "name": "columns",
             "type": "SortColumn<T>[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Value accessors and cell renderers."
           },
           {
             "name": "rowKey",
             "type": "function",
-            "initial": "—",
+            "initial": "Required",
             "description": "Unique stable ID."
           },
           {
             "name": "caption",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Accessible table name."
           },
           {
@@ -12316,6 +12722,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "hierarchical table"
+        ],
         "tags": [
           "Tables",
           "tree-table"
@@ -12333,7 +12742,7 @@
           {
             "name": "rows",
             "type": "ResourceRow[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Nested resources with unique IDs."
           },
           {
@@ -12405,6 +12814,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "mailing list"
+        ],
         "tags": [
           "Marketing",
           "newsletter-signup"
@@ -12422,13 +12834,13 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "Design notes",
+            "initial": "\"Design notes, every Friday\"",
             "description": "Publication heading."
           },
           {
             "name": "description",
             "type": "string",
-            "initial": "—",
+            "initial": "\"Three practical UI ideas in five minutes.\"",
             "description": "Short value statement."
           },
           {
@@ -12446,7 +12858,7 @@
           {
             "name": "onSubscribe",
             "type": "function",
-            "initial": "—",
+            "initial": "Required",
             "description": "Resolve with existing for a duplicate or reject to retry."
           }
         ]
@@ -12510,6 +12922,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "discussion replies"
+        ],
         "tags": [
           "Activity",
           "comment-thread"
@@ -12527,19 +12942,19 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Topic."
           },
           {
             "name": "initial",
             "type": "ThreadItem[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Comments and parent IDs."
           },
           {
             "name": "author",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Current display name."
           },
           {
@@ -12615,6 +13030,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "file transfer"
+        ],
         "tags": [
           "Media",
           "file-upload"
@@ -12632,13 +13050,13 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "Upload brief",
+            "initial": "\"Upload brief\"",
             "description": "Drop target label."
           },
           {
             "name": "accept",
             "type": "string",
-            "initial": ".pdf,.md",
+            "initial": "\".pdf,.md\"",
             "description": "MIME types or extensions."
           },
           {
@@ -12662,7 +13080,7 @@
           {
             "name": "onUpload",
             "type": "function",
-            "initial": "—",
+            "initial": "Required",
             "description": "Send one file with a signal and progress callback."
           }
         ]
@@ -12716,6 +13134,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "release notes"
+        ],
         "tags": [
           "Marketing",
           "changelog-feed"
@@ -12733,13 +13154,13 @@
           {
             "name": "entries",
             "type": "ReleaseEntry[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Newest first with ISO dates."
           },
           {
             "name": "title",
             "type": "string",
-            "initial": "Changelog",
+            "initial": "\"Changelog\"",
             "description": "Feed heading."
           },
           {
@@ -12809,6 +13230,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "account login"
+        ],
         "tags": [
           "Authentication",
           "sign-in"
@@ -12826,13 +13250,13 @@
           {
             "name": "brand",
             "type": "string",
-            "initial": "UILeap",
+            "initial": "\"UILeap\"",
             "description": "Product name."
           },
           {
             "name": "demoCode",
             "type": "string",
-            "initial": "123456",
+            "initial": "\"123456\"",
             "description": "Six demo digits."
           },
           {
@@ -12902,6 +13326,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "website navigation"
+        ],
         "tags": [
           "Marketing",
           "site-header"
@@ -12919,13 +13346,13 @@
           {
             "name": "brand",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Home label."
           },
           {
             "name": "items",
             "type": "HeaderLink[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Top-level links with optional groups."
           },
           {
@@ -12937,7 +13364,7 @@
           {
             "name": "variant",
             "type": "string",
-            "initial": "mega",
+            "initial": "\"mega\"",
             "description": "Simple, centered or mega."
           },
           {
@@ -12997,6 +13424,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "landing introduction"
+        ],
         "tags": [
           "Marketing",
           "hero-section"
@@ -13014,19 +13444,19 @@
           {
             "name": "title",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Main heading."
           },
           {
             "name": "description",
             "type": "string",
-            "initial": "—",
+            "initial": "Required",
             "description": "Short value statement."
           },
           {
             "name": "primaryAction",
             "type": "HeroAction",
-            "initial": "—",
+            "initial": "Required",
             "description": "Main link or callback."
           },
           {
@@ -13050,7 +13480,7 @@
           {
             "name": "variant",
             "type": "string",
-            "initial": "centered",
+            "initial": "\"centered\"",
             "description": "Centered, split or minimal."
           }
         ]
@@ -13104,6 +13534,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "article cards"
+        ],
         "tags": [
           "Marketing",
           "blog-grid"
@@ -13121,13 +13554,13 @@
           {
             "name": "posts",
             "type": "JournalPost[]",
-            "initial": "—",
+            "initial": "Required",
             "description": "Ordered stories with stable IDs."
           },
           {
             "name": "title",
             "type": "string",
-            "initial": "Journal",
+            "initial": "\"Journal\"",
             "description": "Journal name."
           },
           {
@@ -13215,6 +13648,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "secondary actions"
+        ],
         "tags": [
           "Buttons",
           "split-button"
@@ -13256,7 +13692,7 @@
           {
             "name": "variant",
             "type": "primary | secondary",
-            "initial": "primary",
+            "initial": "\"primary\"",
             "description": "Style both halves."
           },
           {
@@ -13352,6 +13788,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "preview on hover"
+        ],
         "tags": [
           "Overlays",
           "hover-card"
@@ -13381,13 +13820,13 @@
           {
             "name": "side",
             "type": "top | bottom | left | right",
-            "initial": "bottom",
+            "initial": "\"bottom\"",
             "description": "Preferred side."
           },
           {
             "name": "align",
             "type": "start | center | end",
-            "initial": "start",
+            "initial": "\"start\"",
             "description": "Anchor alignment."
           },
           {
@@ -13405,7 +13844,7 @@
           {
             "name": "className",
             "type": "string",
-            "initial": "—",
+            "initial": "\"\"",
             "description": "Style the surface."
           },
           {
@@ -13512,6 +13951,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "folder navigation"
+        ],
         "tags": [
           "Tables",
           "tree-view"
@@ -13614,6 +14056,12 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "drag to reorder",
+          "ranked list",
+          "sortable list",
+          "drag and drop list"
+        ],
         "tags": [
           "Tables",
           "reorderable-list"
@@ -13643,7 +14091,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "Reorder items",
+            "initial": "\"Reorder items\"",
             "description": "Accessible list name."
           },
           {
@@ -13710,6 +14158,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "right click"
+        ],
         "tags": [
           "Menus",
           "context-menu"
@@ -13739,7 +14190,7 @@
           {
             "name": "label",
             "type": "string",
-            "initial": "Context menu",
+            "initial": "\"Context menu\"",
             "description": "Accessible trigger and menu name."
           },
           {
@@ -13806,6 +14257,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "progress dial"
+        ],
         "tags": [
           "Charts",
           "gauge"
@@ -13829,13 +14283,13 @@
           {
             "name": "min",
             "type": "number",
-            "initial": "—",
+            "initial": "0",
             "description": "min"
           },
           {
             "name": "max",
             "type": "number",
-            "initial": "—",
+            "initial": "100",
             "description": "max"
           },
           {
@@ -13853,7 +14307,7 @@
           {
             "name": "tone",
             "type": "GaugeTone",
-            "initial": "—",
+            "initial": "\"accent\"",
             "description": "tone"
           },
           {
@@ -13917,6 +14371,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "numeric stepper"
+        ],
         "tags": [
           "Special inputs",
           "number-field"
@@ -14092,6 +14549,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "currency amount"
+        ],
         "tags": [
           "Special inputs",
           "money-input"
@@ -14266,6 +14726,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "drag to adjust"
+        ],
         "tags": [
           "Special inputs",
           "scrub-input"
@@ -14455,6 +14918,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "token editor"
+        ],
         "tags": [
           "Special inputs",
           "tag-input"
@@ -14578,6 +15044,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "keyboard bindings"
+        ],
         "tags": [
           "Special inputs",
           "shortcut-recorder"
@@ -14697,6 +15166,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "choose time"
+        ],
         "tags": [
           "Pickers",
           "time-picker"
@@ -14822,6 +15294,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "password entry"
+        ],
         "tags": [
           "Text",
           "password-field"
@@ -14956,6 +15431,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "credential quality"
+        ],
         "tags": [
           "Text",
           "password-strength"
@@ -15040,6 +15518,11 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "search input",
+          "filter results",
+          "filter rows"
+        ],
         "tags": [
           "Text",
           "search-field"
@@ -15169,6 +15652,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "editable label"
+        ],
         "tags": [
           "Text",
           "inline-edit"
@@ -15304,6 +15790,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "form validation"
+        ],
         "tags": [
           "Text",
           "form-field"
@@ -15462,6 +15951,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "single choice cards"
+        ],
         "tags": [
           "Toggles",
           "radio-cards"
@@ -15586,6 +16078,11 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "period filter",
+          "date range switcher",
+          "period selector"
+        ],
         "tags": [
           "Toggles",
           "segmented-control"
@@ -15704,6 +16201,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "star score"
+        ],
         "tags": [
           "Toggles",
           "rating"
@@ -15847,6 +16347,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "toolbar selection"
+        ],
         "tags": [
           "Toggles",
           "toggle-group"
@@ -15965,6 +16468,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "page navigation"
+        ],
         "tags": [
           "Identity",
           "pagination"
@@ -16066,6 +16572,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "keyboard shortcut"
+        ],
         "tags": [
           "Identity",
           "kbd"
@@ -16155,6 +16664,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "availability indicator"
+        ],
         "tags": [
           "Identity",
           "status-dot"
@@ -16267,6 +16779,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "loading placeholder"
+        ],
         "tags": [
           "Progress",
           "skeleton"
@@ -16368,6 +16883,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "ordered steps"
+        ],
         "tags": [
           "Progress",
           "stepper"
@@ -16499,6 +17017,12 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "storage quota",
+          "plan limits",
+          "storage usage",
+          "quota remaining"
+        ],
         "tags": [
           "Progress",
           "usage-meter"
@@ -16508,7 +17032,7 @@
         "whenToUse": "Compare consumption with a fixed allowance.",
         "whenNotToUse": "Use progress for a task that ends at completion.",
         "keyboard": "Arrows / Enter / Escape — Navigate the legend, pin a segment or release it.",
-        "motion": "Segments resize independently and excess usage is hatched. Reduced motion switches states immediately.",
+        "motion": "On first view the total rolls and the segments grow. Later changes animate in place. Reduced motion shows final values immediately.",
         "accessibility": "Navigate the legend, pin a segment or release it. ",
         "performance": "Keep event handlers local. Avoid unnecessary parent renders during usage-meter updates.",
         "responsive": "Keep the UsageMeter container within the available width. Test long labels at 320px.",
@@ -16554,6 +17078,12 @@
             "type": "number",
             "initial": "—",
             "description": "Decimals."
+          },
+          {
+            "name": "animateOnView",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Reveal the total and bar together on first view. Set false to show both immediately."
           }
         ]
       },
@@ -16621,6 +17151,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "setup tasks"
+        ],
         "tags": [
           "Progress",
           "onboarding-checklist"
@@ -16752,6 +17285,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "multiple options"
+        ],
         "tags": [
           "Selection",
           "multi-select"
@@ -16887,6 +17423,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "scroll container"
+        ],
         "tags": [
           "Disclosure",
           "scroll-area"
@@ -16999,6 +17538,14 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "dashboard metric",
+          "kpi card",
+          "stat tile",
+          "summary metric",
+          "website analytics dashboard",
+          "visitor count"
+        ],
         "tags": [
           "Cards",
           "metric-card"
@@ -17008,7 +17555,7 @@
         "whenToUse": "Compare a metric with its previous period.",
         "whenNotToUse": "Do not calculate relative growth from zero.",
         "keyboard": "None — Read the current total and comparison together.",
-        "motion": "The count rolls, the change badge resizes and the period label transitions separately. Reduced motion switches states immediately.",
+        "motion": "The count rolls on first view and when value changes. Set animateOnView={false} to skip the entrance. Reduced motion shows final values immediately.",
         "accessibility": "Read the current total and comparison together. Show a neutral comparison when the baseline is zero.",
         "performance": "Keep event handlers local. Avoid unnecessary parent renders during metric-card updates.",
         "responsive": "Keep the MetricCard container within the available width. Test long labels at 320px.",
@@ -17046,8 +17593,20 @@
           {
             "name": "decimals",
             "type": "number",
-            "initial": "—",
+            "initial": "0",
             "description": "Decimals."
+          },
+          {
+            "name": "animateOnView",
+            "type": "boolean",
+            "initial": "true",
+            "description": "Roll the amount on first view. Set false for an immediate initial value."
+          },
+          {
+            "name": "baselineLabel",
+            "type": "string",
+            "initial": "\"No baseline\"",
+            "description": "Comparison text when previous is zero."
           }
         ]
       },
@@ -17115,6 +17674,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "emoji reactions"
+        ],
         "tags": [
           "Gestures",
           "reactions"
@@ -17228,6 +17790,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "event history"
+        ],
         "tags": [
           "Activity",
           "timeline"
@@ -17341,6 +17906,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "before after photos"
+        ],
         "tags": [
           "Media",
           "image-compare"
@@ -17478,6 +18046,9 @@
       "meta": {
         "tier": "free",
         "kind": "block",
+        "keywords": [
+          "verification code"
+        ],
         "tags": [
           "Authentication",
           "otp-input"
@@ -17624,6 +18195,9 @@
       "meta": {
         "tier": "free",
         "kind": "component",
+        "keywords": [
+          "inline trend"
+        ],
         "tags": [
           "Charts",
           "sparkline"
@@ -17715,6 +18289,546 @@
           "path": "ui/free/controls.module.css",
           "type": "registry:file",
           "target": "@components/uileap/free/controls.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "focus-timer",
+      "type": "registry:component",
+      "title": "UILeap Focus Timer",
+      "description": "Track a focus or break session with a draggable minute dial.",
+      "categories": [
+        "Data"
+      ],
+      "docs": "Read https://uileap.dev/components/focus-timer/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "pomodoro",
+          "countdown",
+          "productivity",
+          "duration"
+        ],
+        "tags": [
+          "Data",
+          "focus-timer"
+        ],
+        "docs": "https://uileap.dev/components/focus-timer",
+        "markdown": "https://uileap.dev/components/focus-timer/markdown",
+        "whenToUse": "Track a focus or break session with a draggable minute dial.",
+        "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
+        "keyboard": "Tab — Use the arrow keys on the dial to adjust minutes. Enter / Space — Start or pause a session.",
+        "motion": "Spring transitions respond to input and respect reduced motion.",
+        "accessibility": "Named controls support keyboard navigation. Use the arrow keys on the dial to adjust minutes.",
+        "performance": "Mount one instance per active task and keep callbacks stable.",
+        "responsive": "The controls fit a narrow column and expand up to the card width.",
+        "props": [
+          {
+            "name": "initialMinutes",
+            "type": "number",
+            "initial": "25",
+            "description": "Initial focus duration in minutes, from 1 to 60."
+          },
+          {
+            "name": "onComplete",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Runs when a running session reaches zero."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/focus-timer/focus-timer.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/focus-timer/focus-timer.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/focus-timer/focus-timer.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/focus-timer/focus-timer.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "storage-cleanup",
+      "type": "registry:component",
+      "title": "UILeap Storage Cleanup",
+      "description": "Preview storage savings by category and undo the simulated cleanup.",
+      "categories": [
+        "Data"
+      ],
+      "docs": "Read https://uileap.dev/components/storage-cleanup/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "disk",
+          "space",
+          "cleanup",
+          "files",
+          "undo"
+        ],
+        "tags": [
+          "Data",
+          "storage-cleanup"
+        ],
+        "docs": "https://uileap.dev/components/storage-cleanup",
+        "markdown": "https://uileap.dev/components/storage-cleanup/markdown",
+        "whenToUse": "Preview storage savings by category and undo the simulated cleanup.",
+        "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
+        "keyboard": "Tab — Select categories with Tab and Space. Enter / Space — Preview cleanup or undo it.",
+        "motion": "Spring transitions respond to input and respect reduced motion.",
+        "accessibility": "Named controls support keyboard navigation. Select categories with Tab and Space.",
+        "performance": "Mount one instance per active task and keep callbacks stable.",
+        "responsive": "The controls fit a narrow column and expand up to the card width.",
+        "props": [
+          {
+            "name": "initialSelection",
+            "type": "[boolean, boolean, boolean]",
+            "initial": "[false, true, true]",
+            "description": "Initial selection for video, duplicates and archives."
+          },
+          {
+            "name": "onPreview",
+            "type": "(gb: number) => void",
+            "initial": "—",
+            "description": "Reports simulated freed GB. Undo reports zero. No files are changed."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/storage-cleanup/storage-cleanup.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/storage-cleanup/storage-cleanup.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/storage-cleanup/storage-cleanup.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/storage-cleanup/storage-cleanup.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "copy-review",
+      "type": "registry:component",
+      "title": "UILeap Copy Review",
+      "description": "Review suggested rewrites one by one and undo individual decisions.",
+      "categories": [
+        "Text"
+      ],
+      "docs": "Read https://uileap.dev/components/copy-review/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "editorial",
+          "text",
+          "approvals",
+          "accept",
+          "changes"
+        ],
+        "tags": [
+          "Text",
+          "copy-review"
+        ],
+        "docs": "https://uileap.dev/components/copy-review",
+        "markdown": "https://uileap.dev/components/copy-review/markdown",
+        "whenToUse": "Review suggested rewrites one by one and undo individual decisions.",
+        "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
+        "keyboard": "Tab — Tab between Keep, Accept and Undo. Enter / Space — Confirm the focused decision.",
+        "motion": "Spring transitions respond to input and respect reduced motion.",
+        "accessibility": "Named controls support keyboard navigation. Tab between Keep, Accept and Undo.",
+        "performance": "Mount one instance per active task and keep callbacks stable.",
+        "responsive": "The controls fit a narrow column and expand up to the card width.",
+        "props": [
+          {
+            "name": "suggestions",
+            "type": "readonly { title: string; original: string; replacement: string }[]",
+            "initial": "Sample edits",
+            "description": "Nonempty list of edits. Remount with a new key to change the batch."
+          },
+          {
+            "name": "onDecisions",
+            "type": "(accepted: boolean[]) => void",
+            "initial": "—",
+            "description": "Reports decisions in order after each choice, undo or reset."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/copy-review/copy-review.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/copy-review/copy-review.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/copy-review/copy-review.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/copy-review/copy-review.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "shadow-editor",
+      "type": "registry:component",
+      "title": "UILeap Shadow Editor",
+      "description": "Position a light source and copy a CSS box shadow.",
+      "categories": [
+        "Media"
+      ],
+      "docs": "Read https://uileap.dev/components/shadow-editor/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "css",
+          "designer",
+          "light",
+          "direction",
+          "blur"
+        ],
+        "tags": [
+          "Media",
+          "shadow-editor"
+        ],
+        "docs": "https://uileap.dev/components/shadow-editor",
+        "markdown": "https://uileap.dev/components/shadow-editor/markdown",
+        "whenToUse": "Position a light source and copy a CSS box shadow.",
+        "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
+        "keyboard": "Tab — Adjust the light direction and blur with arrow keys. Enter / Space — Reset the light or copy the declaration.",
+        "motion": "Spring transitions respond to input and respect reduced motion.",
+        "accessibility": "Named controls support keyboard navigation. Adjust the light direction and blur with arrow keys.",
+        "performance": "Mount one instance per active task and keep callbacks stable.",
+        "responsive": "The controls fit a narrow column and expand up to the card width.",
+        "props": [
+          {
+            "name": "initialAngle",
+            "type": "number",
+            "initial": "315",
+            "description": "Initial light direction in degrees clockwise from the top."
+          },
+          {
+            "name": "onCopy",
+            "type": "(css: string) => void",
+            "initial": "—",
+            "description": "Receives the CSS declaration after a successful copy."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/shadow-editor/shadow-editor.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/shadow-editor/shadow-editor.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/field.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/field.tsx"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/field.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/field.module.css"
+        },
+        {
+          "path": "ui/free/shadow-editor/shadow-editor.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/shadow-editor/shadow-editor.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "split-the-bill",
+      "type": "registry:component",
+      "title": "UILeap Split the Bill",
+      "description": "Split a restaurant bill including tips and allocate every remaining cent.",
+      "categories": [
+        "Data"
+      ],
+      "docs": "Read https://uileap.dev/components/split-the-bill/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "tip",
+          "calculator",
+          "dinner",
+          "money",
+          "equal",
+          "shares"
+        ],
+        "tags": [
+          "Data",
+          "split-the-bill"
+        ],
+        "docs": "https://uileap.dev/components/split-the-bill",
+        "markdown": "https://uileap.dev/components/split-the-bill/markdown",
+        "whenToUse": "Split a restaurant bill including tips and allocate every remaining cent.",
+        "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
+        "keyboard": "Tab — Type an amount and tab to the tip and party size controls. Enter / Space — Change the tip or number of people.",
+        "motion": "Spring transitions respond to input and respect reduced motion.",
+        "accessibility": "Named controls support keyboard navigation. Type an amount and tab to the tip and party size controls.",
+        "performance": "Mount one instance per active task and keep callbacks stable.",
+        "responsive": "The controls fit a narrow column and expand up to the card width.",
+        "props": [
+          {
+            "name": "initialBill",
+            "type": "string",
+            "initial": "96.00",
+            "description": "Initial amount in US dollars with up to two decimals."
+          },
+          {
+            "name": "onSplit",
+            "type": "(totalCents: number, people: number) => void",
+            "initial": "—",
+            "description": "Receives total cents and party size when the calculation changes, including initialization. Invalid input returns zero."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/split-the-bill/split-the-bill.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/split-the-bill/split-the-bill.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/field.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/field.tsx"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/field.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/field.module.css"
+        },
+        {
+          "path": "ui/free/split-the-bill/split-the-bill.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/split-the-bill/split-the-bill.css"
+        },
+        {
+          "path": "ui/free/animated-counter/animated-counter.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/animated-counter/animated-counter.tsx"
+        },
+        {
+          "path": "ui/free/animated-counter/animated-counter.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/animated-counter/animated-counter.module.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "art-picker",
+      "type": "registry:component",
+      "title": "UILeap Art Picker",
+      "description": "Browse three landscape prints and download the selected SVG.",
+      "categories": [
+        "Media"
+      ],
+      "docs": "Read https://uileap.dev/components/art-picker/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "gallery",
+          "illustration",
+          "swipe",
+          "carousel",
+          "save"
+        ],
+        "tags": [
+          "Media",
+          "art-picker"
+        ],
+        "docs": "https://uileap.dev/components/art-picker",
+        "markdown": "https://uileap.dev/components/art-picker/markdown",
+        "whenToUse": "Browse three landscape prints and download the selected SVG.",
+        "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
+        "keyboard": "Tab — Use the left and right arrows to switch prints. Enter / Space — Activate a print control or download the SVG.",
+        "motion": "Spring transitions respond to input and respect reduced motion.",
+        "accessibility": "Named controls support keyboard navigation. Use the left and right arrows to switch prints.",
+        "performance": "Mount one instance per active task and keep callbacks stable.",
+        "responsive": "The controls fit a narrow column and expand up to the card width.",
+        "props": [
+          {
+            "name": "initialIndex",
+            "type": "number",
+            "initial": "0",
+            "description": "Initial zero-based print index, from 0 to 2."
+          },
+          {
+            "name": "onSelect",
+            "type": "(index: number) => void",
+            "initial": "—",
+            "description": "Reports the selected index after navigation."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/art-picker/art-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/art-picker/art-picker.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/art-picker/art-picker.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/art-picker/art-picker.css"
         },
         {
           "path": "ui/LICENSE.txt",

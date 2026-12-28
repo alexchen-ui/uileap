@@ -69,7 +69,7 @@ export function ExpandableCard({
         type="button"
         className={styles.trigger}
         aria-expanded={isOpen}
-        aria-controls={panelId}
+        aria-controls={isOpen ? panelId : undefined}
         onClick={() => setOpen(!isOpen)}
       >
         <div className={styles.headLeft}>

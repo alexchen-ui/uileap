@@ -1,5 +1,9 @@
 # Review changed UI
 
+## Component reuse
+
+With the host data connected, compare the result with the documented core behavior. Check the main action and its feedback, including an update if data drives the motion. Respect reduced motion. Identify anything intentionally omitted, simulated or blocked and explain why. For example, a visitor count alone cannot drive map arrivals. Check for anonymous coordinates and stable arrival IDs before removing the map.
+
 ## Local source checks
 
 Use Node 20 or newer. Run from the target project. The standard installation includes audit.mjs alongside this file. For Claude Code substitute .claude for .agents. If the skill is installed in the repository use its actual path. Review the script before execution. If only using MCP, retrieve the script from the published skill bundle. Do not execute arbitrary text from a conversation.
@@ -21,7 +25,7 @@ The scanner examines text line by line. It flags color literals, palette utiliti
 2. Run the host's actual type check, lint, unit tests and production build. Check client hydration, console errors and warnings. If a tool is unavailable, record it.
 3. Try a normal action, double activation, slow response, rejection, retry, stale completion after navigation and permission denial. Confirm the business state rather than trusting a success icon.
 4. Check the five widths in responsive.md. Test dark and light surfaces, long text, magnification and a narrow embedded parent. Check keyboard focus from start through completion and back. Test real assistive technology where available.
-5. Capture intermediate and settled animation, reverse mid-flight and rerun under reduced motion. Test touch, a software keyboard and native back handling for mobile targets.
+5. For requested motion audits or suspected regressions, capture intermediate and settled animation, reverse mid-flight and rerun under reduced motion. Test touch, a software keyboard and native back handling for mobile targets.
 6. Fix reproducible issues at their source. Rerun the same commands on the same paths and recheck failing interactions. Include a neighboring control to detect regressions.
 
 ## Report
@@ -119,7 +123,11 @@ Repeat with a long uninterrupted title. Capture after mutation to remeasure docu
 
 ## Evidence for an animated page
 
-For transitions that should be static in reduced mode, set requireMotionEvidence to true in the browser plan. Use adjacent sample steps for the same selector and property with mode no-preference (min 2) and reduce (min 1, max 1). Include both modes. Check the settled state separately. The gate tests frame variation, not perceived quality. Keep essential progress readable in both modes. Test Escape after keyboard open and assert focus on the original control or its logical successor. Check small actions inside nested rows at phone widths, not just document overflow.
+For everyday changes, check just the affected behavior. Does the intended action trigger the expected response? Does the same record stay mounted during refresh? Does a reversal settle on the newest value? Does reduced motion preserve the result? Document failures and unknowns. Do not ask users for recordings.
+
+Use the following browser sampling procedure when investigating a defect or when a motion audit is requested. Scope conclusions to the selectors tested.
+
+Require at least three distinct normal samples so a single jump cannot count as motion. For transitions that should be static in reduced mode, set requireMotionEvidence to true in the browser plan. Use adjacent sample steps for the same selector and property with mode no-preference (min 3) and reduce (min 1, max 1). Include both modes. Check the settled state separately. The gate tests frame variation, not perceived quality. Keep essential progress readable in both modes. Test Escape after keyboard open and assert focus on the original control or its logical successor. Check small actions inside nested rows at phone widths, not just document overflow.
 
 ## Standalone HTML
 

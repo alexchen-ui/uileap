@@ -1,0 +1,215 @@
+
+
+.ul-shadow-editor {
+  padding: 16px;
+  color: var(--ms-foreground);
+  --line: var(--ms-border);
+  --soft: var(--ms-muted);
+  --size: 40px;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-shadow-editor * {
+  box-sizing: border-box;
+}
+.ul-shadow-editor .ul-shadow-editor-box {
+  border: 1px solid var(--line);
+  padding: 22px;
+  background: var(--ms-surface);
+  border-radius: 26px;
+  box-shadow:
+    0 18px 46px -18px #1b273418,
+    0 2px 5px #1b273406;
+}
+.ul-shadow-editor :is(.ul-shadow-editor-line, .ul-shadow-editor-flex, button, a, .ul-shadow-editor-options, .ul-shadow-editor-icon, .ul-shadow-editor-sun, .ul-shadow-editor-tile) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ul-shadow-editor .ul-shadow-editor-line {
+  justify-content: space-between;
+  min-height: var(--size);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-shadow-editor strong {
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-shadow-editor small {
+  color: var(--soft);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-shadow-editor svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.7;
+}
+.ul-shadow-editor :is(button, input, a) {
+  color: inherit;
+  background: var(--ms-surface);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+.ul-shadow-editor :is(button, input, a, .ul-shadow-editor-dial):focus-visible {
+  outline: 2px solid #366deb;
+  outline-offset: 3px;
+}
+.ul-shadow-editor :is(button, a):disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.ul-shadow-editor .ul-shadow-editor-icon {
+  border-radius: 50%;
+  width: var(--size);
+  height: var(--size);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px #00000005;
+}
+.ul-shadow-editor .ul-shadow-editor-icon:hover {
+  background: var(--ms-surface-muted);
+}
+.ul-shadow-editor .ul-shadow-editor-black {
+  background: #191919;
+  color: white;
+  border-radius: 99px;
+  padding: 0 17px;
+  height: 42px;
+}
+.ul-shadow-editor .ul-shadow-editor-black:hover {
+  background: #292929;
+}
+.ul-shadow-editor .ul-shadow-editor-stage {
+  background: radial-gradient(#dcdde0 0.8px, transparent 1px) center / 15px 15px;
+  display: grid;
+  place-items: center;
+  padding: 26px 0;
+  margin: 8px 0 10px;
+  box-shadow: inset 0 0 25px 16px white;
+}
+.ul-shadow-editor .ul-shadow-editor-dial {
+  position: relative;
+  width: min(78%, 212px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed #b9bdc5;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.ul-shadow-editor .ul-shadow-editor-dial:active {
+  cursor: grabbing;
+}
+.ul-shadow-editor .ul-shadow-editor-tile {
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  border: 1px solid #e7e7e7;
+  background: linear-gradient(135deg, white, #f6f6f6);
+  pointer-events: none;
+}
+.ul-shadow-editor .ul-shadow-editor-tile svg {
+  width: 40%;
+  height: 40%;
+  stroke-width: 1.45;
+}
+.ul-shadow-editor .ul-shadow-editor-sun {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(#ffca54, #ffab23);
+  border: 2px solid white;
+  box-shadow:
+    0 3px 8px #8151272b,
+    0 0 0 6px #ffb42d1f;
+  width: 38px;
+  height: 38px;
+  color: #583306;
+}
+.ul-shadow-editor .ul-shadow-editor-sun {
+  border-radius: 50%;
+}
+.ul-shadow-editor .ul-shadow-editor-sun svg {
+  width: 20px;
+  height: 20px;
+}
+.ul-shadow-editor input[type="range"] {
+  width: 60%;
+  height: 36px;
+  accent-color: #191919;
+}
+.ul-shadow-editor output,
+.ul-shadow-editor code {
+  font-variant-numeric: tabular-nums;
+}
+.ul-shadow-editor .ul-shadow-editor-light output {
+  min-width: 34px;
+  text-align: end;
+}
+.ul-shadow-editor .ul-shadow-editor-rule {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 18px;
+}
+.ul-shadow-editor code {
+  color: var(--soft);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-shadow-editor textarea {
+  width: 100%;
+  margin-top: 10px;
+}
+.ul-shadow-editor .ul-shadow-editor-amount {
+  display: grid;
+  text-align: center;
+  gap: 5px;
+  justify-items: center;
+  margin: 25px 0 28px;
+  --ms-type-stat: 500 clamp(38px, 13vw, 52px)/1.15 var(--ms-font-display);
+}
+.ul-shadow-editor .ul-shadow-editor-amount > span:first-child {
+  color: var(--soft);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-shadow-editor .ul-shadow-editor-field {
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--soft);
+}
+.ul-shadow-editor .ul-shadow-editor-field input {
+  width: 95px;
+  text-align: right;
+  cursor: text;
+  min-height: 38px;
+  color: var(--ms-foreground);
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-field);
+  letter-spacing: var(--ms-type-field-tracking);
+}
+.ul-shadow-editor .ul-shadow-editor-field:focus-within {
+  outline: 2px solid #366deb;
+  outline-offset: 2px;
+}
+.ul-shadow-editor .ul-shadow-editor-field input:focus {
+  outline: none;
+}
+@media (max-width: 365px) {
+  .ul-shadow-editor .ul-shadow-editor-light {
+    padding: 16px;
+  }
+  .ul-shadow-editor .ul-shadow-editor-black {
+    padding: 0 12px;
+  }
+}
+
+.ul-shadow-editor {width:100%;max-width:414px;min-width:0;box-sizing:border-box;margin-inline:auto;text-align:left;}

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Add Art Picker, Copy Review, Focus Timer, Shadow Editor, Split the Bill and Storage Cleanup, bringing the free React library to 150 components.
+- Refresh shared motion and styles, plus nine existing components including Line Chart, Metric Card and Gauge.
+- Sync the public UILeap skill and both agent installation targets with the live registry.
+
 ## 1.2.0
 
 - Expand the free registry to 144 React components and blocks.

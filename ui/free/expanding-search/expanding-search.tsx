@@ -54,6 +54,10 @@ export function ExpandingSearch({
     height: number;
   } | null>(null);
 
+  React.useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items.slice(0, 5);
@@ -124,10 +128,10 @@ export function ExpandingSearch({
           className={styles.iconBtn}
           aria-label={label}
           aria-expanded={open}
-          aria-controls={listId}
+          aria-controls={open ? listId : undefined}
           onClick={() => {
             setOpen(true);
-            window.setTimeout(() => inputRef.current?.focus(), 40);
+            if (open) inputRef.current?.focus();
           }}
         >
           <Search size={15} />
@@ -139,9 +143,14 @@ export function ExpandingSearch({
             ref={inputRef}
             type="text"
             role="combobox"
+            disabled={!open}
+            aria-hidden={!open}
+            aria-activedescendant={
+              open && filtered[activeIndex] ? `${listId}-${activeIndex}` : undefined
+            }
             aria-autocomplete="list"
             aria-expanded={open}
-            aria-controls={listId}
+            aria-controls={open ? listId : undefined}
             value={query}
             placeholder={placeholder}
             className={[styles.input, open ? styles.inputOpen : ""]
@@ -237,6 +246,7 @@ export function ExpandingSearch({
                       rowRefs.current[idx] = el;
                     }}
                     type="button"
+                    id={`${listId}-${idx}`}
                     role="option"
                     aria-selected={activeIndex === idx}
                     className={styles.item}

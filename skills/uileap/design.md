@@ -54,7 +54,7 @@ node "$UILEAP/studio.mjs" override inspector inspector.patch.json
 node "$UILEAP/studio.mjs" resolve inspector
 ~~~
 
-Search returns ranked task profiles with matched terms, density, layout, candidate slugs and a business constraint. Inspect the live decision table in components.md. The general profile handles unknown terms. For a mobile editor resolve the editor task and also inspect the native profile. App examples cover sheets, not an entire native editor.
+Search ranks design profiles for layout, density, accessible palettes and task constraints. For component discovery use search_components and get_component, or the Markdown references in https://uileap.dev/llms.txt without MCP. The general profile handles unknown terms. Inspect the native profile for mobile work.
 
 Init writes design-system/MASTER.json once. Replace suggested role references with the actual project variables during design setup. For a page override supply a JSON file such as the following.
 
@@ -66,7 +66,7 @@ Override creates design-system/pages/inspector.json once. Edit existing records 
 
 ## Choose a direction from the task
 
-Run studio.mjs search with product and workflow terms. Separate an industry constraint from the screen structure. For “finance dashboard” adopt the precision of currency formatting and the dashboard layout. For “clinic settings” combine the privacy constraint with the host form. Inspect recommendation.actionPairs in both themes. Those pairs are proposals for a new palette. Assign approved values once in the host theme and consume named roles in components. Never replace a customer's theme during search.
+For optional layout guidance, use studio.mjs search with product and workflow terms. Separate industry constraints from screen structure. For a finance dashboard preserve precise currency formatting. Check recommendation.actionPairs in both themes and preserve the existing brand.
 
 | Context | Preserve | Remove when it competes |
 | --- | --- | --- |

@@ -28,11 +28,27 @@ function inspect() {
     }
     return parts.join(" > ") || "body";
   }
-  const rgb = (s) =>
-    s
-      .match(/^rgb\((\d+), (\d+), (\d+)\)$/)
-      ?.slice(1)
-      .map(Number);
+  // Resolve opaque CSS Color 4 tokens through the browser's sRGB conversion.
+  // Blended colors, layers and images still need composited inspection.
+  const cache = new Map();
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext("2d", {willReadFrequently:true});
+  function rgb(s) {
+    if (cache.has(s)) return cache.get(s);
+    let value = s.match(/^rgb\((\d+), (\d+), (\d+)\)$/)?.slice(1).map(Number);
+    if (!value && ctx && /^(?:oklch|oklab|lab|lch|color)\(/.test(s) &&
+        !s.includes("/") && CSS.supports("color",s)) {
+      ctx.clearRect(0,0,1,1);
+      ctx.fillStyle="transparent";
+      ctx.fillStyle=s;
+      ctx.fillRect(0,0,1,1);
+      const [r,g,b,a]=ctx.getImageData(0,0,1,1).data;
+      if (a===255) value=[r,g,b];
+    }
+    cache.set(s,value);
+    return value;
+  }
   function light(a) {
     return a
       .map((n) => n / 255)
@@ -122,8 +138,13 @@ function inspect() {
         selector,
         fix: "Verify the accessibility tree and supply an action name.",
       });
+    // Count visible clipping, but not a semantic 1px alternative for a visual counter.
+    const srText = text && !control && el.tabIndex < 0 && !el.isContentEditable &&
+      !el.querySelector("a,button,input,textarea,select,[tabindex]") &&
+      s.position === "absolute" && r.width <= 1 && r.height <= 1 &&
+      s.clipPath === "inset(50%)" && s.whiteSpace === "nowrap";
     if (
-      (control || text) &&
+      !srText && (control || text) &&
       !el.matches("input,textarea") &&
       el.clientWidth &&
       ((el.scrollWidth > el.clientWidth + 2 &&
@@ -142,7 +163,7 @@ function inspect() {
         reason:
           "Check target spacing or an equivalent accessible action under WCAG 2.5.8.",
       });
-    if (text && !el.matches(":disabled")) {
+    if (text && !srText && !el.matches(":disabled")) {
       const ratio = contrast(el, s);
       const threshold =
         parseFloat(s.fontSize) >= (+s.fontWeight >= 700 ? 18.67 : 24) ? 3 : 4.5;
@@ -369,7 +390,8 @@ export async function render(config, dir, report) {
   check(typeof requireMotionEvidence === "boolean", "Invalid motion evidence flag");
   if (requireMotionEvidence) {
     const samples = steps.filter(a => a.op === "sample");
-    const animated = samples.filter(a => a.mode === "no-preference" && a.min >= 2);
+    const animated = samples.filter(a => a.mode === "no-preference");
+    check(animated.every(a=>a.min>=3), "Motion evidence needs an intermediate frame beyond the two endpoints");
     check(modes.length === 2 && animated.length > 0 && animated.every(a =>
       samples.some(b => b.mode === "reduce" && b.selector === a.selector &&
         b.property === a.property && b.max === 1)),

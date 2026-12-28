@@ -53,9 +53,7 @@ export const DEFAULT_BILLING_OPTIONS: readonly BillingToggleOption[] = [
 ];
 
 const THUMB_SPRING = {
-  type: "spring" as const,
-  duration: motionBase.durations.considered,
-  bounce: 0,
+  ...motionBase.presets.gentle,
 };
 
 const INSTANT_TRANSITION = { duration: 0 };

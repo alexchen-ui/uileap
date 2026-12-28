@@ -565,8 +565,8 @@ export function FileDropzone({
           aria-describedby={`${descId} ${noteId}`}
           onClick={() => inputRef.current?.click()}
         >
-          <span className={styles.iconBox} aria-hidden="true">
-            <Upload size={18} />
+          <span className={styles.papers} aria-hidden="true">
+            <i className={styles.back}/><i className={styles.middle}/><i className={styles.front}><Upload size={20} /></i>
           </span>
           <span className={styles.copy}>
             <span className={styles.label}>{dragging ? dropLabel : label}</span>

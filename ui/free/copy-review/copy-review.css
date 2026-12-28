@@ -1,0 +1,332 @@
+/* Draft. Requires UILeap foundation. Only opt-in surfaces consume these aliases. */
+.ul-copy-review [data-ul-draft] {
+  --uld-tight: var(--space-6, 6px);
+  --uld-gap: var(--space-8, var(--ms-space-2));
+  --uld-group: var(--space-12, var(--ms-space-3));
+  --uld-pad: var(--space-16, var(--ms-space-4));
+  --uld-room: var(--space-24, var(--ms-space-8));
+  --uld-icon: var(--icon-size, 15px);
+  --uld-stroke: var(--icon-stroke, 1.65);
+  container: uld / inline-size;
+  inline-size: 100%;
+  min-width: 0;
+  color: var(--ms-foreground);
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-copy-review [data-ul-draft] > .ul-copy-review-uld-shell {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--uld-pad);
+  padding: var(--uld-pad);
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-panel);
+}
+.ul-copy-review {
+  --ink: var(--ms-foreground);
+  --line: var(--ms-border);
+  --paper: var(--ms-surface);
+  --muted: var(--ms-muted);
+  --wash: var(--ms-surface-muted);
+  --blue: #396ff4;
+  --good: #10876a;
+  --ring: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  --mark: color-mix(in srgb, var(--ink) 19%, var(--paper));
+  color: var(--ink);
+  max-width: 1080px;
+  padding: 0 20px;
+  margin: auto;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+[data-theme="dark"] .ul-copy-review {
+  --blue: #80a4ff;
+  --good: #64d4ac;
+}
+.ul-copy-review * {
+  box-sizing: border-box;
+}
+.ul-copy-review header,
+.ul-copy-review button,
+.ul-copy-review header b,
+.ul-copy-review nav,
+.ul-copy-review button span,
+.ul-copy-review footer,
+.ul-copy-review .ul-copy-review-buttons,
+.ul-copy-review .ul-copy-review-replacement small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ul-copy-review button {
+  position: relative;
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  padding: 0 14px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition: background var(--ms-duration-fast);
+  box-shadow: 0 2px 4px #00000005;
+  font: var(--ms-type-action);
+  letter-spacing: var(--ms-type-action-tracking);
+}
+.ul-copy-review button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ul-copy-review button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ul-copy-review button:enabled:hover {
+  background: var(--wash);
+}
+.ul-copy-review button:has(> svg:only-child) {
+  padding: 0;
+}
+.ul-copy-review header {
+  height: 78px;
+  justify-content: flex-start;
+  gap: 16px;
+}
+.ul-copy-review b {
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-copy-review img {
+  width: 30px;
+  height: 30px;
+}
+[data-theme="dark"] .ul-copy-review img {
+  filter: invert(1);
+}
+.ul-copy-review header span {
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+}
+.ul-copy-review header button {
+  margin-left: auto;
+}
+.ul-copy-review nav {
+  width: fit-content;
+  margin: auto;
+  border-radius: 16px;
+  background: var(--ring);
+  gap: 0;
+  padding: 4px;
+}
+.ul-copy-review nav {
+  margin-top: clamp(12px, calc(22vh - 145px), 96px);
+}
+.ul-copy-review button span {
+  position: relative;
+}
+.ul-copy-review section {
+  display: grid;
+  align-items: center;
+  min-height: 480px;
+  margin: 20px auto 12px;
+  max-width: 410px;
+}
+.ul-copy-review article {
+  min-width: 0;
+}
+.ul-copy-review .ul-copy-review-uld-shell {
+  border-radius: 28px;
+  padding: 24px;
+  box-shadow:
+    0 24px 60px -20px #11182715,
+    0 6px 16px -8px #11182710,
+    0 2px 3px #00000003;
+  gap: 22px;
+}
+.ul-copy-review [role="timer"] {
+  font-variant-numeric: tabular-nums;
+  font: var(--ms-type-stat);
+  letter-spacing: var(--ms-type-stat-tracking);
+}
+.ul-copy-review button.ul-copy-review-primary {
+  flex: 1;
+  background: var(--ink);
+  color: var(--paper);
+  border: 0;
+}
+.ul-copy-review button.ul-copy-review-primary:enabled:hover {
+  background: color-mix(in srgb, var(--ink) 89%, var(--paper));
+}
+.ul-copy-review .ul-copy-review-buttons button,
+.ul-copy-review .ul-copy-review-primary {
+  height: 46px;
+  min-width: 46px;
+}
+.ul-copy-review .ul-copy-review-buttons .ul-copy-review-primary svg:not(:last-child) {
+  fill: currentColor;
+  width: 14px;
+}
+.ul-copy-review footer {
+  max-width: 410px;
+  margin: auto;
+  padding-bottom: 24px;
+  color: var(--muted);
+  text-align: center;
+  justify-content: space-between;
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+}
+.ul-copy-review footer button {
+  color: var(--ink);
+  border-radius: 100%;
+  min-width: 34px;
+  height: 34px;
+}
+.ul-copy-review small {
+  color: var(--muted);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-copy-review .ul-copy-review-replacement {
+  padding: 16px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--good) 8%, var(--paper));
+}
+.ul-copy-review .ul-copy-review-replacement small {
+  justify-content: start;
+  color: var(--good);
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+}
+.ul-copy-review .ul-copy-review-replacement svg {
+  margin: 0;
+  color: inherit;
+}
+.ul-copy-review .ul-copy-review-complete {
+  display: grid;
+  justify-items: center;
+  padding: 34px 0;
+  color: var(--muted);
+}
+.ul-copy-review .ul-copy-review-complete h2 {
+  color: var(--ink);
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-copy-review .ul-copy-review-complete svg {
+  color: var(--good);
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 480px) {
+  .ul-copy-review {
+    padding: 0 14px;
+  }
+  .ul-copy-review nav button {
+    padding: 0 10px;
+  }
+  .ul-copy-review .ul-copy-review-uld-shell {
+    padding: 18px;
+    gap: 16px;
+  }
+  .ul-copy-review section {
+    min-height: 0;
+    margin-block: 28px;
+  }
+  .ul-copy-review footer button {
+    min-width: 36px;
+    height: 36px;
+  }
+}
+@media (max-width: 355px) {
+  .ul-copy-review nav button {
+    padding: 0 8px;
+  }
+  .ul-copy-review .ul-copy-review-uld-shell {
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ul-copy-review * {
+    transition: none !important;
+  }
+}
+
+
+.ul-copy-review {
+  padding: 14px;
+}
+.ul-copy-review .ul-copy-review-uld-shell {
+  gap: 20px;
+  padding: 24px;
+}
+.ul-copy-review button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.ul-copy-review button.ul-copy-review-primary,
+.ul-copy-review .ul-copy-review-buttons button {
+  border-radius: 999px;
+}
+.ul-copy-review .ul-copy-review-buttons button.ul-copy-review-primary svg {
+  fill: none;
+  stroke-width: 2;
+  width: 16px;
+}
+.ul-copy-review .ul-copy-review-topic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-copy-review .ul-copy-review-topic small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.ul-copy-review .ul-copy-review-copy {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 152px;
+}
+.ul-copy-review p {
+  margin: 0;
+  color: var(--muted);
+  font: var(--ms-type-body);
+  letter-spacing: var(--ms-type-body-tracking);
+}
+.ul-copy-review .ul-copy-review-copy svg {
+  color: var(--muted);
+}
+.ul-copy-review p:last-child {
+  color: var(--ink);
+  font: var(--ms-type-heading);
+  letter-spacing: var(--ms-type-heading-tracking);
+}
+.ul-copy-review .ul-copy-review-sr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 360px) {
+  .ul-copy-review .ul-copy-review-uld-shell {
+    padding: 18px;
+    gap: 16px;
+  }
+  .ul-copy-review p:last-child {
+    font: var(--ms-type-heading);
+    letter-spacing: var(--ms-type-heading-tracking);
+  }
+}
+
+.ul-copy-review {width:100%;max-width:422px;min-width:0;box-sizing:border-box;margin-inline:auto;text-align:left;}

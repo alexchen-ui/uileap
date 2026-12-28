@@ -373,3 +373,31 @@
   transition: opacity var(--ms-duration-instant, 100ms) ease !important;
   transform: none !important;
 }
+
+
+
+.root [data-drag]{background:var(--ms-free-surface);transition:background var(--ms-duration-standard),box-shadow var(--ms-duration-standard)}
+.root [data-drag=true]{background:var(--ms-free-surface-muted);box-shadow:0 0 0 5px #00000009}
+.root [data-compact]{padding:20px 12px;gap:12px;transition:padding var(--ms-duration-considered)}
+.root [data-compact=true]{padding:12px}
+.label{margin-bottom:3px;}
+.papers{height:64px;width:90px;display:grid;place-items:center;position:relative}
+.back,.middle,.front{position:absolute;display:grid;place-items:center;height:49px;width:40px;border:1px solid #ddd;background:linear-gradient(white,#f3f3f3);border-radius:9px;box-shadow:0 4px 9px #0001,0 1px 2px #0001;transition:transform var(--ms-duration-considered) var(--ms-ease-standard),background var(--ms-duration-standard)}
+.back{transform:translate(-17px,3px) rotate(-16deg);background:repeating-linear-gradient(#eee 0 1px,white 1px 6px)}
+.middle{transform:translate(17px,3px) rotate(16deg);background:linear-gradient(140deg,#fff 35%,#ddd 35% 53%,#ccc 53%)}
+.front{background:#191919;color:white;border-color:#333;transform:translateY(-3px)}
+[data-compact]:hover .front{transform:translateY(-8px)}
+[data-compact]:hover .back{transform:translate(-23px,1px) rotate(-25deg)}
+[data-compact]:hover .middle{transform:translate(23px,1px) rotate(25deg)}
+[data-drag=true] .papers :is(.back,.middle,.front){transform:translateY(-5px) scale(1.08)}
+[data-drag=true] .front svg{animation:lift var(--ms-duration-wave) ease-in-out infinite alternate}
+@keyframes lift{to{transform:translateY(-4px)}}
+.root [data-compact=true] .papers{width:36px;height:40px;scale:.65}
+.root [data-status]{animation:arrive var(--ms-duration-considered) var(--ms-ease-standard);background:var(--ms-free-surface)}
+.root [data-tone=uploaded] svg{animation:stamp var(--ms-duration-route) ease-out}
+@keyframes stamp{0%{transform:scale(.3) rotate(-25deg)}65%{transform:scale(1.35)}}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}}
+
+@media(max-width:480px){.root [data-compact=true] .papers{display:none}}
+@media(prefers-reduced-motion:reduce){.root *{transition:none!important;animation:none!important}}
+

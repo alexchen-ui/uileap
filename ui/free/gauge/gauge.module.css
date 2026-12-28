@@ -126,3 +126,10 @@
 .reduced .band {
   transition: none !important;
 }
+
+
+.ring{width:min(100%,212px)}
+.track,.arc{stroke-width:8}
+.root[data-tone="warning"] .arc{stroke:var(--ul-tone-warning,#bc5219)}
+.caption:empty{display:none}
+

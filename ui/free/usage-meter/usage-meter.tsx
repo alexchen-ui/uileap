@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useRef, useState } from "react";
+import { motion, useInView } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
 import { limit, useNavigation } from "../interaction";
@@ -10,6 +10,7 @@ import s from "../controls.module.css";
 
 export type UsageMeterProps = {
   label: string;
+  animateOnView?: boolean;
   value?: number;
   limit: number;
   unit: string;
@@ -19,6 +20,7 @@ export type UsageMeterProps = {
 };
 export function UsageMeter({
   label,
+  animateOnView = true,
   value,
   limit,
   unit,
@@ -35,6 +37,9 @@ export function UsageMeter({
     reduce = useReducedMotion(),
     active = hover >= 0 ? hover : pin,
     digits = Math.min(8, Math.max(0, decimals ?? 0));
+  const amount = useRef<HTMLDivElement>(null);
+  const visible = useInView(amount, { once: true, amount: 0.6 });
+  const ready = reduce || !animateOnView || visible;
   return (
     <div className={s.root}>
       <div className={s.card}>
@@ -49,12 +54,12 @@ export function UsageMeter({
                 (sum > limit ? " over limit" : " left")}
           </output>
         </div>
-        <div className={s.row}>
+        <div ref={amount} className={s.row}>
           <AnimatedCounter
             value={sum}
             decimals={digits}
             size="sm"
-            animateOnView={false}
+            animateOnView={animateOnView}
           />
           <small>
             of {limit} {unit} used
@@ -69,9 +74,9 @@ export function UsageMeter({
             <motion.span
               key={x.label}
               style={{ background: x.color ?? "var(--ink)" }}
-              initial={reduce ? false : { width: 0 }}
+              initial={false}
               animate={{
-                width: (Math.max(0, x.value) / total) * 100 + "%",
+                width: (ready ? (Math.max(0, x.value) / total) * 100 : 0) + "%",
                 opacity:
                   active >= 0
                     ? active === i
