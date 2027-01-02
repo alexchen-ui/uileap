@@ -1,4 +1,5 @@
 .stack {
+  overflow-wrap: anywhere;
   border-top: 1px solid var(--ms-free-border);
   width: 100%;
 }
@@ -16,7 +17,7 @@
   justify-content: space-between;
   width: 100%;
   min-height: 44px;
-  text-align: left;
+  text-align: start;
   padding: 8px 0;
   background: transparent;
   color: inherit;
@@ -24,6 +25,7 @@
   letter-spacing: var(--ms-type-action-tracking);
 }
 .prompt svg {
+  flex: none;
   color: var(--ms-free-text-muted);
   transition: transform var(--ms-duration-considered, 280ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));
 }
@@ -31,12 +33,16 @@
   color: var(--studio-fill);
   transform: rotate(180deg);
 }
+@media (prefers-reduced-motion: reduce) {
+  .prompt svg { transition: none; }
+}
 .clip {
   overflow: hidden;
 }
 .answer {
   color: var(--ms-free-text-secondary);
-  padding: 0 24px 18px 0;
+  padding-block-end: 18px;
+  padding-inline-end: 24px;
   font: var(--ms-type-control);
   letter-spacing: var(--ms-type-control-tracking);
 }

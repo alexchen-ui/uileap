@@ -330,3 +330,5 @@
 }
 
 .ul-copy-review {width:100%;max-width:422px;min-width:0;box-sizing:border-box;margin-inline:auto;text-align:left;}
+
+.ul-copy-review .ul-copy-review-uld-shell { overflow-wrap: anywhere; }

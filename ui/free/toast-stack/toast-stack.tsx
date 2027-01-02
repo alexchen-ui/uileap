@@ -213,7 +213,8 @@ function Card({
       exit="depart"
       transition={reduce ? instant : presets.morph}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
+        if (e.key === "Escape" && !e.defaultPrevented && !e.nativeEvent.isComposing) {
+          e.preventDefault();
           e.stopPropagation();
           dismiss(v.id);
         }
@@ -227,9 +228,10 @@ function Card({
         dragElastic={{ left: 0.08, right: 0.92 }}
         dragMomentum={false}
         onDragStart={() => dragging(true)}
-        onDragEnd={(_, d) => {
+        onDragEnd={(event, d) => {
           dragging(false);
-          if (d.offset.x > 90 || (d.offset.x > 15 && d.velocity.x > 550)) {
+          if (event.type.endsWith("cancel")) return;
+          if ((d.offset.x > 90 && d.velocity.x >= 0) || (d.offset.x > 15 && d.velocity.x > 550)) {
             swiped.current = true;
             dismiss(v.id);
           }
@@ -304,7 +306,8 @@ export function ToastStack({
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
-        hotkey &&
+        hotkey && !e.defaultPrevented && !e.isComposing &&
+        !e.ctrlKey && !e.metaKey && !e.shiftKey &&
         e.altKey &&
         e.key.toLowerCase() === "t" &&
         region.current?.querySelector("li")

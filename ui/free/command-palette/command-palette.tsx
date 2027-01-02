@@ -57,6 +57,7 @@ export function CommandPalette({
     index = Math.min(pos, list.length - 1);
   useEffect(() => {
     function hot(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         input.current?.focus();
@@ -114,12 +115,13 @@ export function CommandPalette({
                   .getElementById(id + Math.max(0, next))
                   ?.scrollIntoView({ block: "nearest" });
               }
-              if (e.key === "Enter" && list[index]) {
+              if (e.key === "Enter" && !e.repeat && list[index]) {
                 e.preventDefault();
                 choose(list[index]);
               }
               if (e.key === "Escape") {
                 e.preventDefault();
+                e.stopPropagation();
                 q ? edit("") : onClose?.();
               }
             }}
@@ -202,6 +204,7 @@ export function CommandPalettePreview() {
     button = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     function hot(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing || e.repeat || e.altKey) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         set(true);
@@ -210,12 +213,25 @@ export function CommandPalettePreview() {
     window.addEventListener("keydown", hot);
     return () => window.removeEventListener("keydown", hot);
   }, []);
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: Event) {
+      if (!frame.current?.contains(event.target as Node)) set(false);
+    }
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+    };
+  }, [open]);
   function close() {
     set(false);
-    requestAnimationFrame(() => button.current?.focus());
+    requestAnimationFrame(() => button.current?.focus({ preventScroll: true }));
   }
   return (
-    <div className={s.frame}>
+    <div className={s.frame} ref={frame}>
       {open ? (
         <CommandPalette
           items={demo}

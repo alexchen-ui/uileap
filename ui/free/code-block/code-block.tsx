@@ -82,16 +82,18 @@ export function CodeBlock({
     () => code.replace(/\n$/, "").split("\n"),
     [code],
   );
-  const isCollapsible = Boolean(
-    maxLines && maxLines > 0 && lines.length > maxLines,
-  );
+  const limit = maxLines !== undefined && Number.isFinite(maxLines) && maxLines > 0
+    ? Math.max(1, Math.floor(maxLines))
+    : lines.length;
+  const isCollapsible = lines.length > limit;
   const visibleLines =
-    isCollapsible && !expanded && maxLines ? lines.slice(0, maxLines) : lines;
+    isCollapsible && !expanded ? lines.slice(0, limit) : lines;
 
   const [failed, setFailed] = React.useState(false);
   const attempt = React.useRef(0);
   const timer = React.useRef<number | undefined>(undefined);
   React.useEffect(() => {
+    setExpanded(false);
     setCopied(false);
     setFailed(false);
     return () => {

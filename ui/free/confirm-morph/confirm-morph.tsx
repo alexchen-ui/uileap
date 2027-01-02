@@ -20,6 +20,9 @@ export type ConfirmMorphTone = "danger" | "neutral";
 
 export interface ConfirmMorphProps {
   label: React.ReactNode;
+  promptLabel?: string;
+  undoneLabel?: string;
+  holdHint?: string;
   icon?: React.ReactNode;
   prompt?: React.ReactNode;
   confirmLabel?: string;
@@ -57,6 +60,9 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
       icon,
       prompt,
       confirmLabel = "Delete",
+      promptLabel = "Confirm action",
+      undoneLabel = "Action undone.",
+      holdHint = "Keep holding to confirm.",
       cancelLabel = "Cancel",
       pendingLabel = "Deleting",
       doneLabel = "Deleted",
@@ -157,19 +163,25 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
       return () => ro.disconnect();
     }, [visualFaceKey, label, prompt, confirmLabel, doneLabel, errorLabel]);
 
-    // Manage focus across morph transitions
+    // Never pull focus back from another control after an async transition.
+    const ownsFocus = React.useCallback(() =>
+      document.activeElement === document.body ||
+      rootRef.current?.contains(document.activeElement), []);
+    const hasUndo = !!onUndo;
     React.useEffect(() => {
-      if (currentState === "confirming" && !isCounting) {
+      if (currentState === "confirming" && !isCounting)
         armedAtRef.current = performance.now();
+      if (!ownsFocus()) return;
+      if (currentState === "confirming" && !isCounting) {
         confirmBtnRef.current?.focus();
       } else if (isCounting || currentState === "pending") {
         rootRef.current?.focus();
       } else if (currentState === "done") {
-        if (onUndo) undoBtnRef.current?.focus();
+        if (hasUndo) undoBtnRef.current?.focus();
       } else if (currentState === "error") {
         retryBtnRef.current?.focus();
       }
-    }, [currentState, isCounting, onUndo]);
+    }, [currentState, isCounting, hasUndo, ownsFocus]);
 
     const cancelConfirm = React.useCallback(() => {
       if (holdRafRef.current) cancelAnimationFrame(holdRafRef.current);
@@ -180,8 +192,8 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
       setState("idle");
       setAnnouncement("");
       onCancel?.();
-      window.requestAnimationFrame(() => triggerBtnRef.current?.focus());
-    }, [countdown, onCancel, setState]);
+      window.requestAnimationFrame(() => { if (ownsFocus()) triggerBtnRef.current?.focus(); });
+    }, [countdown, onCancel, ownsFocus, setState]);
 
     const executeConfirm = React.useCallback(async () => {
       setIsCounting(false);
@@ -191,7 +203,7 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
       if (!onConfirm) {
         setState("done");
         setAnnouncement(
-          onUndo ? `${doneLabel}. Undo is available.` : doneLabel,
+          onUndo ? `${doneLabel}. ${undoLabel}` : doneLabel,
         );
         return;
       }
@@ -207,13 +219,13 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
         }
         setState("done");
         setAnnouncement(
-          onUndo ? `${doneLabel}. Undo is available.` : doneLabel,
+          onUndo ? `${doneLabel}. ${undoLabel}` : doneLabel,
         );
       } catch {
         setState("error");
         setAnnouncement(errorLabel);
       }
-    }, [doneLabel, errorLabel, onConfirm, onUndo, pendingLabel, setState]);
+    }, [doneLabel, errorLabel, onConfirm, onUndo, pendingLabel, setState, undoLabel]);
 
     const executeUndo = React.useCallback(async () => {
       if (!onUndo) return;
@@ -230,16 +242,16 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
         }
         setIsUndoing(false);
         retryUndo.current = false;
-        setAnnouncement("Action undone.");
+        setAnnouncement(undoneLabel);
         setState("idle");
-        window.requestAnimationFrame(() => triggerBtnRef.current?.focus());
+        window.requestAnimationFrame(() => { if (ownsFocus()) triggerBtnRef.current?.focus(); });
       } catch {
         setIsUndoing(false);
         retryUndo.current = true;
         setState("error");
         setAnnouncement(errorLabel);
       }
-    }, [errorLabel, onUndo, setState, undoingLabel]);
+    }, [errorLabel, onUndo, ownsFocus, setState, undoingLabel, undoneLabel]);
 
     // Outside pointerdown cancellation
     React.useEffect(() => {
@@ -331,7 +343,7 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
       holdStartRef.current = null;
       holdRafRef.current = null;
       if (holdProgress > 0 && holdProgress < 1) {
-        setAnnouncement("Keep holding to confirm.");
+        setAnnouncement(holdHint);
       }
       setHoldProgress(0);
     };
@@ -350,15 +362,18 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
     };
 
     const handleRootKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key === "Escape") {
         if (currentState === "confirming" || isCounting) {
           e.preventDefault();
+          e.stopPropagation();
           cancelConfirm();
         } else if (currentState === "done" || currentState === "error") {
           e.preventDefault();
+          e.stopPropagation();
           setAnnouncement("");
           setState("idle");
-          window.requestAnimationFrame(() => triggerBtnRef.current?.focus());
+          window.requestAnimationFrame(() => { if (ownsFocus()) triggerBtnRef.current?.focus(); });
         }
       } else if (
         e.key === "Enter" &&
@@ -422,7 +437,7 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
                     setAnnouncement(
                       typeof resolvedPrompt === "string"
                         ? resolvedPrompt
-                        : "Confirm action",
+                        : promptLabel,
                     );
                   }}
                 >
@@ -461,7 +476,7 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
                       .filter(Boolean)
                       .join(" ")}
                     aria-description={
-                      confirmMode === "hold" ? "Press and hold" : undefined
+                      confirmMode === "hold" ? holdHint : undefined
                     }
                     onClick={
                       confirmMode === "hold" ? undefined : handleConfirmTrigger
@@ -491,7 +506,7 @@ export const ConfirmMorph = React.forwardRef<HTMLDivElement, ConfirmMorphProps>(
                         (e.key === "Enter" || e.key === " ")
                       ) {
                         e.preventDefault();
-                        startHold();
+                        if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) startHold();
                       }
                     }}
                     onKeyUp={(e) => {

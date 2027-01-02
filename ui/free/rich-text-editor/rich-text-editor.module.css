@@ -125,7 +125,8 @@
 .root footer button:last-child {
   margin-left: auto;
 }
-.edit {
+.root .edit {
+  border-radius: 12px;
   min-height: 180px;
   padding: 14px;
   outline-offset: -2px;
@@ -137,7 +138,8 @@
   text-decoration: underline;
 }
 .tools {
-  z-index: 1;
+  width: max-content;
+  box-shadow: var(--studio-depth);
   border: 1px solid var(--ms-free-border);
   border-radius: 14px;
   background: var(--ms-free-surface);

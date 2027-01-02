@@ -10,6 +10,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type TagInputProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: string[];
   defaultValue?: string[];
@@ -19,6 +20,7 @@ export type TagInputProps = {
   description?: string;
 };
 export function TagInput({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -71,7 +73,7 @@ export function TagInput({
               layout={!reduce}
               className={s.chip}
               aria-pressed={picked === i}
-              aria-label={"Remove " + x}
+              aria-label={translate("Remove {tag}").replace("{tag}", () => x)}
               initial={{ opacity: 0 }}
               animate={{
                 opacity: 1,
@@ -96,7 +98,7 @@ export function TagInput({
             className={s.plain}
             style={{ minWidth: 70 }}
             disabled={disabled}
-            placeholder={placeholder ?? "Add a tag"}
+            placeholder={placeholder ?? translate("Add a tag")}
             value={text}
             onChange={(e) => {
               edit(e.target.value);
@@ -107,31 +109,45 @@ export function TagInput({
               const t = e.clipboardData.getData("text");
               if (/[,;\n]/.test(t)) {
                 e.preventDefault();
-                add(text + t);
+                e.stopPropagation();
+                const { selectionStart, selectionEnd } = e.currentTarget;
+                add(text.slice(0, selectionStart ?? text.length) + t + text.slice(selectionEnd ?? text.length));
               }
             }}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+              if (e.shiftKey) return;
               if (["Enter", ","].includes(e.key)) {
                 e.preventDefault();
+                e.stopPropagation();
                 add(text);
-              } else if (e.key === "Escape") pick(-1);
+              } else if (e.key === "Escape" && picked >= 0) {
+                e.stopPropagation();
+                pick(-1);
+              }
               else if (
                 e.currentTarget.selectionStart === 0 &&
                 e.currentTarget.selectionEnd === 0
               ) {
-                if (e.key === "Backspace") {
+                if (e.key === "Backspace" && tags.length) {
                   e.preventDefault();
-                  picked < 0 ? pick(tags.length - 1) : remove(picked);
+                  e.stopPropagation();
+                  if (!e.repeat) picked < 0 ? pick(tags.length - 1) : remove(picked);
                 }
                 if (e.key === "Delete" && picked >= 0) {
                   e.preventDefault();
+                  e.stopPropagation();
                   remove(picked);
                 }
-                if (e.key === "ArrowLeft")
+                if (e.key === "ArrowLeft" && tags.length) {
+                  e.preventDefault();
+                  e.stopPropagation();
                   pick(picked < 0 ? tags.length - 1 : Math.max(0, picked - 1));
-                if (e.key === "ArrowRight" && picked >= 0)
+                } else if (e.key === "ArrowRight" && picked >= 0) {
+                  e.preventDefault();
+                  e.stopPropagation();
                   pick(picked + 1 < tags.length ? picked + 1 : -1);
+                }
               }
             }}
           />
@@ -139,8 +155,8 @@ export function TagInput({
       </motion.div>
       <small role="status">
         {picked >= 0
-          ? tags[picked] + " selected"
-          : (description ?? "Enter to add · Backspace twice to remove")}
+          ? translate("{tag} selected").replace("{tag}", () => tags[picked])
+          : (description ?? translate("Enter to add · Backspace twice to remove"))}
       </small>
     </div>
   );

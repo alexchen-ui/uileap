@@ -24,7 +24,9 @@ export type FocusTimerProps = {
 
 export function FocusTimer(props: FocusTimerProps) {
   const id=useId();
-  const initial=Math.min(60, Math.max(1, Math.round(props.initialMinutes || 25)));
+  const initial = Number.isFinite(props.initialMinutes)
+    ? Math.min(60, Math.max(1, Math.round(props.initialMinutes ?? 25)))
+    : 25;
   const complete=useRef(props.onComplete);
   useEffect(()=>{complete.current=props.onComplete},[props.onComplete]);
   const [mins, duration] = useState([initial, 5]),
@@ -35,7 +37,7 @@ export function FocusTimer(props: FocusTimerProps) {
     minutes = mins[mode],
     done = remaining === 0,
     changed = remaining !== minutes * 60;
-  const drag = useRef(false);
+  const drag = useRef<{ pointer: number; minutes: number; remaining: number } | null>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
     if (!running) return;
@@ -131,15 +133,26 @@ export function FocusTimer(props: FocusTimerProps) {
                 touchAction: running ? "auto" : "none",
               }}
               onPointerDown={(e) => {
-                if (running || !e.isPrimary) return;
-                drag.current = true;
+                if (running || !e.isPrimary || e.button !== 0) return;
+                drag.current = { pointer: e.pointerId, minutes, remaining };
                 e.currentTarget.setPointerCapture(e.pointerId);
                 point(e);
               }}
               onPointerMove={(e) => {
-                if (drag.current) point(e);
+                if (drag.current?.pointer === e.pointerId) point(e);
               }}
-              onLostPointerCapture={() => (drag.current = false)}
+              onPointerCancel={(e) => {
+                const saved = drag.current;
+                if (saved?.pointer !== e.pointerId) return;
+                drag.current = null;
+                if (!running) {
+                  change(saved.minutes);
+                  set(saved.remaining);
+                }
+              }}
+              onLostPointerCapture={(e) => {
+                if (drag.current?.pointer === e.pointerId) drag.current = null;
+              }}
             >
               <circle
                 cx="150"

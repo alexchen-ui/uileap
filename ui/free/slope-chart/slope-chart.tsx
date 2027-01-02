@@ -159,6 +159,7 @@ export function SlopeChart({
         onFocus={() => select(rows[0].key)}
         onBlur={() => select(null)}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
           const n = {
             ArrowDown: index + 1,
             ArrowRight: index + 1,
@@ -167,17 +168,23 @@ export function SlopeChart({
             Home: 0,
             End: rows.length - 1,
           }[e.key];
-          if (e.key === "Escape") select(null);
+          if (e.key === "Escape" && current) {
+            e.preventDefault();
+            e.stopPropagation();
+            select(null);
+          }
           if (n !== undefined) {
             e.preventDefault();
+            e.stopPropagation();
             select(rows[Math.min(rows.length - 1, Math.max(0, n))].key);
           }
         }}
         onPointerMove={(e) => {
-          if (e.pointerType === "mouse" || e.buttons)
+          if (e.isPrimary && e.buttons <= 1 && (e.pointerType === "mouse" || e.buttons))
             find(e.clientX, e.clientY);
         }}
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.focus({ preventScroll: true });
           if (e.pointerType !== "mouse")
             e.currentTarget.setPointerCapture(e.pointerId);

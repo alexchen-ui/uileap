@@ -1,12 +1,12 @@
 .wrap {position:relative;display:inline-grid;justify-items:center}
 .button {
  position:relative;display:inline-grid;align-items:center;justify-items:center;
- padding:0 18px;min-height:var(--studio-normal);overflow:hidden;
+ padding:0;grid-template-columns:minmax(0,1fr);min-height:var(--studio-normal);overflow:hidden;
  background:var(--studio-fill);color:var(--studio-on);border:0;
  border-radius:var(--studio-round);cursor:pointer;
- transition:background-color var(--ms-duration-standard,180ms),color var(--ms-duration-fast,140ms);
+ transition:width var(--ms-duration-swap,200ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1)),background-color var(--ms-duration-standard,180ms),color var(--ms-duration-fast,140ms);
 }
-.button>span{grid-area:1/1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.button>span{grid-area:1/1;box-sizing:border-box;width:max-content;padding:0 18px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .measure{visibility:hidden}
 .button:disabled{opacity:.45;cursor:default}
 .button:focus-visible{outline:2px solid var(--ms-free-foreground);outline-offset:3px}

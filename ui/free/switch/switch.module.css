@@ -1,4 +1,8 @@
 .toggle {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -8,6 +12,8 @@
   background: none;
 }
 .track {
+  flex: none;
+  direction: ltr;
   display: block;
   width: 42px;
   height: 24px;
@@ -34,9 +40,9 @@
   transform: translateX(18px);
   background: var(--studio-on);
 }
-.toggle:active .dot {
+.toggle:enabled:active .dot {
   width: 22px;
 }
-.toggle:active[data-state="checked"] .dot {
+.toggle:enabled:active[data-state="checked"] .dot {
   transform: translateX(14px);
 }

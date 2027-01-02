@@ -262,6 +262,9 @@
 }
 
 .picker {
+  box-sizing: border-box;
+  width: max-content;
+  flex-wrap: wrap;
   position: absolute;
   bottom: calc(100% + 6px);
   left: 50%;

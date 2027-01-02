@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
-import { limit, useNavigation } from "../interaction";
+import { useNavigation } from "../interaction";
 import { AnimatedCounter } from "../animated-counter/animated-counter";
 import "../foundation.css";
 import s from "../controls.module.css";
@@ -22,16 +22,20 @@ export function UsageMeter({
   label,
   animateOnView = true,
   value,
-  limit,
+  limit: quota,
   unit,
   segments,
   warnAt,
   decimals,
 }: UsageMeterProps) {
-  const items = segments ?? [{ label, value: value ?? 0 }],
+  const limit = Number.isFinite(quota) ? Math.max(0, quota) : 0,
+    items = (segments ?? [{ label, value: value ?? 0 }]).map((item) => ({
+      ...item, value: Number.isFinite(item.value) ? Math.max(0, item.value) : 0,
+    })),
     sum = items.reduce((a, x) => a + Math.max(0, x.value), 0),
-    total = Math.max(1, limit, sum),
-    [pin, set] = useState(-1),
+    total = Math.max(limit, sum) || 1,
+    [selected, set] = useState<string | null>(null),
+    pin = items.findIndex(x => x.label === selected),
     [hover, preview] = useState(-1),
     nav = useNavigation(),
     reduce = useReducedMotion(),
@@ -103,7 +107,15 @@ export function UsageMeter({
         {segments && (
           <div
             className={s.row}
-            onKeyDown={(e) => (e.key === "Escape" ? set(-1) : nav.move)}
+            onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.metaKey || e.ctrlKey) return;
+          if (e.key === "Escape" && pin >= 0) {
+            set(null);
+            preview(-1);
+            e.preventDefault();
+          } else nav.move(e);
+          if (e.defaultPrevented) e.stopPropagation();
+        }}
             onPointerLeave={() => preview(-1)}
           >
             {items.map((x, i) => (
@@ -113,10 +125,10 @@ export function UsageMeter({
                 type="button"
                 className={s.small}
                 aria-pressed={pin === i}
-                tabIndex={(nav.focus ?? 0) === i ? 0 : -1}
+                tabIndex={Math.min(nav.focus ?? 0, items.length - 1) === i ? 0 : -1}
                 onFocus={() => nav.set(i)}
                 onPointerEnter={() => preview(i)}
-                onClick={() => set(pin === i ? -1 : i)}
+                onClick={() => set(pin === i ? null : x.label)}
               >
                 <span
                   className={s.swatch}
@@ -130,7 +142,7 @@ export function UsageMeter({
             ))}
           </div>
         )}
-        {sum >= limit * (warnAt ?? 0.9) && (
+        {sum > 0 && sum >= limit * (warnAt ?? 0.9) && (
           <small role="status">
             {sum > limit ? "Storage limit exceeded" : "Close to the limit"}
           </small>

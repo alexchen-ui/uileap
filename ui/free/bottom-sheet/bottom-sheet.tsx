@@ -2,7 +2,7 @@
 import * as Sheet from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { motion, useMotionValue, useTransform, animate } from "motion/react";
-import { useState, useRef, type ReactElement, type ReactNode } from "react";
+import { useLayoutEffect, useState, useRef, type ReactElement, type ReactNode } from "react";
 import { presets } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
 import "../foundation.css";
@@ -35,16 +35,20 @@ export function BottomSheet({
   const surface = useRef<HTMLDivElement>(null);
   const start = useRef({ height: 0, low: 0, high: 0 });
   const shade = useTransform(y, [0, 300], [1, 0.12]);
-  function change(next: boolean) {
-    if (next) {
+  const visible = open ?? local;
+  useLayoutEffect(() => {
+    if (visible) {
+      drag.current = false;
       expand(false);
       y.jump(0);
     }
-    set(next);
+  }, [visible, y]);
+  function change(next: boolean) {
+    if (open === undefined) set(next);
     onOpenChange?.(next);
   }
   return (
-    <Sheet.Root open={open ?? local} onOpenChange={change}>
+    <Sheet.Root open={visible} onOpenChange={change}>
       <Sheet.Trigger asChild>{trigger}</Sheet.Trigger>
       <Sheet.Portal container={container}>
         <Sheet.Overlay asChild>
@@ -68,6 +72,7 @@ export function BottomSheet({
             <motion.button
               type="button"
               className={css.grip}
+              aria-expanded={tall}
               aria-label={tall ? "Collapse sheet" : "Expand sheet"}
               drag="y"
               dragMomentum={false}
@@ -102,7 +107,10 @@ export function BottomSheet({
                 const travel = cancelled ? 0 : i.offset.y + i.velocity.y * 0.14;
                 el.style.removeProperty("transition");
                 el.style.removeProperty("height");
-                if (travel > 90 && !tall) change(false);
+                if (travel > 90 && !tall) {
+                  change(false);
+                  animate(y, 0, reduce ? { duration: 0 } : presets.smooth);
+                }
                 else {
                   if (Math.abs(travel) > 40) expand(travel < 0);
                   animate(y, 0, reduce ? { duration: 0 } : presets.smooth);

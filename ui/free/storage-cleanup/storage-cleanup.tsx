@@ -29,7 +29,7 @@ export type StorageCleanupProps = {
 
 export function StorageCleanup(props: StorageCleanupProps) {
   const id=useId();
-  const [chosen, pick] = useState<boolean[]>(props.initialSelection ?? [false, true, true]),
+  const [chosen, pick] = useState<boolean[]>(() => props.initialSelection?.slice() ?? [false, true, true]),
     [cleaned, apply] = useState(false),
     reduced = useReducedMotion();
   const size = files.reduce((sum, [, n], i) => (chosen[i] ? sum + n : sum), 0);
@@ -69,6 +69,7 @@ export function StorageCleanup(props: StorageCleanupProps) {
             className="ul-storage-cleanup-file"
             disabled={cleaned}
             aria-pressed={chosen[i]}
+            aria-label={label + ", " + n + " GB"}
             onClick={() => pick(chosen.map((v, j) => (i === j ? !v : v)))}
           >
             <Icon />

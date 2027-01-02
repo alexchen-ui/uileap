@@ -31,12 +31,15 @@ export function Kbd({ keys, mac, listen, pressed, onTrigger, size }: KbdProps) {
     }
     function handle(e: KeyboardEvent) {
       if (
-        e.isComposing ||
+        e.isComposing || e.keyCode === 229 || (e.type === "keydown" && e.defaultPrevented) ||
         (e.target instanceof HTMLElement &&
           (e.target.isContentEditable ||
             e.target.matches("input,textarea,select")))
       )
-        return;
+        {
+          if (e.type === "keyup") reset();
+          return;
+        }
       const v = [
         e.shiftKey && "Shift",
         e.ctrlKey && "Control",
@@ -49,7 +52,7 @@ export function Kbd({ keys, mac, listen, pressed, onTrigger, size }: KbdProps) {
       hold(v);
       if (
         e.type === "keydown" &&
-        onTrigger &&
+        onTrigger && names.length > 0 &&
         names.every((k) => v.includes(k.toLowerCase())) &&
         v.every((k) => names.some((x) => x.toLowerCase() === k))
       ) {
@@ -60,10 +63,12 @@ export function Kbd({ keys, mac, listen, pressed, onTrigger, size }: KbdProps) {
     window.addEventListener("keydown", handle);
     window.addEventListener("keyup", handle);
     window.addEventListener("blur", reset);
+    document.addEventListener("visibilitychange", reset);
     return () => {
       window.removeEventListener("keydown", handle);
       window.removeEventListener("keyup", handle);
       window.removeEventListener("blur", reset);
+      document.removeEventListener("visibilitychange", reset);
     };
   }, [listen, onTrigger, mac, keys.join("+")]);
   return (

@@ -57,10 +57,11 @@ export function ExpandableCard({
         .filter(Boolean)
         .join(" ")}
       onKeyDown={(e) => {
-        if (e.key === "Escape" && isOpen) {
+        if (e.key === "Escape" && isOpen && !e.defaultPrevented && !e.nativeEvent.isComposing) {
+          e.stopPropagation();
           e.preventDefault();
           setOpen(false);
-          triggerRef.current?.focus();
+          triggerRef.current?.focus({ preventScroll: true });
         }
       }}
     >

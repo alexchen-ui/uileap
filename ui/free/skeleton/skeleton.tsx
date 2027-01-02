@@ -30,7 +30,7 @@ export function Skeleton({
         className={s.card}
         aria-busy={loading}
         style={{
-          minHeight: height,
+          minHeight: height && Number.isFinite(height) && height > 0 ? height : undefined,
           overflow: "hidden",
           alignContent: "center",
         }}
@@ -48,11 +48,11 @@ export function Skeleton({
               {avatar && (
                 <span
                   className={s.skeleton}
-                  style={{ width: 40, height: 40, borderRadius: 40 }}
+                  style={{ flex: "none", width: 40, height: 40, borderRadius: 40 }}
                 />
               )}
-              <div className={s.stack} style={{ flex: 1 }}>
-                {Array.from({ length: lines ?? 3 }, (_, i) => (
+              <div className={s.stack} style={{ minWidth: 0, flex: 1 }}>
+                {Array.from({ length: lines !== undefined && Number.isFinite(lines) ? Math.min(100, Math.max(1, Math.trunc(lines))) : 3 }, (_, i) => (
                   <span
                     key={i}
                     className={s.skeleton}

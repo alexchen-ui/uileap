@@ -80,13 +80,14 @@ export const Alert = forwardRef<HTMLDivElement, AlertProps>(function Alert(
   useLayoutEffect(() => {
     const el = innerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    setMeasuredHeight(el.offsetHeight || "auto");
     const ro = new ResizeObserver((entries) => {
       const h =
         entries[0]?.borderBoxSize?.[0]?.blockSize ??
-        el.getBoundingClientRect().height;
+        el.offsetHeight;
       if (h > 0) setMeasuredHeight(h);
     });
-    ro.observe(el);
+    ro.observe(el, { box: "border-box" });
     return () => ro.disconnect();
   }, [isOpen]);
 

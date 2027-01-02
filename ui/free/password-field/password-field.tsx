@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useId } from "react";
+import { useLayoutEffect, useState, useRef, useId } from "react";
 import { motion } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
@@ -9,6 +9,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type PasswordFieldProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: string;
   defaultValue?: string;
@@ -20,6 +21,7 @@ export type PasswordFieldProps = {
   name?: string;
 };
 export function PasswordField({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -35,6 +37,15 @@ export function PasswordField({
     input = useRef<HTMLInputElement>(null),
     id = useId(),
     reduce = useReducedMotion();
+  const selection = useRef<[number | null, number | null, "forward" | "backward" | "none" | undefined] | null>(null);
+  useLayoutEffect(() => {
+    const range = selection.current;
+    // Chromium resets the caret after React finishes changing the input type.
+    selection.current = null;
+    if (!range) return;
+    const frame = requestAnimationFrame(() => input.current?.setSelectionRange(...range));
+    return () => cancelAnimationFrame(frame);
+  }, [show]);
   return (
     <div className={s.root}>
       <Field id={id} label={label} hint={description} error={error}>
@@ -57,14 +68,12 @@ export function PasswordField({
             disabled={disabled}
             className={s.flat}
             aria-pressed={show}
-            aria-label={show ? "Hide password" : "Show password"}
+            aria-label={translate(show ? "Hide password" : "Show password")}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
-              const el = input.current!,
-                a = el.selectionStart,
-                b = el.selectionEnd;
-              toggle(!show);
-              requestAnimationFrame(() => el.setSelectionRange(a, b));
+              const el = input.current;
+              if (el) selection.current = [el.selectionStart, el.selectionEnd, el.selectionDirection ?? undefined];
+              toggle((current) => !current);
             }}
           >
             <svg

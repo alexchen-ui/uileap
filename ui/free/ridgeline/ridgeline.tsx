@@ -149,7 +149,7 @@ export function Ridgeline({
     selected = rows[at];
   const px = (v: number) =>
     Math.min(1, Math.max(0, (v - lo) / (hi - lo))) * 950;
-  const reading = cursor ?? selected?.median ?? lo;
+  const reading = Math.max(lo, Math.min(hi, cursor ?? selected?.median ?? lo));
   const raw = (hi - lo) / (width > 440 ? 10 : 5),
     power = 10 ** Math.floor(Math.log10(raw || 1)),
     step = ([1, 2, 5, 10].find((x) => x * power >= raw) ?? 10) * power;
@@ -216,6 +216,7 @@ export function Ridgeline({
         className={s.stage}
         onBlur={() => select(-1, null)}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
           let i = Math.max(0, at),
             x: number | null = null;
           switch (e.key) {
@@ -245,12 +246,14 @@ export function Ridgeline({
                     );
               break;
             case "Escape":
+              if (at < 0) return;
               i = -1;
               break;
             default:
               return;
           }
           e.preventDefault();
+          e.stopPropagation();
           select(i, x);
         }}
       >
@@ -259,10 +262,13 @@ export function Ridgeline({
           style={{ height: rows.length ? h : 0 }}
           className={s.plot}
           onPointerMove={(e) => {
-            if (e.pointerType === "mouse" || e.buttons)
+            if (e.isPrimary && e.buttons <= 1 && (e.pointerType === "mouse" || e.buttons))
               pick(e.clientX, e.clientY);
           }}
-          onPointerDown={(e) => pick(e.clientX, e.clientY)}
+          onPointerDown={(e) => {
+            if (e.isPrimary && e.button === 0) pick(e.clientX, e.clientY);
+          }}
+          onPointerCancel={() => select(-1, null)}
           onPointerLeave={(e) => {
             if (e.pointerType === "mouse") select(-1, null);
           }}

@@ -49,12 +49,17 @@ export function Timeline({
     }
     prior.current = { id, height: el.scrollHeight };
   }, [events, scrollToNew]);
-  const fmt = new Intl.DateTimeFormat(locale ?? "en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone,
-  });
+  let fmt: Intl.DateTimeFormat;
+  try {
+    fmt = new Intl.DateTimeFormat(locale ?? "en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone,
+    });
+  } catch {
+    fmt = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+  }
   function day(t?: string) {
     return t && Number.isFinite(Date.parse(t)) ? fmt.format(new Date(t)) : "";
   }
@@ -68,6 +73,7 @@ export function Timeline({
         className={s.card}
         onKeyDown={nav.move}
         style={{
+          overflowWrap: "anywhere",
           maxHeight: maxHeight ?? 260,
           overflowY: "auto",
           overflowAnchor: "none",
@@ -87,7 +93,7 @@ export function Timeline({
                 transition={reduce ? instant : presets.smooth}
                 key={e.id}
               >
-                {day(e.at) !== day(events[i - 1]?.at) && (
+                {day(e.at) && day(e.at) !== day(events[i - 1]?.at) && (
                   <small>{day(e.at)}</small>
                 )}
                 <div

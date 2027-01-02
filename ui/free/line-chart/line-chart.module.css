@@ -128,6 +128,7 @@
   text-decoration: line-through;
 }
 .plot {
+  border-radius: 12px;
   position: relative;
   touch-action: pan-y;
   height: 200px;

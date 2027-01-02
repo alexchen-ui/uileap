@@ -133,7 +133,7 @@ export const DrawerContent = React.forwardRef<
   }, [isOpen, offset]);
 
   const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (reduced || !isOpen) return;
+    if (!isOpen || !e.isPrimary || e.button !== 0) return;
     const target = e.target as HTMLElement | null;
     if (
       target?.closest("button, a, input, select, textarea, [role='button']")
@@ -141,6 +141,7 @@ export const DrawerContent = React.forwardRef<
       return;
     }
     const coord = axis === "x" ? e.clientX : e.clientY;
+    offset.stop();
     dragStateRef.current = {
       active: true,
       pointerId: e.pointerId,
@@ -179,12 +180,12 @@ export const DrawerContent = React.forwardRef<
     const el = panelRef.current;
     const size = el ? (axis === "x" ? el.offsetWidth : el.offsetHeight) : 352;
     const toward = offset.get() * sign;
-    const flingVel = st.velocity * sign;
+    const flingVel = performance.now() - st.lastTime < 100 ? st.velocity * sign : 0;
 
-    if (toward > size / 3 || flingVel > 500) {
+    if (e.type === "pointerup" && flingVel >= 0 && (toward > size / 3 || (toward > 8 && flingVel > 500))) {
       ctx?.onOpenChange(false);
     } else {
-      animate(offset, 0, presets.snappy);
+      animate(offset, 0, reduced ? { duration: 0 } : presets.snappy);
     }
   };
 
@@ -285,6 +286,7 @@ export const DrawerContent = React.forwardRef<
                 onPointerMove={handleHeaderPointerMove}
                 onPointerUp={handleHeaderPointerEnd}
                 onPointerCancel={handleHeaderPointerEnd}
+                onLostPointerCapture={handleHeaderPointerEnd}
               >
                 <div className={styles.heading}>
                   <AnimatePresence mode="popLayout" initial={false}>

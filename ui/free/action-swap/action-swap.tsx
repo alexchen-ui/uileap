@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { UserPlus, Check, Copy, Volume2, VolumeX, Trash2, Undo2 } from "lucide-react";
-import { presets, pressScale, instant, durations, easeOut, blur } from "../../motion";
+import { pressScale, instant, durations, easeOut, blur } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
 import "../foundation.css";
 import styles from "./action-swap.module.css";
@@ -38,6 +38,19 @@ function Action({scene="follow",value,onChange,link,disabled,translate=(s)=>s}:A
   const step=selected?(remove?2:1):remove&&armed?1:0;
   const [Icon,label]=actions[scene][step] ?? actions[scene][0];
   const direction=step?1:-1;
+  const content = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const node = content.current;
+    const button = node?.parentElement;
+    if (!node || !button || scene === "mute") return;
+    // Measure intrinsic width before paint, independent of press transforms.
+    const sync = () => { button.style.width = getComputedStyle(node).width; };
+    sync();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(sync);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [scene, step]);
   useEffect(()=>{
     alive.current=true;
     return ()=>{alive.current=false;window.clearTimeout(timer.current)};
@@ -63,12 +76,20 @@ function Action({scene="follow",value,onChange,link,disabled,translate=(s)=>s}:A
     <motion.button className={'ms-format '+styles.button} type="button" disabled={disabled}
       aria-label={translate(label)} aria-busy={busy||undefined}
       aria-pressed={remove||copy?undefined:selected} onClick={run}
-      layout={reduced?false:"size"} transition={reduced?instant:presets.morph}
+      onKeyDown={(e)=>{
+        if(remove && armed && e.key==="Escape" && !e.defaultPrevented){
+          e.preventDefault();
+          e.stopPropagation();
+          window.clearTimeout(timer.current);
+          arm(false);
+        }
+      }}
+      transition={reduced?instant:{duration:durations.fast,ease:easeOut}}
       whileTap={disabled||reduced?undefined:{scale:pressScale}}>
       {scene==="mute"&&actions.mute.map(([Glyph,text])=>
         <span className={styles.measure} aria-hidden key={text}><Glyph size={16}/>{translate(text)}</span>)}
-      <AnimatePresence initial={false} mode="popLayout" custom={direction}>
-        <motion.span key={step} aria-hidden custom={direction}
+      <AnimatePresence initial={false} mode="sync" custom={direction}>
+        <motion.span ref={content} key={step} aria-hidden custom={direction}
           variants={{enter:(d:number)=>({opacity:0,y:d*10,filter:"blur("+blur.soft+"px)"}),
                      leave:(d:number)=>({opacity:0,y:-d*10,filter:"blur("+blur.soft+"px)"})}}
           initial={reduced?false:"enter"} exit={reduced?{opacity:0}:"leave"}

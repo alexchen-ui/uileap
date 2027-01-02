@@ -9,6 +9,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type ShortcutRecorderProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: string;
   defaultValue?: string;
@@ -19,6 +20,7 @@ export type ShortcutRecorderProps = {
   mac?: boolean;
 };
 export function ShortcutRecorder({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -41,11 +43,11 @@ export function ShortcutRecorder({
     const clash = Object.keys(bindings ?? {}).find(
       (k) => bindings?.[k].toLowerCase() === x.toLowerCase(),
     );
-    warn(clash ? "Already used by " + clash : "");
+    warn(clash ? translate("Already used by {action}").replace("{action}", () => clash) : "");
     if (!clash) set(x);
     end();
   }
-  const display = active ? held || "Press keys" : v || "Unassigned";
+  const display = active ? held || translate("Press keys") : v || translate("Unassigned");
   return (
     <div className={s.root}>
       {label}
@@ -67,12 +69,14 @@ export function ShortcutRecorder({
               hold("");
           }}
           onKeyDown={(e) => {
+            if (e.defaultPrevented || e.nativeEvent.isComposing || e.key === "Process" || e.key === "Dead") return;
             if (e.key === "Tab") {
               end();
               return;
             }
-            if (e.key === "Backspace" || e.key === "Delete") {
+            if (!e.metaKey && !e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) {
               e.preventDefault();
+              e.stopPropagation();
               save("");
               return;
             }
@@ -135,7 +139,7 @@ export function ShortcutRecorder({
             type="button"
             disabled={disabled}
             className={s.flat}
-            aria-label="Reset shortcut"
+            aria-label={translate("Reset shortcut")}
             onClick={() => save(resetValue)}
           >
             <RotateCcw size={14} />
@@ -145,13 +149,13 @@ export function ShortcutRecorder({
           type="button"
           className={s.flat}
           disabled={disabled || !v}
-          aria-label="Clear shortcut"
+          aria-label={translate("Clear shortcut")}
           onClick={() => save("")}
         >
           <X size={14} />
         </button>
       </div>
-      <small role="status">{warning || (active ? "Esc to cancel" : "")}</small>
+      <small role="status">{warning || (active ? translate("Esc to cancel") : "")}</small>
     </div>
   );
 }

@@ -109,6 +109,7 @@
   }
 }
 .root {
+  position: relative;
   padding: 12px;
 }
 .pad {
@@ -152,7 +153,11 @@
   margin-left: auto;
 }
 .root [role="listbox"] {
-  border-block: 1px solid var(--ms-free-border);
+  width: calc(100% - 24px);
+  border: 1px solid var(--ms-free-border);
+  background: var(--ms-free-surface);
+  border-radius: 12px;
+  box-shadow: var(--studio-depth);
   padding: 6px;
 }
 .root [role="option"] {

@@ -1,0 +1,192 @@
+article.ix-card.ix-card {
+  max-width: 442px;
+  --card-padding: 16px;
+  --card-radius: var(--ms-radius-panel, 20px);
+  text-align: start;
+}
+.ix-card h3 > span {
+  width: 100%;
+}
+.ix-title,
+.ix-top,
+.ix-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ix-title {
+  padding-inline: 5px;
+}
+.ix-title > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ix-title > span:last-child,
+.ix-list [data-aside] {
+  font: var(--ms-type-caption);
+  letter-spacing: var(--ms-type-caption-tracking);
+  color: var(--ms-free-text-secondary);
+}
+.ix-body {
+  position: relative;
+  display: flex;
+  min-height: 98px;
+  color: var(--ms-free-foreground);
+  font: var(--ms-type-control);
+  letter-spacing: var(--ms-type-control-tracking);
+  container: indexlist / size;
+}
+.ix-body * {
+  box-sizing: border-box;
+}
+.ix-list,
+.ix-panel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}
+.ix-list::-webkit-scrollbar,
+.ix-panel::-webkit-scrollbar {
+  display: none;
+}
+.ix-list .ix-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: start;
+  width: 100%;
+  background: var(--ms-free-surface);
+  padding-inline: 6px;
+  min-height: 36px;
+  color: var(--ms-free-text-secondary);
+}
+.ix-body button:focus-visible,
+.ix-rail:focus-visible {
+  outline: 2px solid var(--ms-accent, #176adb);
+  outline-offset: -2px;
+}
+.ix-list ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.ix-list li {
+  min-height: 40px;
+  padding: 6px 10px 6px 6px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 42px;
+}
+.ix-list [data-aside] {
+  text-align: end;
+  transition: opacity var(--ms-duration-fast, 140ms);
+}
+.ix-body[data-preview="true"] [data-aside] {
+  opacity: 0;
+}
+.ix-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 28px;
+  align-items: center;
+  justify-content: space-around;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  color: var(--ms-free-text-secondary);
+  font: var(--ms-type-option);
+  letter-spacing: var(--ms-type-option-tracking);
+  border-radius: 18px;
+  background: var(--ms-free-surface-muted);
+}
+.ix-rail > span {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+
+  pointer-events: none;
+}
+.ix-rail > span[data-active="true"] {
+  color: var(--ms-free-foreground);
+}
+.ix-bubble {
+  position: absolute;
+  z-index: 3;
+  right: 42px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--ms-free-foreground);
+  color: var(--ms-free-surface);
+  font: var(--ms-type-amount);
+  letter-spacing: var(--ms-type-amount-tracking);
+  pointer-events: none;
+}
+.ix-panel {
+  position: absolute;
+  inset: 0 34px 0 0;
+  z-index: 4;
+  background: var(--ms-free-surface);
+  padding-inline: 3px;
+}
+.ix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  gap: 4px;
+}
+.ix-grid button[data-key] {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  width: 100%;
+}
+.ix-grid button[data-tone="ghost"] {
+  background: var(--ms-free-surface-muted);
+  color: var(--ms-free-foreground);
+}
+.ix-grid button[data-tone="primary"],
+.ix-grid button[data-tone="primary"]:hover {
+  color: var(--studio-on);
+}
+.ix-grid button[data-tone="primary"] span {
+  color: inherit;
+}
+.ix-grid button:disabled {
+  opacity: 0.36;
+  background: none;
+}
+.ix-top {
+  margin-bottom: 6px;
+  font: var(--ms-type-label);
+  letter-spacing: var(--ms-type-label-tracking);
+}
+.ix-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container indexlist (max-height:285px) {
+  .ix-rail > span:not([data-active="true"]) {
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ix-list [data-aside] {
+    transition: none;
+  }
+}
+
+.ix-list > [data-letter]:last-child {
+  min-height: 100%;
+}

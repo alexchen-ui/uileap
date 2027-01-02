@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import { Field } from "../field";
 
 import * as React from "react";
@@ -63,7 +64,9 @@ export function FilterToolbar({
       const active = document.activeElement as HTMLElement | null;
       const tag = active?.tagName.toLowerCase();
       if (
-        e.key === "/" &&
+        e.key === "/" && inputRef.current && !e.defaultPrevented &&
+        !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        tag !== "select" &&
         tag !== "input" &&
         tag !== "textarea" &&
         !active?.closest('[role="menu"]') &&
@@ -123,7 +126,9 @@ export function FilterToolbar({
                 aria-label={searchPlaceholder}
                 onChange={(e) => onQueryChange(e.target.value)}
                 onKeyDown={(e) => {
+                  if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                   if (e.key === "Escape" && query) {
+                    e.stopPropagation();
                     e.preventDefault();
                     onQueryChange("");
                   }
@@ -217,13 +222,13 @@ function FilterMenu({
   const [open, setOpen] = React.useState(false);
   const trigger = React.useRef<HTMLButtonElement>(null);
   const root = React.useRef<HTMLDivElement>(null);
-  const menu = React.useRef<HTMLDivElement>(null);
+  const menu = useAnchoredPanel(open, root);
   const field = choices.find((group) => group.label === level);
   const id = React.useId();
   const close = () => {
     setOpen(false);
     jump(null);
-    trigger.current?.focus();
+    trigger.current?.focus({ preventScroll: true });
   };
   const rows = () =>
     Array.from(
@@ -265,7 +270,9 @@ function FilterMenu({
         disabled={!choices.length}
         onClick={() => (open ? close() : setOpen(true))}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
           if (e.key === "ArrowDown") {
+            e.stopPropagation();
             e.preventDefault();
             setOpen(true);
           }
@@ -282,6 +289,7 @@ function FilterMenu({
           role="menu"
           aria-label={field?.label ?? label}
           onKeyDown={(e) => {
+            if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
             const all = rows(),
               index = all.indexOf(document.activeElement as HTMLButtonElement);
             if (e.key === "Escape") close();

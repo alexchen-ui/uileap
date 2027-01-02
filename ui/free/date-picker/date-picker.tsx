@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import * as motionBase from "../../motion";
 
 import * as React from "react";
@@ -183,6 +184,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
     const prevValueRef = React.useRef<Date | undefined>(value);
     const rootRef = React.useRef<HTMLDivElement>(null);
     const triggerInnerRef = React.useRef<HTMLButtonElement | null>(null);
+    const panelRef = useAnchoredPanel(open, triggerInnerRef);
     const closeTimerRef = React.useRef<number | null>(null);
 
     const setTriggerRef = React.useCallback(
@@ -211,22 +213,28 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
 
     React.useEffect(() => {
       if (!open) return;
-      const onPointerDown = (e: PointerEvent) => {
+      const onPointerDown = (e: Event) => {
         if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
           setOpen(false);
         }
       };
       const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
+        if (!e.defaultPrevented && !e.isComposing && e.key === "Escape") {
           e.preventDefault();
           setOpen(false);
-          triggerInnerRef.current?.focus();
+          triggerInnerRef.current?.focus({ preventScroll: true });
         }
       };
       document.addEventListener("pointerdown", onPointerDown);
+      document.addEventListener("focusin", onPointerDown);
       document.addEventListener("keydown", onKeyDown);
       return () => {
         document.removeEventListener("pointerdown", onPointerDown);
+        document.removeEventListener("focusin", onPointerDown);
+        if (closeTimerRef.current !== null) {
+          window.clearTimeout(closeTimerRef.current);
+          closeTimerRef.current = null;
+        }
         document.removeEventListener("keydown", onKeyDown);
       };
     }, [open]);
@@ -257,7 +265,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
 
     const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(e);
-      if (disabled) return;
+      if (disabled || e.defaultPrevented) return;
       if (!open) {
         const anchor = value ?? today;
         setViewMonth(new Date(anchor.getFullYear(), anchor.getMonth(), 1));
@@ -273,11 +281,11 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       onChange?.(day);
       if (reduced) {
         setOpen(false);
-        triggerInnerRef.current?.focus();
+        triggerInnerRef.current?.focus({ preventScroll: true });
       } else {
         closeTimerRef.current = window.setTimeout(() => {
           setOpen(false);
-          triggerInnerRef.current?.focus();
+          triggerInnerRef.current?.focus({ preventScroll: true });
           closeTimerRef.current = null;
         }, 240);
       }
@@ -290,7 +298,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
       }
       onChange?.(undefined);
       setOpen(false);
-      triggerInnerRef.current?.focus();
+      triggerInnerRef.current?.focus({ preventScroll: true });
     };
 
     const handleToday = () => {
@@ -371,6 +379,7 @@ export const DatePicker = React.forwardRef<HTMLButtonElement, DatePickerProps>(
           <AnimatePresence>
             {open && (
               <motion.div
+                ref={panelRef}
                 id={dialogId}
                 role="dialog"
                 aria-modal="false"

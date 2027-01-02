@@ -166,12 +166,19 @@ function Reading({
 }) {
   const el = useRef<HTMLSpanElement>(null);
   const format = useMemo(
-    () =>
-      new Intl.NumberFormat(locale, {
+    () => {
+      const digits = Math.max(0, Math.min(20, Math.trunc(stat.decimals || 0)));
+      const options = {
         notation: stat.notation,
-        minimumFractionDigits: stat.decimals ?? 0,
-        maximumFractionDigits: stat.decimals ?? 0,
-      }),
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      };
+      try {
+        return new Intl.NumberFormat(locale, options);
+      } catch {
+        return new Intl.NumberFormat("en-US", options);
+      }
+    },
     [locale, stat.notation, stat.decimals],
   );
   const end = format.format(stat.value);
@@ -217,7 +224,7 @@ export function StatsBand({
     id = useId(),
     reduced = useReducedMotion(),
     seen = useInView(root, { once: true });
-  const seconds = reduced ? 0 : Math.max(duration, 0),
+  const seconds = reduced || !Number.isFinite(duration) ? 0 : Math.max(duration, 0),
     run = !seconds || seen;
   return (
     <section

@@ -25,7 +25,7 @@
     )
     no-repeat;
   mask-size: 4.4em 100%;
-  animation: scan linear infinite paused;
+  animation: none;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ms-duration-snappy, 160ms);
@@ -37,7 +37,9 @@
   opacity: 1;
 }
 .line[data-moving="true"] .light {
-  animation-play-state: running;
+  animation-name: scan;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 @keyframes scan {
   0% {

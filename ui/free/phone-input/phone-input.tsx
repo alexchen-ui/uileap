@@ -137,6 +137,7 @@ function details(country: PhoneCountry, raw: string): PhoneInputDetails {
   };
 }
 export type PhoneInputProps = {
+  translate?: (s: string) => string;
   label: string;
   hideLabel?: boolean;
   value?: string;
@@ -159,6 +160,7 @@ export type PhoneInputProps = {
   ref?: Ref<HTMLInputElement>;
 };
 export function PhoneInput({
+  translate = (s) => s,
   label,
   hideLabel,
   value,
@@ -226,8 +228,8 @@ export function PhoneInput({
     error ||
     (validate && touched && ((required && !raw) || (raw && !info.valid))
       ? info.status === "too-long"
-        ? "Number is too long."
-        : "Enter a complete " + entry.name + " number."
+        ? translate("Number is too long.")
+        : translate("Enter a complete {country} number.").replace("{country}", () => translate(entry.name))
       : "");
   const top = preferredCountries.flatMap((code) =>
       pool.filter((c) => c.iso === code),
@@ -240,7 +242,7 @@ export function PhoneInput({
     ],
     q = query.trim().toLowerCase();
   const list = all.filter((c) =>
-      (c.name + " " + c.iso + " +" + c.dial).toLowerCase().includes(q),
+      (translate(c.name) + " " + c.name + " " + c.iso + " +" + c.dial).toLowerCase().includes(q),
     ),
     index = Math.max(0, Math.min(list.length - 1, active));
   useEffect(() => {
@@ -337,15 +339,17 @@ export function PhoneInput({
             disabled={disabled}
             aria-expanded={open}
             aria-haspopup="listbox"
-            aria-label={"Country, " + entry.name + " +" + entry.dial}
+            aria-label={translate("Country, {country}").replace("{country}", () => translate(entry.name)) + " +" + entry.dial}
             onClick={() => begin()}
             onKeyDown={(e) => {
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
               if (
                 e.key === "ArrowDown" ||
                 e.key === "ArrowUp" ||
-                (/^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey)
+                /^[a-z]$/i.test(e.key)
               ) {
                 e.preventDefault();
+                e.stopPropagation();
                 begin(e.key.length === 1 ? e.key : "");
               }
             }}
@@ -389,6 +393,7 @@ export function PhoneInput({
               );
             }}
             onKeyDown={(e) => {
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
               const t = e.currentTarget,
                 a = t.selectionStart ?? 0;
               if (
@@ -404,6 +409,7 @@ export function PhoneInput({
                 !/\d/.test(t.value[a - (back ? 1 : 0)])
               ) {
                 e.preventDefault();
+                e.stopPropagation();
                 write(entry, raw.slice(0, i) + raw.slice(i + 1), i);
               }
             }}
@@ -443,7 +449,7 @@ export function PhoneInput({
                 }
                 transition={transition}
               >
-                <Field inline label="Search countries" id={auto + "-query"}>
+                <Field inline label={translate("Search countries")} id={auto + "-query"}>
                   <input
                     role="combobox"
                     aria-expanded={open}
@@ -452,7 +458,7 @@ export function PhoneInput({
                       list.length ? auto + index : undefined
                     }
                     ref={search}
-                    placeholder="Search countries"
+                    placeholder={translate("Search countries")}
                     id={auto + "-query"}
                     value={query}
                     onChange={(e) => {
@@ -460,13 +466,17 @@ export function PhoneInput({
                       focus(0);
                     }}
                     onKeyDown={(e) => {
+                      if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
                       if (e.key === "Escape") {
+                        e.preventDefault();
+                        e.stopPropagation();
                         show(false);
                         trigger.current?.focus();
                         return;
                       }
                       if (e.key === "Enter") {
                         e.preventDefault();
+                        e.stopPropagation();
                         if (list[index]) pick(list[index]);
                         return;
                       }
@@ -479,6 +489,7 @@ export function PhoneInput({
                       };
                       if (Object.hasOwn(delta, e.key)) {
                         e.preventDefault();
+                        e.stopPropagation();
                         focus(
                           Math.max(
                             0,
@@ -492,7 +503,7 @@ export function PhoneInput({
                 <button
                   type="button"
                   className={s.close}
-                  aria-label="Close country list"
+                  aria-label={translate("Close country list")}
                   onClick={() => {
                     show(false);
                     trigger.current?.focus();
@@ -503,17 +514,17 @@ export function PhoneInput({
                 <div
                   role="listbox"
                   id={auto + "-list"}
-                  aria-label="Countries"
+                  aria-label={translate("Countries")}
                   className={s.options}
                 >
                   {!list.length && (
-                    <div className={s.caption}>No countries found</div>
+                    <div className={s.caption}>{translate("No countries found")}</div>
                   )}
                   {list.map((c, i) => (
                     <div key={c.iso}>
                       {!q && (i === 0 || i === top.length) && (
                         <div className={s.caption}>
-                          {i < top.length ? "Suggested" : "All countries"}
+                          {translate(i < top.length ? "Suggested" : "All countries")}
                         </div>
                       )}
                       <div
@@ -535,7 +546,7 @@ export function PhoneInput({
                           />
                         )}
                         <span>{flagOf(c.iso)}</span>
-                        <span>{c.name}</span>
+                        <span>{translate(c.name)}</span>
                         <span>+{c.dial}</span>
                       </div>
                     </div>
@@ -558,10 +569,10 @@ export function PhoneInput({
         </motion.div>
         <span className={s.sr} role="status">
           {open
-            ? list.length + " countries"
+            ? translate("{count} countries").replace("{count}", String(list.length))
             : info.valid
-              ? "Valid " + entry.name + " number"
-              : entry.name + " +" + entry.dial}
+              ? translate("Valid {country} number").replace("{country}", () => translate(entry.name))
+              : translate(entry.name) + " +" + entry.dial}
         </span>
       </Field>
     </div>

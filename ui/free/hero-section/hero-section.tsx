@@ -151,11 +151,11 @@ export function HeroSectionPreview() {
         description="Follow recurring revenue, retention and churn in one place."
         primaryAction={{
           label: trial ? "Trial started" : "Start free trial",
-          onClick: () => start(!trial),
+          onClick: () => { book(false); start(!trial); },
         }}
         secondaryAction={{
           label: demo ? "Demo requested" : "Book a demo",
-          onClick: () => book(!demo),
+          onClick: () => { start(false); book(!demo); },
         }}
         note={
           demo

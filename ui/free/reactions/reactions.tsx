@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import { useEffect, useState, useId } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { presets, instant } from "../../motion";
@@ -27,23 +28,32 @@ export function Reactions({
   picker,
 }: ReactionsProps) {
   const [v, set] = useBound(value, defaultValue ?? [], onChange),
-    { open, root, trigger, set: show, close } = useOverlay(),
+    { open: requested, root, trigger, set: show, close } = useOverlay(),
     nav = useNavigation(),
     [hover, preview] = useState(0),
     reduce = useReducedMotion(),
     id = useId();
+  const available = !!picker && !disabled && options.length > 0;
+  const open = requested && available;
+  useEffect(() => {
+    if (!available) show(false);
+  }, [available, show]);
+  const panelRef = useAnchoredPanel(open, trigger);
   function choose(x: string) {
     set(v.includes(x) ? v.filter((y) => y !== x) : [...v, x]);
   }
   useEffect(() => {
-    if (open) root.current?.querySelector<HTMLElement>("[data-nav]")?.focus();
+    if (open) root.current?.querySelector<HTMLElement>("[data-nav]")?.focus({ preventScroll: true });
   }, [open]);
   return (
     <div
-      className={s.root}
+      className={s.root} style={{ position: "relative" }}
       ref={root}
       onKeyDown={(e) => {
-        if (e.key === "Escape") close();
+        if (open && e.key === "Escape" && !e.nativeEvent.isComposing) {
+          e.stopPropagation();
+          close();
+        }
       }}
     >
       <div className={s.row} role="group" aria-label={label}>
@@ -51,7 +61,7 @@ export function Reactions({
           <button
             type="button"
             aria-expanded={open}
-            disabled={disabled}
+            disabled={!available}
             ref={trigger}
             aria-label="Add reaction"
             className={s.small}
@@ -81,7 +91,7 @@ export function Reactions({
                   transition={reduce ? instant : presets.snappy}
                   onClick={() => {
                     choose(o.name);
-                    if (active && !o.count && picker) trigger.current?.focus();
+                    if (active && !o.count && picker) trigger.current?.focus({ preventScroll: true });
                   }}
                 >
                   {o.icon}
@@ -95,6 +105,8 @@ export function Reactions({
         <motion.div
           role="group"
           aria-label="Choose a reaction"
+          ref={panelRef}
+          style={{ width: "100%" }}
           className={s.surface}
           initial={{ opacity: 0, y: reduce ? 0 : 5 }}
           animate={{ opacity: 1, y: 0 }}

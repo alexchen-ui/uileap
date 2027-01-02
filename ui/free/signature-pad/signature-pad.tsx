@@ -385,7 +385,8 @@ export function SignaturePad({
                 say(text + " selected");
               }}
               onKeyDown={(e) => {
-                if (!e.key.startsWith("Arrow")) return;
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !e.key.startsWith("Arrow")) return;
+                e.stopPropagation();
                 e.preventDefault();
                 const next =
                   (i +
@@ -445,11 +446,14 @@ export function SignaturePad({
         }
         aria-describedby={uid}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey) return;
           const key = e.key.toLowerCase();
           if ((e.ctrlKey || e.metaKey) && ["z", "y"].includes(key)) {
             e.preventDefault();
+            e.stopPropagation();
             travel(e.shiftKey || key === "y" ? 1 : -1);
-          } else if (["Delete", "Backspace"].includes(e.key)) {
+          } else if (!e.ctrlKey && !e.metaKey && !e.shiftKey && ["Delete", "Backspace"].includes(e.key)) {
+            e.stopPropagation();
             e.preventDefault();
             clear();
           }

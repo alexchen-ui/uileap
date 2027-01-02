@@ -12,7 +12,8 @@
     "tier": "free",
     "kind": "component",
     "keywords": [
-      "toggle setting"
+      "toggle setting",
+      "instant preference"
     ],
     "tags": [
       "Toggles",
@@ -80,7 +81,7 @@
       "path": "ui/free/switch/switch.module.css",
       "type": "registry:file",
       "target": "@components/uileap/free/switch/switch.module.css",
-      "content": ".toggle {\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  min-height: var(--studio-normal);\n  padding: 0;\n  border: none;\n  background: none;\n}\n.track {\n  display: block;\n  width: 42px;\n  height: 24px;\n  padding: 3px;\n  background: color-mix(in srgb, currentColor 20%, transparent);\n  border-radius: 50px;\n  transition: background-color var(--ms-duration-fast, 140ms);\n}\n.dot {\n  display: block;\n  width: 18px;\n  height: 18px;\n  background: white;\n  border-radius: inherit;\n  box-shadow: 0 1px 3px #0003;\n  transition:\n    transform var(--ms-duration-smooth, 240ms) var(--ms-ease-rebound, cubic-bezier(0.2, 1.3, 0.4, 1)),\n    width var(--ms-duration-fast, 140ms);\n}\n.toggle[data-state=\"checked\"] .track {\n  background: var(--studio-fill);\n}\n.toggle[data-state=\"checked\"] .dot {\n  transform: translateX(18px);\n  background: var(--studio-on);\n}\n.toggle:active .dot {\n  width: 22px;\n}\n.toggle:active[data-state=\"checked\"] .dot {\n  transform: translateX(14px);\n}\n"
+      "content": ".toggle {\n  max-width: 100%;\n  white-space: normal;\n  overflow-wrap: anywhere;\n  border-radius: 12px;\n  display: inline-flex;\n  align-items: center;\n  gap: 10px;\n  min-height: var(--studio-normal);\n  padding: 0;\n  border: none;\n  background: none;\n}\n.track {\n  flex: none;\n  direction: ltr;\n  display: block;\n  width: 42px;\n  height: 24px;\n  padding: 3px;\n  background: color-mix(in srgb, currentColor 20%, transparent);\n  border-radius: 50px;\n  transition: background-color var(--ms-duration-fast, 140ms);\n}\n.dot {\n  display: block;\n  width: 18px;\n  height: 18px;\n  background: white;\n  border-radius: inherit;\n  box-shadow: 0 1px 3px #0003;\n  transition:\n    transform var(--ms-duration-smooth, 240ms) var(--ms-ease-rebound, cubic-bezier(0.2, 1.3, 0.4, 1)),\n    width var(--ms-duration-fast, 140ms);\n}\n.toggle[data-state=\"checked\"] .track {\n  background: var(--studio-fill);\n}\n.toggle[data-state=\"checked\"] .dot {\n  transform: translateX(18px);\n  background: var(--studio-on);\n}\n.toggle:enabled:active .dot {\n  width: 22px;\n}\n.toggle:enabled:active[data-state=\"checked\"] .dot {\n  transform: translateX(14px);\n}\n"
     },
     {
       "path": "ui/LICENSE.txt",

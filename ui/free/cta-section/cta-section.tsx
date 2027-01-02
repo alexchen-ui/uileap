@@ -199,6 +199,7 @@ export function CtaSection({
 export function CtaSectionPreview() {
   const [mode, set] = useState(0),
     [closed, close] = useState(false),
+    activeMode = useRef(0),
     ref = useRef<HTMLDivElement>(null),
     reduce = useReducedMotion();
   return (
@@ -210,6 +211,7 @@ export function CtaSectionPreview() {
             key={x}
             aria-pressed={i === mode}
             onClick={() => {
+              activeMode.current = i;
               set(i);
               close(false);
             }}
@@ -228,13 +230,13 @@ export function CtaSectionPreview() {
         >
           {closed ? (
             <button
-              autoFocus
+              ref={(node) => { if (document.activeElement === document.body) node?.focus({ preventScroll: true }); }}
               type="button"
               onClick={() => {
                 close(false);
                 ref.current
                   ?.querySelector<HTMLButtonElement>("[aria-pressed=true]")
-                  ?.focus();
+                  ?.focus({ preventScroll: true });
               }}
             >
               Show the banner again
@@ -242,7 +244,7 @@ export function CtaSectionPreview() {
           ) : (
             <CtaSection
               variant={mode === 2 ? "banner" : mode ? "split" : "centered"}
-              onDismiss={() => close(true)}
+              onDismiss={() => { if (activeMode.current === 2) close(true); }}
             />
           )}
         </motion.div>

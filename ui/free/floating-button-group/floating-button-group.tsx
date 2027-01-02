@@ -146,16 +146,21 @@ export function FloatingButtonGroup({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const tabStop = actionItems.some((i) => i.id === focusedId && !i.disabled)
+    ? focusedId
+    : actionItems.find((i) => !i.disabled)?.id;
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const enabled = actionItems.filter((i) => !i.disabled);
     if (!enabled.length) return;
 
     const nextKey = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
     const prevKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
-    const currIdx = enabled.findIndex((i) => i.id === focusedId);
+    const currIdx = enabled.findIndex((i) => i.id === tabStop);
 
     if (e.key === nextKey || e.key === prevKey) {
       e.preventDefault();
+      e.stopPropagation();
       keyboardFocusRef.current = true;
       const delta = e.key === nextKey ? 1 : -1;
       const next = enabled[(currIdx + delta + enabled.length) % enabled.length];
@@ -164,12 +169,14 @@ export function FloatingButtonGroup({
       moveHighlight(next.id, false);
     } else if (e.key === "Home") {
       e.preventDefault();
+      e.stopPropagation();
       keyboardFocusRef.current = true;
       setFocusedId(enabled[0].id);
       buttonRefs.current.get(enabled[0].id)?.focus();
       moveHighlight(enabled[0].id, false);
     } else if (e.key === "End") {
       e.preventDefault();
+      e.stopPropagation();
       keyboardFocusRef.current = true;
       const last = enabled[enabled.length - 1];
       setFocusedId(last.id);
@@ -246,7 +253,7 @@ export function FloatingButtonGroup({
               aria-label={entry.label}
               aria-pressed={entry.pressed}
               aria-disabled={entry.disabled ? "true" : undefined}
-              tabIndex={focusedId === entry.id ? 0 : -1}
+              tabIndex={tabStop === entry.id ? 0 : -1}
               onPointerEnter={(e) => {
                 if (e.pointerType === "touch") return;
                 keyboardFocusRef.current = false;
@@ -265,8 +272,8 @@ export function FloatingButtonGroup({
                 else moveHighlight(entry.id, false);
               }}
               onFocus={() => {
+                if (!entry.disabled) setFocusedId(entry.id);
                 if (keyboardFocusRef.current && !entry.disabled) {
-                  setFocusedId(entry.id);
                   moveHighlight(entry.id, false);
                 }
               }}

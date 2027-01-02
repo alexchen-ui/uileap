@@ -32,7 +32,7 @@ export function InViewTitle({
     if (
       reduce ||
       typeof IntersectionObserver === "undefined" ||
-      el.getBoundingClientRect().bottom <= 0
+      (once && el.getBoundingClientRect().bottom <= 0)
     ) {
       show("past");
       return;
@@ -40,7 +40,8 @@ export function InViewTitle({
     show("out");
     const obs = new IntersectionObserver(
       ([entry]) => {
-        const visible = entry.intersectionRatio >= 0.45;
+        const visible = entry.intersectionRatio >= 0.45 ||
+          (entry.isIntersecting && entry.boundingClientRect.height > (entry.rootBounds?.height ?? innerHeight));
         show(
           visible
             ? "in"
@@ -56,7 +57,7 @@ export function InViewTitle({
     );
     obs.observe(el);
     return () => obs.disconnect();
-  }, [once, reduce]);
+  }, [once, reduce, Tag]);
   const row = variant === "line",
     wipe = variant === "wipe",
     parts = row
@@ -99,7 +100,7 @@ export function InViewTitle({
                   filter: { duration: durations.standard, delay },
                 };
           const tracking = variant === "tracking",
-            letters = tracking
+            letters = tracking && typeof Intl.Segmenter === "function"
               ? Array.from(new Intl.Segmenter().segment(str), (g) => g.segment)
               : [str];
           return (

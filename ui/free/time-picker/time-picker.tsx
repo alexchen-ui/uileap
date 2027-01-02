@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel, revealOption } from "../use-anchored-panel";
 import { useEffect, useState, useId } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { presets, instant } from "../../motion";
@@ -36,12 +37,14 @@ export function TimePicker({
     id = useId(),
     reduce = useReducedMotion(),
     [i, select] = useState(0);
-  const step = limit(Math.round(minuteStep ?? 15), 1, 60);
+  const step = limit(Math.round(Number.isFinite(minuteStep) ? minuteStep! : 15), 1, 60);
   const times = Array.from({ length: 24 }, (_, h) =>
     Array.from({ length: Math.ceil(60 / step) }, (_, m) =>
       [h, m * step].map((t) => String(t).padStart(2, "0")).join(":"),
     ),
   ).flat();
+  const index = Math.min(i, times.length - 1);
+  const panelRef = useAnchoredPanel(open, trigger);
   function text(t: string) {
     if (!t) return placeholder ?? "Choose time";
     const [h, m] = t.split(":");
@@ -51,8 +54,11 @@ export function TimePicker({
   }
   useEffect(() => {
     if (open)
-      document.getElementById(id + i)?.scrollIntoView({ block: "nearest" });
-  }, [open, i, id]);
+      revealOption(document.getElementById(id + index));
+  }, [open, index, id]);
+  useEffect(() => {
+    if (open && disabled) close(false);
+  }, [open, disabled, close]);
   function start() {
     select(Math.max(0, times.indexOf(v)));
     show(true);
@@ -63,7 +69,7 @@ export function TimePicker({
     close();
   }
   return (
-    <div ref={root} className={s.root}>
+    <div ref={root} className={s.root} style={{ position: "relative" }}>
       {label}
       <button
         ref={trigger}
@@ -75,19 +81,26 @@ export function TimePicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
-        aria-activedescendant={open ? id + i : undefined}
+        aria-activedescendant={open ? id + index : undefined}
         onClick={() => (open ? close() : start())}
         onKeyDown={(e) => {
-          if (e.key === "Escape") close();
-          if (e.key === "Tab") close(false);
+          if (e.key === "Tab") return close(false);
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          if (open && e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            close();
+          }
           if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
             e.preventDefault();
+            e.stopPropagation();
             if (!open) start();
-            else select(rollKey(e, i, times.length));
+            else select(rollKey(e, index, times.length));
           }
           if (open && ["Enter", " "].includes(e.key)) {
             e.preventDefault();
-            choose(i);
+            e.stopPropagation();
+            choose(index);
           }
         }}
       >
@@ -106,6 +119,8 @@ export function TimePicker({
         {open && (
           <motion.div
             key="list"
+            ref={panelRef}
+            style={{ width: "100%" }}
             className={s.surface}
             initial={{ opacity: 0, y: reduce ? 0 : -6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -120,7 +135,7 @@ export function TimePicker({
                   id={id + j}
                   role="option"
                   aria-selected={v === t}
-                  data-current={i === j}
+                  data-current={index === j}
                   tabIndex={-1}
                   className={s.item}
                   onMouseDown={(e) => e.preventDefault()}

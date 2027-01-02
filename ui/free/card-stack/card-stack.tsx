@@ -140,7 +140,7 @@ function StackCard<T>({
     _event: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo,
   ) => {
-    if (!isTop) return;
+    if (!isTop || _event.type.endsWith("cancel")) return;
     const offset = info.offset.x;
     const velocity = info.velocity.x;
     if (offset > swipeThreshold || velocity > VELOCITY_THRESHOLD) {
@@ -329,6 +329,10 @@ export function CardStack<T>({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (event.defaultPrevented || event.nativeEvent.isComposing || event.repeat ||
+          (event.target as Element).closest("input,textarea,select,[contenteditable]")) return;
+      if ((event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) &&
+          !(event.key.toLowerCase() === "z" && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey)) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         decide("left");

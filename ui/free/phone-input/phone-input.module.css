@@ -59,9 +59,9 @@
   outline-offset: 2px;
 }
 .country {
+  flex: none;
   white-space: nowrap;
   height: 38px;
-  overflow: hidden;
 }
 .root input {
   min-width: 0;

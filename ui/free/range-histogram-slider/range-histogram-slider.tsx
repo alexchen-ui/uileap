@@ -111,6 +111,7 @@ export function RangeHistogramSlider({
     percent = (n: number) => ((n - min) * 100) / span;
   const handles = useRef<(HTMLDivElement | null)[]>([]),
     gesture = useRef<{
+      id: number;
       i: number;
       offset: number;
       last: number;
@@ -167,7 +168,7 @@ export function RangeHistogramSlider({
       <div
         className={s.area}
         onPointerDown={(e) => {
-          if (disabled || !e.isPrimary || e.button !== 0) return;
+          if (gesture.current || disabled || !e.isPrimary || e.button !== 0) return;
           const r = e.currentTarget.getBoundingClientRect(),
             v = min + ((e.clientX - r.left) * span) / r.width;
           let i = handles.current.indexOf(e.target as HTMLDivElement),
@@ -176,6 +177,7 @@ export function RangeHistogramSlider({
           handles.current[i]?.focus({ preventScroll: true });
           e.currentTarget.setPointerCapture(e.pointerId);
           gesture.current = {
+            id: e.pointerId,
             i,
             offset: direct ? v - pair[i] : 0,
             last: e.clientX,
@@ -190,7 +192,7 @@ export function RangeHistogramSlider({
         }}
         onPointerMove={(e) => {
           const g = gesture.current;
-          if (!g || !e.isPrimary) return;
+          if (!g || g.id !== e.pointerId) return;
           const r = e.currentTarget.getBoundingClientRect(),
             i = g.i;
           g.raw = min + ((e.clientX - r.left) * span) / r.width - g.offset;
@@ -209,7 +211,7 @@ export function RangeHistogramSlider({
         }}
         onPointerUp={(e) => {
           const g = gesture.current;
-          if (!g || !e.isPrimary) return;
+          if (!g || g.id !== e.pointerId) return;
           gesture.current = null;
           let v =
             g.raw +
@@ -220,9 +222,9 @@ export function RangeHistogramSlider({
           if (snapToBins && Math.abs(v - edge) < stride * 0.3) v = edge;
           update(g.i, v, true);
         }}
-        onLostPointerCapture={() => {
+        onLostPointerCapture={(e) => {
           const g = gesture.current;
-          if (g) {
+          if (g?.id === e.pointerId) {
             gesture.current = null;
             move(g.i, percent(pair[g.i]));
           }
@@ -251,7 +253,7 @@ export function RangeHistogramSlider({
             aria-disabled={disabled}
             tabIndex={disabled ? -1 : 0}
             onKeyDown={(e) => {
-              if (disabled) return;
+              if (disabled || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.nativeEvent.isComposing) return;
               const d: Record<string, number> = {
                 ArrowRight: 1,
                 ArrowUp: 1,
@@ -260,12 +262,14 @@ export function RangeHistogramSlider({
                 PageUp: 1,
                 PageDown: -1,
               };
-              const dir = d[e.key];
+              const dir = Object.hasOwn(d, e.key) ? d[e.key] : 0;
               if (e.key === "Home" || e.key === "End") {
                 e.preventDefault();
+                e.stopPropagation();
                 update(i, bounds[i][Number(e.key === "End")], true);
               } else if (dir) {
                 e.preventDefault();
+                e.stopPropagation();
                 const next =
                   min +
                   stride *

@@ -116,6 +116,8 @@ export function ResizablePanels({
     let observer = new ResizeObserver(() => {
       const size = element.clientWidth;
       if (!size) return;
+      // A pending drag still uses the previous panel widths.
+      if (drag.current) cancel();
       const weights =
         previous.current.length === items.length
           ? previous.current
@@ -224,7 +226,10 @@ export function ResizablePanels({
                   }
                   className={s.handle}
                   onKeyDown={(e) => {
-                    if (e.key === "Escape") {
+                    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+                    if (e.key === "Escape" && drag.current) {
+                      e.preventDefault();
+                      e.stopPropagation();
                       cancel();
                       return;
                     }
@@ -248,15 +253,17 @@ export function ResizablePanels({
                     };
                     if (e.key === "Enter") {
                       e.preventDefault();
+                      e.stopPropagation();
                       toggle();
                     } else if (Object.hasOwn(moves, e.key)) {
                       e.preventDefault();
+                      e.stopPropagation();
                       apply(i, moves[e.key], widths);
                     }
                   }}
                   onPointerDown={(e) => {
                     if (e.button || !e.isPrimary) return;
-                    e.currentTarget.focus();
+                    e.currentTarget.focus({ preventScroll: true });
                     e.currentTarget.setPointerCapture(e.pointerId);
                     drag.current = {
                       i,
@@ -292,7 +299,7 @@ export function ResizablePanels({
                   }}
                   onPointerUp={(e) => {
                     const g = drag.current;
-                    if (!g) return;
+                    if (!g || g.i !== i) return;
                     drag.current = null;
                     select(-1);
                     if (Math.abs(e.clientX - g.x) < 3) {

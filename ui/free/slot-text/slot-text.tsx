@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useLayoutEffect, type CSSProperties } from "react";
+import { useRef, useState, useLayoutEffect, type CSSProperties } from "react";
 import { motion, animate, useMotionValue, AnimatePresence } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
@@ -73,7 +73,7 @@ function Reel({
       un();
       animation.stop();
     };
-  }, [wheel, char, quiet, position]);
+  }, [wheel, char, quiet, position, seconds, turns]);
   return (
     <span
       style={{
@@ -122,8 +122,17 @@ export function SlotText({
   useLayoutEffect(() => {
     last.current = value;
   }, [value]);
+  const [spoken, setSpoken] = useState(text);
+  useLayoutEffect(() => {
+    if (!announce || reduced) {
+      setSpoken(text);
+      return;
+    }
+    const timer = window.setTimeout(() => setSpoken(text), 180);
+    return () => window.clearTimeout(timer);
+  }, [text, announce, reduced]);
   const parts = Array.from(
-      new Intl.Segmenter().segment(text),
+      typeof Intl.Segmenter === "function" ? new Intl.Segmenter().segment(text) : [{ segment: text, index: 0, input: text }],
       (g) => g.segment,
     ),
     start = parts.findIndex((x) => /[\p{N}\p{L}]/u.test(x)),
@@ -141,7 +150,7 @@ export function SlotText({
           clipPath: "inset(50%)",
         }}
       >
-        {text}
+        {announce ? spoken : text}
       </span>
       <span
         aria-hidden
@@ -166,8 +175,8 @@ export function SlotText({
               <Reel
                 char={char}
                 down={down}
-                seconds={Math.max(0, duration) + Math.max(0, stagger) * i}
-                turns={Math.max(0, Math.floor(spins))}
+                seconds={(Number.isFinite(duration) ? Math.max(0, duration) : 0.9) + (Number.isFinite(stagger) ? Math.max(0, stagger) : 0.07) * i}
+                turns={Number.isFinite(spins) ? Math.max(0, Math.floor(spins)) : 1}
                 quiet={reduced}
               />
             </motion.span>

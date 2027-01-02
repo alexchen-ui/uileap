@@ -116,7 +116,7 @@ function Panel({items,label,anchor,trigger,dismiss}:Pick<ContextMenuProps,"items
     exit={{opacity:0,scale:quiet?1:.98,transition:{duration:durations.instant}}}
     onPointerLeave={()=>{if(pointer.current)setMark(undefined);}}
     onKeyDown={e=>{
-      if (!present)return;
+      if (!present || e.nativeEvent.isComposing || e.defaultPrevented)return;
       if(e.key==="Tab"){close.current(true);return;}
       if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close.current(true);return;}
       const list=Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));

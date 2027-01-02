@@ -22,9 +22,10 @@ export function Textarea({
         className={[css.control, styles.area, className].join(" ")}
         id={key}
         aria-invalid={error ? true : props["aria-invalid"]}
-        aria-describedby={[props["aria-describedby"], key + "-info"]
-          .filter(Boolean)
-          .join(" ")}
+        aria-describedby={Array.from(new Set([
+          ...(props["aria-describedby"]?.split(/\s+/) ?? []),
+          error || hint ? key + "-info" : "",
+        ].filter(Boolean))).join(" ") || undefined}
       />
     </Field>
   );

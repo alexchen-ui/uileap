@@ -105,7 +105,7 @@ function roundedTopBarPath(
 export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
   function BarChart(
     {
-      data,
+      data: input,
       label,
       period,
       unit = "",
@@ -113,7 +113,7 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
       valueLabel = "Total",
       categoryLabel = "Day",
       showAverage = true,
-      goal,
+      goal: requestedGoal,
       goalLabel = "Goal",
       highlightPeak = false,
       height = 176,
@@ -125,10 +125,12 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     ref,
   ) {
     const reduced = useReducedMotion();
+    const data = React.useMemo(() => input.filter((d) => Number.isFinite(d.value)), [input]);
+    const goal = Number.isFinite(requestedGoal) ? requestedGoal : undefined;
     const plotRef = React.useRef<HTMLDivElement | null>(null);
     const [plotWidth, setPlotWidth] = React.useState<number>(220);
     const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
-    const [isDragging, setIsDragging] = React.useState<boolean>(false);
+    const pointer = React.useRef<number | null>(null);
 
     React.useLayoutEffect(() => {
       const node = plotRef.current;
@@ -212,28 +214,36 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
     );
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
       if (n === 0) return;
       const curr = activeIndex ?? n - 1;
       if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(activeIndex === null ? 0 : Math.min(n - 1, curr + 1));
       } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(activeIndex === null ? n - 1 : Math.max(0, curr - 1));
       } else if (e.key === "PageUp") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(Math.min(n - 1, curr + 7));
       } else if (e.key === "PageDown") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(Math.max(0, curr - 7));
       } else if (e.key === "Home") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(0);
       } else if (e.key === "End") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(n - 1);
       } else if (e.key === "Escape") {
         e.preventDefault();
+        e.stopPropagation();
         setActiveIndex(null);
       }
     };
@@ -280,12 +290,12 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
           ref={plotRef}
           className={styles.plotWrap}
           style={{ height }}
-          role="slider"
-          tabIndex={0}
+          role={n ? "slider" : "img"}
+          tabIndex={n ? 0 : -1}
           aria-label={`Scrub ${label} by ${categoryLabel.toLowerCase()}`}
-          aria-valuemin={1}
-          aria-valuemax={Math.max(1, n)}
-          aria-valuenow={activeIndex !== null ? activeIndex + 1 : undefined}
+          aria-valuemin={n ? 0 : undefined}
+          aria-valuemax={n || undefined}
+          aria-valuenow={n ? (activeDatum ? activeIndex! + 1 : 0) : undefined}
           aria-valuetext={
             activeDatum
               ? `${activeDatum.label}, ${formatValue(activeDatum.value)}${unitSuffix}`
@@ -294,18 +304,28 @@ export const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
           onKeyDown={handleKeyDown}
           onBlur={() => setActiveIndex(null)}
           onPointerDown={(e) => {
-            setIsDragging(true);
+            if (!e.isPrimary || e.button !== 0 || pointer.current !== null) return;
+            pointer.current = e.pointerId;
+            e.currentTarget.setPointerCapture(e.pointerId);
             scrubAtClientX(e.clientX);
           }}
           onPointerMove={(e) => {
-            if (e.pointerType === "mouse" || isDragging) {
+            if (e.buttons > 1 || !e.isPrimary) return;
+            if (pointer.current === e.pointerId || (pointer.current === null && e.pointerType === "mouse"))
               scrubAtClientX(e.clientX);
-            }
           }}
-          onPointerUp={() => setIsDragging(false)}
-          onPointerLeave={() => {
-            setIsDragging(false);
+          onPointerUp={(e) => {
+            if (pointer.current !== e.pointerId) return;
+            pointer.current = null;
+            if (e.pointerType !== "mouse") setActiveIndex(null);
+          }}
+          onLostPointerCapture={(e) => {
+            if (pointer.current !== e.pointerId) return;
+            pointer.current = null;
             setActiveIndex(null);
+          }}
+          onPointerLeave={() => {
+            if (pointer.current === null) setActiveIndex(null);
           }}
         >
           <svg

@@ -133,6 +133,7 @@
   grid-template-columns: minmax(0, 564px);
 }
 .stage {
+  border-radius: 12px;
   position: relative;
   min-width: 0;
   touch-action: pan-y;

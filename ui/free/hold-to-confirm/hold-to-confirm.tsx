@@ -189,6 +189,10 @@ export function HoldToConfirm({
         }}
         onKeyDown={(e) => {
           rest.onKeyDown?.(e);
+          if (e.nativeEvent.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) {
+            cancel();
+            return;
+          }
           if (!e.defaultPrevented && ["Enter", " "].includes(e.key)) {
             e.preventDefault();
             if (!e.repeat) start(e.key);

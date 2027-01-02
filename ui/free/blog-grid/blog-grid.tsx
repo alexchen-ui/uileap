@@ -50,7 +50,7 @@ export function BlogGrid({
           .toLowerCase()
           .includes(query.toLowerCase().trim()),
     ),
-    size = Math.max(1, Math.floor(pageSize)),
+    size = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 3,
     pages = Math.max(1, Math.ceil(all.length / size)),
     now = Math.min(pages, page),
     shown = all.slice((now - 1) * size, now * size);
@@ -62,7 +62,10 @@ export function BlogGrid({
   function back() {
     if (!post) return;
     read(undefined);
-    requestAnimationFrame(() => links.current.get(post.id)?.focus());
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body)
+        (links.current.get(post.id) ?? root.current?.querySelector("input"))?.focus();
+    });
   }
   function cover(p: JournalPost) {
     return (
@@ -83,7 +86,11 @@ export function BlogGrid({
       className={s.root}
       aria-label={title}
       onKeyDown={(e) => {
-        if (e.key === "Escape") back();
+        if (post && e.key === "Escape" && !e.defaultPrevented && !e.nativeEvent.isComposing) {
+          e.preventDefault();
+          e.stopPropagation();
+          back();
+        }
       }}
     >
       {post ? (
@@ -121,7 +128,7 @@ export function BlogGrid({
             </Field>
           </header>
           <div className={s.filters}>
-            {["All", ...new Set(posts.map((x) => x.category))].map((t) => (
+            {Array.from(new Set(["All", ...posts.map((x) => x.category)])).map((t) => (
               <button
                 type="button"
                 aria-pressed={tag === t}
@@ -142,6 +149,7 @@ export function BlogGrid({
               <button
                 type="button"
                 onClick={() => {
+                  root.current?.querySelector("input")?.focus({ preventScroll: true });
                   search("");
                   filter("All");
                   jump(1);

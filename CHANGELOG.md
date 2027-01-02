@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- Add Canvas Expand, Photo Palette and Index Scrubber, bringing the free React library to 153 components.
+- Update the existing 150 components with the interaction and styling fixes deployed on uileap.dev.
+- Refresh the installable registry and public agent references.
+
 ## 1.3.0
 
 - Add Art Picker, Copy Review, Focus Timer, Shadow Editor, Split the Bill and Storage Cleanup, bringing the free React library to 150 components.

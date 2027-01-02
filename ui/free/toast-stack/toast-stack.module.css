@@ -129,12 +129,18 @@
 .frame {
   position: relative;
   width: 100%;
+  box-sizing: border-box;
   height: 440px;
+  padding-top: 60px;
   container-type: inline-size;
+  text-align: center;
+}
+.frame .root {
   text-align: left;
 }
 .actions {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;

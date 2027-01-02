@@ -48,6 +48,10 @@ export function ExpandingButtonGroup({
 
   const [expandedId, setExpandedId] = React.useState<string | null>(restingId);
   const [rovingId, setRovingId] = React.useState<string | null>(restingId);
+  const enabled = items.filter((item) => !item.disabled);
+  const tabStop = enabled.some((item) => item.id === rovingId)
+    ? rovingId
+    : enabled[0]?.id;
   const [confirmedIds, setConfirmedIds] = React.useState<
     Record<string, boolean>
   >({});
@@ -136,7 +140,7 @@ export function ExpandingButtonGroup({
         {announcement}
       </span>
 
-      {items.map((item, idx) => {
+      {items.map((item) => {
         const isExpanded = expandedId === item.id;
         const isConfirmed = Boolean(confirmedIds[item.id]);
         const isBusy = Boolean(busyIds[item.id]);
@@ -152,7 +156,7 @@ export function ExpandingButtonGroup({
               btnRefs.current[item.id] = el;
             }}
             type="button"
-            tabIndex={rovingId === item.id ? 0 : -1}
+            tabIndex={tabStop === item.id ? 0 : -1}
             aria-label={item.label}
             aria-disabled={item.disabled || undefined}
             aria-busy={isBusy || undefined}
@@ -183,15 +187,19 @@ export function ExpandingButtonGroup({
               }
             }}
             onKeyDown={(e) => {
+              if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+              if (!enabled.length) return;
+              const idx = enabled.indexOf(item);
               let nextIdx: number | null = null;
-              if (e.key === "ArrowRight") nextIdx = (idx + 1) % items.length;
+              if (e.key === "ArrowRight") nextIdx = (idx + 1) % enabled.length;
               else if (e.key === "ArrowLeft")
-                nextIdx = (idx - 1 + items.length) % items.length;
+                nextIdx = (idx - 1 + enabled.length) % enabled.length;
               else if (e.key === "Home") nextIdx = 0;
-              else if (e.key === "End") nextIdx = items.length - 1;
+              else if (e.key === "End") nextIdx = enabled.length - 1;
               if (nextIdx !== null) {
                 e.preventDefault();
-                const target = items[nextIdx];
+                e.stopPropagation();
+                const target = enabled[nextIdx];
                 focusedIdRef.current = target.id;
                 setRovingId(target.id);
                 setExpandedId(target.id);

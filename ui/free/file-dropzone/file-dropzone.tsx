@@ -338,6 +338,7 @@ export function FileDropzone({
         setStatusMessage(`Removed ${removed.name}`);
 
         requestAnimationFrame(() => {
+          if (document.activeElement !== document.body && !listRef.current?.contains(document.activeElement)) return;
           const rows =
             listRef.current?.querySelectorAll<HTMLLIElement>("li[data-id]");
           if (rows && rows.length > 0) {
@@ -376,6 +377,7 @@ export function FileDropzone({
   }, [addFiles]);
 
   const handleListKeyDown = (e: React.KeyboardEvent<HTMLUListElement>) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
       "button[data-action]",
     );
@@ -384,6 +386,7 @@ export function FileDropzone({
 
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
+      e.stopPropagation();
       const rows = Array.from(
         listRef.current.querySelectorAll<HTMLLIElement>("li[data-id]"),
       );
@@ -400,6 +403,7 @@ export function FileDropzone({
       }
     } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
+      e.stopPropagation();
       if (li.dataset.id) removeItem(li.dataset.id);
     }
   };

@@ -41,10 +41,11 @@ const TINT_COUNT = 5;
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "?";
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+  const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+  const first = (word: string, count = 1) =>
+    (segmenter ? Array.from(segmenter.segment(word), part => part.segment) : Array.from(word))
+      .slice(0, count).join("");
+  return (parts.length === 1 ? first(parts[0], 2) : first(parts[0]) + first(parts[parts.length - 1])).toUpperCase();
 }
 
 function getTintIndex(name: string): number {
@@ -78,7 +79,7 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
     >(src ? "loading" : "error");
     const [wasCached, setWasCached] = React.useState<boolean>(false);
 
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {
       if (!src) {
         setLoadState("error");
         setWasCached(false);
@@ -121,6 +122,7 @@ export const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
 
           {showImage ? (
             <motion.span
+              key={src}
               className={styles.imageLayer}
               initial={
                 reduced || wasCached

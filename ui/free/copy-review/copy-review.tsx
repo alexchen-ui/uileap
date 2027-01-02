@@ -43,8 +43,15 @@ export type CopyReviewProps = {
 };
 
 export function CopyReview(props: CopyReviewProps) {
+  const key = JSON.stringify(props.suggestions?.map(({ title, original, replacement }) =>
+    [title, original, replacement]
+  ));
+  return <ReviewSession key={key ?? "sample"} {...props} />;
+}
+
+function ReviewSession(props: CopyReviewProps) {
   const id=useId();
-  const edits=props.suggestions?.length ? props.suggestions.map(e=>[e.title,Image,e.original,e.replacement] as const) : defaults;
+  const edits=props.suggestions ? props.suggestions.map(e=>[e.title,Image,e.original,e.replacement] as const) : defaults;
   const save=(next:boolean[])=>{setHistory(next);props.onDecisions?.([...next])};
   const [history, setHistory] = useState<boolean[]>([]),
     n = history.length,
@@ -53,7 +60,8 @@ export function CopyReview(props: CopyReviewProps) {
   const Icon = row?.[1] ?? Check;
   return (
     <MotionConfig reducedMotion="user"><LayoutGroup id={id}><div className="ul-copy-review"><div data-ul-draft="task">
-    <div className="ul-copy-review-uld-shell" role="group" aria-label="English copy review">
+    <div className="ul-copy-review-uld-shell" role="group" aria-label="Copy review">
+      {!edits.length ? <p role="status">No suggestions to review.</p> : <>
       <div className="ul-copy-review-topic">
         <Icon />
         {row?.[0] ?? "Review complete"}
@@ -111,6 +119,7 @@ export function CopyReview(props: CopyReviewProps) {
           </Button>
         )}
       </div>
+      </>}
     </div>
 </div></div></LayoutGroup></MotionConfig>
   );

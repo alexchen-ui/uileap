@@ -97,8 +97,7 @@ export function LogoMarquee({
         <button
           type="button"
           onClick={() => set(!paused)}
-          aria-pressed={paused}
-          aria-label="Pause logo motion"
+          aria-label={paused ? "Play logo motion" : "Pause logo motion"}
         >
           <svg
             width="14"

@@ -131,7 +131,7 @@ export function SwipeActionsRow({
       if (!row.current?.contains(e.target as Node)) set("");
     }
     function esc(e: KeyboardEvent) {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !e.defaultPrevented && !e.isComposing) {
         e.preventDefault();
         set("");
         more.current?.focus({ preventScroll: true });
@@ -293,9 +293,11 @@ export function SwipeActionsRow({
             }
             settle(w && (raw + v * 100) * d > w * 0.4 ? d : 0);
           }}
-          onPointerCancel={end}
-          onLostPointerCapture={() => {
-            if (gesture.current) end();
+          onPointerCancel={(e) => {
+            if (gesture.current?.id === e.pointerId) end();
+          }}
+          onLostPointerCapture={(e) => {
+            if (gesture.current?.id === e.pointerId) end();
           }}
           onClickCapture={(e) => {
             if (swallow.current) {

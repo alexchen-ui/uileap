@@ -10,6 +10,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type MoneyInputProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: number;
   defaultValue?: number;
@@ -26,6 +27,7 @@ export type MoneyInputProps = {
   error?: string;
 };
 export function MoneyInput({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -62,10 +64,10 @@ export function MoneyInput({
     if (!Number.isFinite(x) || x < lo || x > hi) {
       warn(
         x < lo
-          ? "Minimum " + fmt.format(lo)
+          ? translate("Minimum {amount}").replace("{amount}", () => fmt.format(lo))
           : x > hi
-            ? "Maximum " + fmt.format(hi)
-            : "Enter an amount",
+            ? translate("Maximum {amount}").replace("{amount}", () => fmt.format(hi))
+            : translate("Enter an amount"),
       );
       return;
     }
@@ -109,9 +111,11 @@ export function MoneyInput({
                 aria-invalid={!!(error || message)}
                 value={draft ?? fmt.format(n)}
                 onFocus={(e) => {
-                  edit(String(n).replace(".", decimal));
-                  const el = e.target;
-                  requestAnimationFrame(() => el.select());
+                  // Select the editable amount before the first input event.
+                  const raw = String(n).replace(".", decimal);
+                  e.currentTarget.value = raw;
+                  e.currentTarget.select();
+                  edit(raw);
                 }}
                 onChange={(e) => {
                   edit(e.target.value);
@@ -119,11 +123,15 @@ export function MoneyInput({
                 }}
                 onBlur={commit}
                 onKeyDown={(e) => {
+                  if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
                   if (e.key === "Enter") {
                     e.preventDefault();
+                    e.stopPropagation();
                     e.currentTarget.blur();
                   }
-                  if (e.key === "Escape") {
+                  if (e.key === "Escape" && (draft !== null || message)) {
+                    e.preventDefault();
+                    e.stopPropagation();
                     edit(null);
                     warn("");
                   }
@@ -133,6 +141,7 @@ export function MoneyInput({
                     )
                   ) {
                     e.preventDefault();
+                    e.stopPropagation();
                     apply(
                       n +
                         (e.key.endsWith("Up") ? 1 : -1) *
@@ -146,7 +155,7 @@ export function MoneyInput({
           </div>
           {currencies?.length ? (
             <select
-              aria-label="Currency"
+              aria-label={translate("Currency")}
               disabled={disabled}
               value={unit}
               onChange={(e) => {
@@ -185,7 +194,7 @@ export function MoneyInput({
         <small role="status">
           {error ||
             message ||
-            (max != null ? "Limit " + fmt.format(max) : fmt.format(n))}
+            (max != null ? translate("Limit {amount}").replace("{amount}", () => fmt.format(max)) : fmt.format(n))}
         </small>
       </div>
     </div>

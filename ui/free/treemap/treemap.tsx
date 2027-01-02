@@ -276,27 +276,33 @@ export function Treemap({
           if (e.pointerType === "mouse") read(null);
         }}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
           if (!tiles.length) return;
           const from = focusTile ? groupOf(focusTile) : tiles[0];
           if (["Backspace", "Escape"].includes(e.key)) {
+            if (trail.length === 1 && !focusTile) return;
             e.preventDefault();
+            e.stopPropagation();
             if (trail.length > 1) go(trail[trail.length - 2]);
             else read(null);
             return;
           }
           if (["Enter", " "].includes(e.key)) {
             e.preventDefault();
+            e.stopPropagation();
             if (from.kids.length) go(from);
             else read(from.id);
             return;
           }
           if (e.key === "Home" || e.key === "End") {
             e.preventDefault();
+            e.stopPropagation();
             read(tiles[e.key === "Home" ? 0 : tiles.length - 1].id);
             return;
           }
           if (!e.key.startsWith("Arrow")) return;
           e.preventDefault();
+          e.stopPropagation();
           const b = rects.get(from.id)!,
             vertical = ["ArrowUp", "ArrowDown"].includes(e.key),
             sign = ["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1;
@@ -356,9 +362,10 @@ export function Treemap({
                 exit="depart"
                 transition={transition}
                 onPointerMove={(e) => {
-                  if (e.pointerType === "mouse") read(v.id);
+                  if (e.isPrimary && e.pointerType === "mouse" && !e.buttons) read(v.id);
                 }}
                 onClick={() => {
+                  stage.current?.focus({ preventScroll: true });
                   if (parent.kids.length) go(parent);
                   else read(v.id === active ? null : v.id);
                 }}

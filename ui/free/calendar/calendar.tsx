@@ -165,7 +165,6 @@ export function Calendar({
 
   const gridViewportRef = useRef<HTMLDivElement>(null);
   const incomingGridRef = useRef<HTMLDivElement>(null);
-  const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [gridHeight, setGridHeight] = useState<number | undefined>(undefined);
 
   const minDay = useMemo(
@@ -275,6 +274,20 @@ export function Calendar({
     }
   };
 
+  const pendingFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const key = pendingFocus.current;
+    if (!key) return;
+    pendingFocus.current = null;
+    // The outgoing grid may still contain a copy of the same date.
+    const grid = gridViewportRef.current?.querySelector(
+      `[data-month="${monthKey(activeMonth)}"]`,
+    );
+    grid?.querySelector<HTMLButtonElement>(`button[data-date="${key}"]`)?.focus({
+      preventScroll: true,
+    });
+  }, [focusedDate, activeMonth]);
+
   const focusDay = useCallback(
     (target: Date) => {
       const d = startOfDay(target);
@@ -284,10 +297,8 @@ export function Calendar({
       ) {
         navigateMonth(d);
       }
+      pendingFocus.current = dateKey(d);
       setFocusedDate(d);
-      requestAnimationFrame(() => {
-        cellRefs.current.get(dateKey(d))?.focus();
-      });
     },
     [activeMonth, navigateMonth],
   );
@@ -312,28 +323,42 @@ export function Calendar({
     e: KeyboardEvent<HTMLButtonElement>,
     cellDate: Date,
   ) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
+      e.stopPropagation();
       moveByDays(cellDate, 1);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
+      e.stopPropagation();
       moveByDays(cellDate, -1);
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
+      e.stopPropagation();
       moveByDays(cellDate, 7);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
+      e.stopPropagation();
       moveByDays(cellDate, -7);
     } else if (e.key === "Home") {
       e.preventDefault();
+      e.stopPropagation();
       const offset = (cellDate.getDay() - weekStartsOn + 7) % 7;
-      focusDay(addDays(cellDate, -offset));
+      for (let n = -offset; n <= 0; n++) {
+        const day = addDays(cellDate, n);
+        if (!isDisabled(day)) return focusDay(day);
+      }
     } else if (e.key === "End") {
       e.preventDefault();
+      e.stopPropagation();
       const offset = 6 - ((cellDate.getDay() - weekStartsOn + 7) % 7);
-      focusDay(addDays(cellDate, offset));
+      for (let n = offset; n >= 0; n--) {
+        const day = addDays(cellDate, n);
+        if (!isDisabled(day)) return focusDay(day);
+      }
     } else if (e.key === "PageUp") {
       e.preventDefault();
+      e.stopPropagation();
       const next = e.shiftKey
         ? addMonths(cellDate, -12)
         : addMonths(cellDate, -1);
@@ -341,11 +366,12 @@ export function Calendar({
         new Date(
           next.getFullYear(),
           next.getMonth(),
-          Math.min(cellDate.getDate(), 28),
+          Math.min(cellDate.getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()),
         ),
       );
     } else if (e.key === "PageDown") {
       e.preventDefault();
+      e.stopPropagation();
       const next = e.shiftKey
         ? addMonths(cellDate, 12)
         : addMonths(cellDate, 1);
@@ -353,7 +379,7 @@ export function Calendar({
         new Date(
           next.getFullYear(),
           next.getMonth(),
-          Math.min(cellDate.getDate(), 28),
+          Math.min(cellDate.getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()),
         ),
       );
     }
@@ -361,7 +387,7 @@ export function Calendar({
 
   const mKey = monthKey(activeMonth);
   const rovingTarget = useMemo(() => {
-    const allCells = rows.flat();
+    const allCells = rows.flat().filter((day) => showOutsideDays || day.getMonth() === activeMonth.getMonth());
     const matchFocused = allCells.find(
       (d) => isSameDay(d, focusedDate) && !isDisabled(d),
     );
@@ -374,7 +400,7 @@ export function Calendar({
       (d) => d.getMonth() === activeMonth.getMonth() && !isDisabled(d),
     );
     return firstInMonth ?? allCells[0];
-  }, [rows, focusedDate, value, activeMonth, isDisabled]);
+  }, [rows, focusedDate, value, activeMonth, isDisabled, showOutsideDays]);
 
   return (
     <section
@@ -489,6 +515,7 @@ export function Calendar({
           <motion.div
             key={mKey}
             ref={incomingGridRef}
+            data-month={mKey}
             role="grid"
             aria-label={`${monthName} ${yearStr}`}
             className={styles.grid}
@@ -530,10 +557,7 @@ export function Calendar({
                       className={styles.cell}
                     >
                       <button
-                        ref={(el) => {
-                          if (el) cellRefs.current.set(key, el);
-                          else cellRefs.current.delete(key);
-                        }}
+                        data-date={key}
                         type="button"
                         tabIndex={isTabStop ? 0 : -1}
                         disabled={disabled}

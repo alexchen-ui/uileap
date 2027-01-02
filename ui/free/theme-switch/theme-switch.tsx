@@ -98,14 +98,25 @@ export function ThemeSwitchPreview() {
   const [theme, set] = useState<Theme>("light"),
     [variant, pick] = useState<ThemeSwitchVariant>("reveal"),
     root = useRef<HTMLDivElement>(null),
+    overlay = useRef<HTMLSpanElement>(null),
     reduced = useReducedMotion();
+  useEffect(() => {
+    const layer = overlay.current;
+    if (!layer) return;
+    const clear = () => {
+      layer.getAnimations?.().forEach((animation) => animation.cancel());
+      layer.style.backgroundColor = "";
+    };
+    clear();
+    return clear;
+  }, [variant, reduced]);
   useEffect(() => {
     let saved: string | null = null;
     try {
       saved = localStorage.getItem(pref);
     } catch {}
     set(
-      (saved ?? document.documentElement.dataset.theme) === "dark"
+      (saved === "dark" || saved === "light" ? saved : document.documentElement.dataset.theme) === "dark"
         ? "dark"
         : "light",
     );
@@ -119,10 +130,10 @@ export function ThemeSwitchPreview() {
           const el = root.current!,
             r = el.getBoundingClientRect(),
             b = target.getBoundingClientRect(),
-            layer = el.lastElementChild as HTMLElement;
-          layer.getAnimations().forEach((a) => a.cancel());
+            layer = overlay.current!;
+          layer.getAnimations?.().forEach((a) => a.cancel());
           layer.style.backgroundColor = "";
-          if (!reduced) {
+          if (!reduced && typeof layer.animate === "function") {
             layer.style.backgroundColor = getComputedStyle(el).backgroundColor;
             const origin =
               b.left +
@@ -144,7 +155,7 @@ export function ThemeSwitchPreview() {
               { clipPath: masks[v] },
               { duration: timing.unfold * 1000, easing: "ease-out" },
             );
-            anim.onfinish = () => {
+            anim.oncancel = anim.onfinish = () => {
               if (!layer.getAnimations().length)
                 layer.style.backgroundColor = "";
             };
@@ -167,7 +178,7 @@ export function ThemeSwitchPreview() {
           </button>
         ))}
       </div>
-      <span aria-hidden className={s.overlay} />
+      <span ref={overlay} aria-hidden className={s.overlay} />
     </div>
   );
 }

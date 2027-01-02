@@ -72,6 +72,7 @@ function Subscribe({
           ref.current?.focus();
           return;
         }
+        set(email.trim());
         change("busy");
         try {
           if (onSubscribe) await onSubscribe(email.trim());
@@ -100,14 +101,15 @@ function Subscribe({
             aria-describedby={id + "hint"}
             onChange={(e) => {
               set(e.target.value);
-              change(invalid && !valid(e.target.value) ? "invalid" : "idle");
+              if (invalid && !valid(e.target.value)) return;
+              change("idle");
             }}
             onBlur={() => {
               if (email && !valid(email)) change("invalid");
             }}
           />
         </Field>
-        <button type="submit" className={s.primary} disabled={busy || done}>
+        <button type="submit" className={s.primary} aria-busy={busy} disabled={busy || done}>
           <motion.span
             style={{ display: "block" }}
             key={state}
@@ -156,7 +158,10 @@ export function SiteFooter({
       <a
         key={x.label}
         href={x.href}
-        onClick={() => onNavigate?.(x)}
+        onClick={(event) => {
+          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey)
+            onNavigate?.(x);
+        }}
         target={x.external ? "_blank" : undefined}
         rel={x.external ? "noopener noreferrer" : undefined}
       >

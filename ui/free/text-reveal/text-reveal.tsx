@@ -17,13 +17,19 @@ export function TextReveal({
   className,
   id,
 }: TextRevealProps) {
+  const start = Number.isFinite(delay) ? Math.max(delay, 0) : 0;
   const copy = text.replace(/\s+/g, " ").trim(),
     paragraph = Tag === "p",
-    tokens = text.split(/(\s+)/u);
+    tokens = text.split(/(\s+)/u).flatMap((word) =>
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(word) &&
+      typeof Intl.Segmenter === "function"
+        ? Array.from(new Intl.Segmenter(undefined, { granularity: "word" }).segment(word), (part) => part.segment)
+        : [word],
+    );
   let idx = 0;
   const gap = Math.min(
     timing.stagger,
-    (durations.instant * 0.8) / Math.max(1, copy.split(" ").length),
+    (durations.instant * 0.8) / Math.max(1, tokens.filter((part) => part.trim()).length),
   );
   return (
     <Tag
@@ -46,7 +52,7 @@ export function TextReveal({
               <span
                 className={s.word}
                 style={{
-                  animationDelay: Math.max(delay, 0) + gap * idx++ + "s",
+                  animationDelay: start + gap * idx++ + "s",
                 }}
               >
                 {token}

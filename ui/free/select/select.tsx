@@ -24,8 +24,9 @@ export function Select({
     <Field label={label} id={id}>
       <Pick.Root
         {...form}
-        value={key ?? ""}
+        value={current?.value ?? ""}
         onValueChange={(v) => {
+          if (!v || !options.some((o) => o.value === v && !o.disabled)) return;
           rise(options.findIndex((o) => o.value === v) > index);
           set(v);
           onValueChange?.(v);

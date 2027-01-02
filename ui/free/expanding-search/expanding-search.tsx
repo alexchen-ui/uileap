@@ -1,5 +1,6 @@
 "use client";
 import * as motionBase from "../../motion";
+import { useAnchoredPanel, revealOption } from "../use-anchored-panel";
 import { Field } from "../field";
 
 import * as React from "react";
@@ -19,6 +20,7 @@ export interface SearchResultItem {
 }
 
 export interface ExpandingSearchProps {
+  translate?: (s: string) => string;
   items: SearchResultItem[];
   placeholder?: string;
   label?: string;
@@ -28,6 +30,7 @@ export interface ExpandingSearchProps {
 }
 
 export function ExpandingSearch({
+  translate = (s) => s,
   items,
   placeholder = "Search...",
   label = "Search",
@@ -44,6 +47,7 @@ export function ExpandingSearch({
   const rowRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   const [open, setOpen] = React.useState(false);
+  const panelRef = useAnchoredPanel(open, rootRef);
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [navMode, setNavMode] = React.useState<"pointer" | "keyboard">(
@@ -55,7 +59,7 @@ export function ExpandingSearch({
   } | null>(null);
 
   React.useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (open) inputRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   const filtered = React.useMemo(() => {
@@ -74,6 +78,7 @@ export function ExpandingSearch({
       setActiveIndex(idx);
       setNavMode(mode);
       const el = rowRefs.current[idx];
+      if (mode === "keyboard" && el) revealOption(el);
       if (el) setHiRect({ top: el.offsetTop, height: el.offsetHeight });
       else setHiRect(null);
     },
@@ -89,7 +94,8 @@ export function ExpandingSearch({
   }, [open, filtered.length, query, syncHighlight]);
 
   React.useEffect(() => {
-    const onOutside = (e: PointerEvent) => {
+    if (!open) return;
+    const onOutside = (e: Event) => {
       if (
         open &&
         rootRef.current &&
@@ -99,7 +105,11 @@ export function ExpandingSearch({
       }
     };
     document.addEventListener("pointerdown", onOutside);
-    return () => document.removeEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
+    return () => {
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
+    };
   }, [open]);
 
   const handleSelect = (item: SearchResultItem) => {
@@ -107,7 +117,7 @@ export function ExpandingSearch({
     onSelect?.(item);
     setQuery("");
     setOpen(false);
-    triggerRef.current?.focus();
+    triggerRef.current?.focus({ preventScroll: true });
   };
 
   return (
@@ -124,6 +134,7 @@ export function ExpandingSearch({
       >
         <button
           ref={triggerRef}
+          tabIndex={open ? -1 : 0}
           type="button"
           className={styles.iconBtn}
           aria-label={label}
@@ -131,7 +142,7 @@ export function ExpandingSearch({
           aria-controls={open ? listId : undefined}
           onClick={() => {
             setOpen(true);
-            if (open) inputRef.current?.focus();
+            if (open) inputRef.current?.focus({ preventScroll: true });
           }}
         >
           <Search size={15} />
@@ -152,30 +163,35 @@ export function ExpandingSearch({
             aria-expanded={open}
             aria-controls={open ? listId : undefined}
             value={query}
-            placeholder={placeholder}
+            placeholder={placeholder === "Search..." ? translate(placeholder) : placeholder}
             className={[styles.input, open ? styles.inputOpen : ""]
               .filter(Boolean)
               .join(" ")}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
               if (e.key === "ArrowDown" && filtered.length) {
                 e.preventDefault();
+                e.stopPropagation();
                 syncHighlight((activeIndex + 1) % filtered.length, "keyboard");
               } else if (e.key === "ArrowUp" && filtered.length) {
                 e.preventDefault();
+                e.stopPropagation();
                 syncHighlight(
                   (activeIndex - 1 + filtered.length) % filtered.length,
                   "keyboard",
                 );
               } else if (e.key === "Enter" && filtered[activeIndex]) {
                 e.preventDefault();
+                e.stopPropagation();
                 handleSelect(filtered[activeIndex]);
               } else if (e.key === "Escape") {
                 e.preventDefault();
+                e.stopPropagation();
                 if (query) setQuery("");
                 else {
                   setOpen(false);
-                  triggerRef.current?.focus();
+                  triggerRef.current?.focus({ preventScroll: true });
                 }
               }
             }}
@@ -186,10 +202,10 @@ export function ExpandingSearch({
           <button
             type="button"
             className={styles.clearBtn}
-            aria-label="Clear search"
+            aria-label={translate("Clear search")}
             onClick={() => {
               setQuery("");
-              inputRef.current?.focus();
+              inputRef.current?.focus({ preventScroll: true });
             }}
           >
             <X size={13} />
@@ -200,8 +216,9 @@ export function ExpandingSearch({
       <AnimatePresence>
         {open ? (
           <motion.div
+            ref={panelRef}
             className={styles.panel}
-            style={{ width: expandedWidth }}
+            style={{ width: "100%" }}
             initial={
               reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -6 }
             }
@@ -217,9 +234,9 @@ export function ExpandingSearch({
             }
           >
             <div className={styles.sectionLabel}>
-              {query.trim() ? "Results" : "Recent"}
+              {translate(query.trim() ? "Results" : "Recent")}
             </div>
-            <div id={listId} role="listbox" className={styles.list}>
+            <div id={listId} aria-label={label} role="listbox" className={styles.list}>
               {hiRect ? (
                 <motion.div
                   aria-hidden="true"
@@ -236,7 +253,7 @@ export function ExpandingSearch({
 
               {filtered.length === 0 ? (
                 <div className={styles.empty}>
-                  No matches for &ldquo;{query.trim()}&rdquo;
+                  {translate("No matches for “{query}”").replace("{query}", () => query.trim())}
                 </div>
               ) : (
                 filtered.map((item, idx) => (
@@ -248,6 +265,7 @@ export function ExpandingSearch({
                     type="button"
                     id={`${listId}-${idx}`}
                     role="option"
+                    tabIndex={-1}
                     aria-selected={activeIndex === idx}
                     className={styles.item}
                     onPointerMove={(e) => {

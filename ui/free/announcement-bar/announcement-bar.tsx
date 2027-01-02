@@ -266,11 +266,10 @@ export const AnnouncementBar = React.forwardRef<
   const [uncontrolledIndex, setUncontrolledIndex] = React.useState<number>(
     () => (total > 0 ? ((defaultIndex % total) + total) % total : 0),
   );
+  const requested = isControlledIndex ? controlledIndex : uncontrolledIndex;
   const activeIndex =
-    total > 0
-      ? (((isControlledIndex ? controlledIndex : uncontrolledIndex) % total) +
-          total) %
-        total
+    total > 0 && Number.isFinite(requested)
+      ? ((Math.trunc(requested) % total) + total) % total
       : 0;
 
   const [direction, setDirection] = React.useState<1 | -1>(1);
@@ -364,7 +363,7 @@ export const AnnouncementBar = React.forwardRef<
     if (isPaused) return;
     let rafId = 0;
     let last = performance.now();
-    const safeInterval = Math.max(1500, interval);
+    const safeInterval = Number.isFinite(interval) ? Math.max(1500, interval) : 6000;
 
     const step = (now: number) => {
       const dt = Math.max(0, now - last);

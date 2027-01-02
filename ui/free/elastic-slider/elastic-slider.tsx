@@ -41,7 +41,7 @@ export function ElasticSlider({
   onValueCommit,
   min = 0,
   max = 100,
-  step = 1,
+  step: providedStep = 1,
   largeStep,
   marks = [],
   format = (v) => String(v),
@@ -52,6 +52,7 @@ export function ElasticSlider({
   disabled = false,
   className,
 }: ElasticSliderProps) {
+  const step = Number.isFinite(providedStep) && providedStep > 0 ? providedStep : 1;
   const reduced = useReducedMotion();
   const labelId = React.useId();
   const trackRef = React.useRef<HTMLDivElement>(null);
@@ -64,7 +65,7 @@ export function ElasticSlider({
   const hideTimerRef = React.useRef<number | null>(null);
 
   const isControlled = controlledValue !== undefined;
-  const current = isControlled ? controlledValue : uncontrolled;
+  const current = clamp(isControlled ? controlledValue : uncontrolled, min, max);
   const normalizedMarks = React.useMemo(
     () => marks.map((m) => (typeof m === "number" ? { value: m } : m)),
     [marks],
@@ -117,7 +118,7 @@ export function ElasticSlider({
   const snapStep = React.useCallback(
     (v: number) =>
       Number(
-        clamp(Math.round((v - min) / step) * step + min, min, max).toFixed(4),
+        clamp(Math.round((v - min) / step) * step + min, min, max).toFixed(10),
       ),
     [min, max, step],
   );
@@ -193,7 +194,7 @@ export function ElasticSlider({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (disabled) return;
+    if (disabled || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) return;
     const lStep = largeStep ?? (max - min) / 10;
     const delta = e.shiftKey ? lStep : step;
     let next: number | null = null;
@@ -223,6 +224,7 @@ export function ElasticSlider({
     }
 
     e.preventDefault();
+    e.stopPropagation();
     const committed = updateValue(next);
     setShowTag(true);
     if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
@@ -262,7 +264,7 @@ export function ElasticSlider({
           ref={trackRef}
           className={styles.trackArea}
           onPointerDown={(e) => {
-            if (disabled || e.button !== 0 || activePointer.current !== null)
+            if (disabled || !e.isPrimary || e.button !== 0 || activePointer.current !== null)
               return;
             activePointer.current = e.pointerId;
             if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
@@ -343,7 +345,7 @@ export function ElasticSlider({
             aria-disabled={disabled || undefined}
             className={styles.thumb}
             style={{ left: `${pct}%`, x: thumbStretch }}
-            animate={{ scale: dragging ? (reduced ? 1.05 : 1.28) : 1 }}
+            animate={{ scale: dragging && !reduced ? 1.28 : 1 }}
             transition={
               reduced ? { duration: 0 } : motionBase.presets.responsive
             }
@@ -396,7 +398,7 @@ export function ElasticSlider({
         </div>
       ) : null}
 
-      {name ? <input type="hidden" name={name} value={current} /> : null}
+      {name ? <input type="hidden" name={name} disabled={disabled} value={current} /> : null}
     </div>
   );
 }

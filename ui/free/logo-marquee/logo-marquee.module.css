@@ -78,6 +78,11 @@
 .root li span {
   display: flex;
 }
+.staticList li {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .staticList ul {
   flex-wrap: wrap;
   gap: 18px;

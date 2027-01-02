@@ -216,6 +216,7 @@ export function UserMenu({
         toggle(false);
     }
     function esc(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.isComposing) return;
       if (e.key === "Escape" || e.key === "Tab") {
         e.preventDefault();
         toggle(false);
@@ -356,6 +357,7 @@ export function UserMenu({
               if (d.offset.y > 65 || d.velocity.y > 520) toggle(false);
             }}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
               const list = rows(),
                 el = e.target as HTMLButtonElement,
                 i = list.indexOf(el);

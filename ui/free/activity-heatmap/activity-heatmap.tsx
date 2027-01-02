@@ -313,7 +313,11 @@ export const ActivityHeatmap = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
       });
     }
     function key(e: KeyboardEvent<HTMLButtonElement>, i: number) {
+      if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key === "Escape") {
+        if (!hint) return;
+        e.preventDefault();
+        e.stopPropagation();
         hide();
         return;
       }
@@ -327,16 +331,19 @@ export const ActivityHeatmap = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
       };
       if (!Object.hasOwn(moves, e.key)) return;
       e.preventDefault();
+      e.stopPropagation();
       const next = Math.max(0, Math.min(cells.length - 1, moves[e.key]));
       const target = grid.current?.querySelector<HTMLButtonElement>(
         '[data-day="' + next + '"]',
       );
       if (target) {
-        target.scrollIntoView({
-          block: "nearest",
-          inline: "nearest",
-          behavior: "instant",
-        });
+        const viewport = scroll.current;
+        if (viewport) {
+          const bounds = viewport.getBoundingClientRect();
+          const cell = target.getBoundingClientRect();
+          if (cell.left < bounds.left) viewport.scrollLeft += cell.left - bounds.left;
+          else if (cell.right > bounds.right) viewport.scrollLeft += cell.right - bounds.right;
+        }
         target.focus({ preventScroll: true });
         show(next, target);
       }
@@ -380,8 +387,17 @@ export const ActivityHeatmap = forwardRef<HTMLDivElement, ActivityHeatmapProps>(
               <div
                 className={styles.scroll}
                 ref={scroll}
-                onScroll={() => {
-                  if (!grid.current?.contains(document.activeElement)) hide();
+                onScroll={(e) => {
+                  const el = document.activeElement;
+                  if (el instanceof HTMLButtonElement && grid.current?.contains(el) && hint) {
+                    const bounds = e.currentTarget.getBoundingClientRect();
+                    const cell = el.getBoundingClientRect();
+                    if (cell.left >= bounds.left && cell.right <= bounds.right) {
+                      show(Number(el.dataset.day), el);
+                      return;
+                    }
+                  }
+                  hide();
                 }}
               >
                 {showMonths && (

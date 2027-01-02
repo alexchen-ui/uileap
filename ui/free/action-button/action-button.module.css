@@ -1,6 +1,9 @@
 .spin {
   animation: rotate var(--ms-duration-spin, 800ms) linear infinite;
 }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+}
 @keyframes rotate {
   to {
     transform: rotate(360deg);

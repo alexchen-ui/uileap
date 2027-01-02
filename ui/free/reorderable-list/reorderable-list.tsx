@@ -41,7 +41,9 @@ export function ReorderableList<T extends ReorderableItem>({
     const node = focus.current;
     focus.current = null;
     if (node?.isConnected) node.focus({preventScroll:true});
-    if (disabled) original.current = null;
+    const saved = original.current;
+    if (disabled || (saved && (saved.order.length !== ids.length || saved.order.some(id => !ids.includes(id)))))
+      original.current = null;
   });
   function apply(order:string[]) {
     const byId = new Map(items.map(item=>[item.id,item]));
@@ -50,9 +52,10 @@ export function ReorderableList<T extends ReorderableItem>({
   }
   function key(e: KeyboardEvent<HTMLButtonElement>, item:T, i:number) {
     if (disabled) return;
+    if (e.key !== "Tab" && (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)) return;
     if (e.key==="Tab") { original.current=null; return; }
     if (!["ArrowUp","ArrowDown","Escape","Enter"," "].includes(e.key)) return;
-    if (e.key==="Escape" && !original.current) return;
+    if (e.key==="Escape" && original.current?.id !== item.id) return;
     e.stopPropagation();
     e.preventDefault();
     const saved=original.current;

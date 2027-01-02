@@ -36,7 +36,7 @@ export function Toast({
     const dx = e.clientX - data.origin;
     const speed = e.timeStamp - data.time < 75 ? data.speed : 0;
     const flick = Math.abs(dx) > 12 && speed * Math.sign(dx) > 0.48;
-    if (!cancel && (Math.abs(dx) >= 80 || flick)) {
+    if (!cancel && ((Math.abs(dx) >= 80 && speed * Math.sign(dx) >= 0) || flick)) {
       node.style.setProperty("--throw", dx < 0 ? "-115%" : "115%");
       node.style.setProperty(
         "--flight",

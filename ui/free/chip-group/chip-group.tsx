@@ -41,7 +41,7 @@ export function ChipGroup({
   const reduced = useReducedMotion();
   const groupId = React.useId();
   const [expanded, setExpanded] = React.useState(false);
-  const [focusedIndex, setFocusedIndex] = React.useState(0);
+  const [focusedIndex, setFocusedIndex] = React.useState<number | "more">(0);
   const buttonRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
   const selectedSet = React.useMemo(() => new Set(value), [value]);
@@ -92,16 +92,18 @@ export function ChipGroup({
 
   const totalButtons = visibleOptions.length + (showOverflowToggle ? 1 : 0);
 
+  const tabStop = focusedIndex === "more" ? totalButtons - 1 : Math.min(focusedIndex, totalButtons - 1);
+
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (totalButtons === 0) return;
-    let nextIndex = focusedIndex;
+    if (!totalButtons || event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    let nextIndex = tabStop;
 
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       event.preventDefault();
-      nextIndex = (focusedIndex + 1) % totalButtons;
+      nextIndex = (tabStop + 1) % totalButtons;
     } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       event.preventDefault();
-      nextIndex = (focusedIndex - 1 + totalButtons) % totalButtons;
+      nextIndex = (tabStop - 1 + totalButtons) % totalButtons;
     } else if (event.key === "Home") {
       event.preventDefault();
       nextIndex = 0;
@@ -112,6 +114,7 @@ export function ChipGroup({
       return;
     }
 
+    event.stopPropagation();
     setFocusedIndex(nextIndex);
     buttonRefs.current[nextIndex]?.focus();
   };
@@ -150,7 +153,7 @@ export function ChipGroup({
                 type="button"
                 layout={reduced ? false : "position"}
                 aria-pressed={selected}
-                tabIndex={focusedIndex === idx ? 0 : -1}
+                tabIndex={tabStop === idx ? 0 : -1}
                 className={styles.chip}
                 data-selected={selected ? "true" : "false"}
                 initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
@@ -226,10 +229,10 @@ export function ChipGroup({
             type="button"
             layout={reduced ? false : "position"}
             aria-expanded={expanded}
-            tabIndex={focusedIndex === visibleOptions.length ? 0 : -1}
+            tabIndex={tabStop === visibleOptions.length ? 0 : -1}
             className={[styles.chip, styles.moreChip].join(" ")}
             transition={springTransition}
-            onFocus={() => setFocusedIndex(visibleOptions.length)}
+            onFocus={() => setFocusedIndex("more")}
             onClick={() => setExpanded((prev) => !prev)}
           >
             <span className={styles.surface} aria-hidden="true" />

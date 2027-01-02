@@ -11,6 +11,7 @@ function cycle(
   count: number,
   go: (n: number) => void,
 ) {
+  if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   const n = (
     {
       Home: 0,
@@ -119,6 +120,10 @@ function Artwork({
         const r = e.currentTarget.getBoundingClientRect();
         x.set(((e.clientX - r.left) / r.width - 0.5) * 9);
         y.set(((e.clientY - r.top) / r.height - 0.5) * 9);
+      }}
+      onPointerCancel={() => {
+        x.set(0);
+        y.set(0);
       }}
       onPointerLeave={() => {
         x.set(0);
@@ -313,7 +318,7 @@ export function EmptyStates({
           >
             <h2 className={s.heading}>
               {ready && scene === 0
-                ? results.length + " matching projects"
+                ? results.length + (results.length === 1 ? " matching project" : " matching projects")
                 : view[ready ? 4 : 1]}
             </h2>
             <p className={s.caption}>

@@ -437,6 +437,45 @@ export const ChatThread = React.forwardRef<ChatThreadHandle, ChatThreadProps>(
     const [showJump, setShowJump] = React.useState(false);
 
     const scrollRef = React.useRef<HTMLDivElement | null>(null);
+    const reactionRef = React.useRef<HTMLDivElement | null>(null);
+    React.useLayoutEffect(() => {
+      if (openPickerId === null) return;
+      const wrap = reactionRef.current;
+      const panel = wrap?.querySelector<HTMLElement>('[role="toolbar"]');
+      const scroller = scrollRef.current;
+      if (!wrap || !panel || !scroller) {
+        setOpenPickerId(null);
+        return;
+      }
+      const closeOutside = (event: Event) => {
+        if (!wrap.contains(event.target as Node)) setOpenPickerId(null);
+      };
+      const position = () => {
+        const area = scroller.getBoundingClientRect();
+        const anchor = wrap.getBoundingClientRect();
+        panel.style.maxWidth = Math.max(0, scroller.clientWidth - 16) + "px";
+        const half = panel.offsetWidth / 2;
+        const center = Math.max(area.left + half + 8,
+          Math.min(anchor.left + anchor.width / 2, area.left + scroller.clientWidth - half - 8));
+        panel.style.left = center - anchor.left + "px";
+        const below = anchor.top - area.top < panel.offsetHeight + 6;
+        panel.style.top = below ? "calc(100% + 6px)" : "auto";
+        panel.style.bottom = below ? "auto" : "calc(100% + 6px)";
+      };
+      position();
+      const observer = new ResizeObserver(position);
+      observer.observe(scroller);
+      observer.observe(panel);
+      document.addEventListener("pointerdown", closeOutside, true);
+      document.addEventListener("focusin", closeOutside, true);
+      scroller.addEventListener("scroll", position);
+      return () => {
+        observer.disconnect();
+        document.removeEventListener("pointerdown", closeOutside, true);
+        document.removeEventListener("focusin", closeOutside, true);
+        scroller.removeEventListener("scroll", position);
+      };
+    }, [openPickerId, messages]);
     const composerRef = React.useRef<HTMLTextAreaElement | null>(null);
     const stuckToBottomRef = React.useRef(true);
 
@@ -797,7 +836,16 @@ export const ChatThread = React.forwardRef<ChatThreadHandle, ChatThreadProps>(
                             ) : null}
                           </div>
 
-                          <div className={styles.reactWrap}>
+                          <div className={styles.reactWrap}
+                            ref={openPickerId === msg.id ? reactionRef : undefined}
+                            onKeyDown={(e) => {
+                              if (openPickerId === msg.id && e.key === "Escape" && !e.nativeEvent.isComposing) {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setOpenPickerId(null);
+                                e.currentTarget.querySelector("button")?.focus({ preventScroll: true });
+                              }
+                            }}>
                             <button
                               type="button"
                               className={styles.reactTrigger}
@@ -817,12 +865,6 @@ export const ChatThread = React.forwardRef<ChatThreadHandle, ChatThreadProps>(
                                 className={styles.picker}
                                 role="toolbar"
                                 aria-label={labels?.reactions ?? "Reactions"}
-                                onKeyDown={(e) => {
-                                  if (e.key === "Escape") {
-                                    e.preventDefault();
-                                    setOpenPickerId(null);
-                                  }
-                                }}
                               >
                                 {reactions.map((emoji) => (
                                   <button
@@ -834,7 +876,10 @@ export const ChatThread = React.forwardRef<ChatThreadHandle, ChatThreadProps>(
                                         ? labels.reactWith(emoji)
                                         : `React with ${emoji}`
                                     }
-                                    onClick={() => handleReact(msg.id, emoji)}
+                                    onClick={() => {
+                                      reactionRef.current?.querySelector("button")?.focus({ preventScroll: true });
+                                      handleReact(msg.id, emoji);
+                                    }}
                                   >
                                     {emoji}
                                   </button>

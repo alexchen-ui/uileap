@@ -5,6 +5,7 @@ function settle(ms: number) {
 function physical(stiffness: number, damping: number) {
   return { type: "spring" as const, stiffness, damping };
 }
+export const effortSpring = /* @__PURE__ */ physical(460, 34);
 export const presets = {
   snappy: settle(160),
   smooth: settle(240),

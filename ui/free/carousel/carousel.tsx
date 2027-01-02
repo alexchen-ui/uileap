@@ -132,12 +132,16 @@ export function Carousel({
   React.useEffect(() => {
     const el = firstSlideRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
+    // Neighbouring slides are scaled. Measure layout width, not the transformed rectangle.
     const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0) setSlideWidthPx(rect.width);
+      if (el.offsetWidth > 0) setSlideWidthPx(el.offsetWidth);
     };
     update();
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.borderBoxSize?.[0]?.inlineSize;
+      if (width) setSlideWidthPx(width);
+      else update();
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, [slideSize, count]);
@@ -185,8 +189,8 @@ export function Carousel({
   }, [canAutoRotate, interval, activeIndex, count, setIndex]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (count <= 1) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (count <= 1 || !event.isPrimary || event.button !== 0 ||
+        (event.target as Element).closest("input,textarea,select,button,a,[contenteditable]")) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
@@ -223,6 +227,9 @@ export function Carousel({
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setIsDragging(false);
+    setDragOffsetPx(0);
+    if (event.type !== "pointerup") return;
+    if (performance.now() - drag.lastTime > 100) drag.vx = 0;
 
     const dx = event.clientX - drag.startX;
     const threshold = Math.max(44, slideWidthPx * 0.22);
@@ -231,10 +238,11 @@ export function Carousel({
     } else if (dx > threshold || drag.vx > 0.45) {
       goPrev();
     }
-    setDragOffsetPx(0);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing ||
+        (event.target as Element).closest("input,textarea,select,[contenteditable]")) return;
     if (event.key === "ArrowLeft") {
       event.preventDefault();
       goPrev();
@@ -280,6 +288,7 @@ export function Carousel({
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
       >
         <motion.div
           className={styles.track}

@@ -36,13 +36,18 @@ export function Rating({
   valueLabels,
   name,
 }: RatingProps) {
-  const [v, set] = useBound(value, defaultValue ?? 0, onChange),
+  const [raw, set] = useBound(value, defaultValue ?? 0, onChange),
     [hover, preview] = useState<number | null>(null),
     id = useId(),
     reduce = useReducedMotion();
-  const total = limit(Math.floor(max ?? 5), 1, 10),
+  const total = limit(Math.floor(max !== undefined && Number.isFinite(max) ? max : 5), 1, 10),
     step = allowHalf ? 0.5 : 1,
-    score = hover ?? v;
+    v = limit(Number.isFinite(raw) ? Math.round(raw / step) * step : 0, 0, total),
+    score = disabled || readOnly || hover === null ? v : Math.min(total, hover);
+  function half(el: HTMLElement, x: number) {
+    const rect = el.getBoundingClientRect();
+    return allowHalf && x < rect.left + rect.width / 2 ? 0.5 : 0;
+  }
   function choose(n: number) {
     if (!readOnly && !disabled) set(limit(n, allowClear ? 0 : step, total));
   }
@@ -54,12 +59,12 @@ export function Rating({
       aria-readonly={readOnly}
     >
       {label}
-      <div className={s.row} onMouseLeave={() => preview(null)}>
+      <div className={s.row} style={{ columnGap: 5 }} onPointerLeave={() => preview(null)} onPointerCancel={() => preview(null)}>
         {Array.from({ length: total }, (_, i) => i + 1).map((n) => (
           <motion.label
             key={n}
             className={s.star}
-            style={{ position: "relative", cursor: "pointer" }}
+            style={{ position: "relative", cursor: disabled || readOnly ? "default" : "pointer" }}
             animate={{
               scale:
                 !reduce && hover !== null && Math.ceil(hover) === n ? 1.14 : 1,
@@ -67,14 +72,7 @@ export function Rating({
             transition={springs.rating}
             onPointerMove={(e) => {
               if (!disabled && !readOnly)
-                preview(
-                  n -
-                    (allowHalf &&
-                    e.clientX <
-                      e.currentTarget.getBoundingClientRect().left + 16
-                      ? 0.5
-                      : 0),
-                );
+                preview(n - half(e.currentTarget, e.clientX));
             }}
           >
             <input
@@ -87,6 +85,7 @@ export function Rating({
               style={{
                 position: "absolute",
                 inset: 0,
+                margin: 0,
                 opacity: 0,
                 width: "100%",
                 height: "100%",
@@ -95,17 +94,12 @@ export function Rating({
               }}
               onChange={() => {}}
               onClick={(e) => {
-                const next =
-                  n -
-                  (e.detail &&
-                  allowHalf &&
-                  e.clientX < e.currentTarget.getBoundingClientRect().left + 16
-                    ? 0.5
-                    : 0);
+                const next = n - (e.detail ? half(e.currentTarget, e.clientX) : 0);
                 choose(allowClear && next === v ? 0 : next);
                 preview(null);
               }}
               onKeyDown={(e) => {
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                 const x: Record<string, number> = {
                   ArrowRight: v + step,
                   ArrowUp: v + step,
@@ -122,6 +116,8 @@ export function Rating({
                   x[e.key] ?? (/^[1-9]$/.test(e.key) ? +e.key : null);
                 if (next === null) return;
                 e.preventDefault();
+                e.stopPropagation();
+                if (readOnly) return;
                 preview(null);
                 choose(next);
                 const els = e.currentTarget
@@ -152,12 +148,13 @@ export function Rating({
               }
               style={{
                 position: "absolute",
+                display: "grid",
                 left: "50%",
                 top: "50%",
                 transform: "translate(-50%,-50%)",
               }}
             >
-              <Star size={25} fill="currentColor" />
+              <Star size={25} strokeWidth={1.4} fill="currentColor" />
             </motion.span>
           </motion.label>
         ))}

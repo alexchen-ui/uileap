@@ -10,6 +10,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type SearchFieldProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: string;
   defaultValue?: string;
@@ -20,6 +21,7 @@ export type SearchFieldProps = {
   onSearch?: (text: string) => void;
 };
 export function SearchField({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -35,7 +37,7 @@ export function SearchField({
     reduce = useReducedMotion();
   function clear() {
     set("");
-    ref.current?.focus();
+    ref.current?.focus({ preventScroll: true });
   }
   return (
     <div className={s.root}>
@@ -52,21 +54,27 @@ export function SearchField({
             placeholder={placeholder ?? label}
             value={v}
             onKeyDown={(e) => {
-              if (e.key === "Escape" && !readOnly) {
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+              if (e.key === "Escape" && v && !readOnly) {
+                e.stopPropagation();
                 e.preventDefault();
                 clear();
               }
-              if (e.key === "Enter") onSearch?.(v);
+              if (e.key === "Enter" && onSearch) {
+                e.preventDefault();
+                e.stopPropagation();
+                onSearch(v);
+              }
             }}
             onChange={(e) => set(e.target.value)}
           />
           <motion.button
             type="button"
             className={s.flat}
-            aria-label="Clear search"
+            aria-label={translate("Clear search")}
             disabled={!v || disabled || readOnly}
-            style={{ pointerEvents: v ? "auto" : "none" }}
-            animate={{ opacity: v ? 1 : 0, scale: reduce || v ? 1 : 0.8 }}
+            style={{ pointerEvents: v && !readOnly && !disabled ? "auto" : "none" }}
+            animate={{ opacity: v && !readOnly ? 1 : 0, scale: reduce || v ? 1 : 0.8 }}
             transition={reduce ? instant : presets.snappy}
             onClick={clear}
           >

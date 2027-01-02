@@ -83,6 +83,7 @@ export function FileUpload({
       if (!signal.aborted) active.current.delete(t.id);
     }
   }
+  const rules = accept.toLowerCase().split(",").map((rule) => rule.trim()).filter(Boolean);
   function add(files: FileList) {
     if (disabled || !files.length) return;
     if (!multiple) {
@@ -95,12 +96,9 @@ export function FileUpload({
       multiple ? files.length : 1,
     )) {
       const valid =
-        !accept ||
-        accept
-          .toLowerCase()
-          .split(",")
-          .some((raw) => {
-            const rule = raw.trim();
+        !rules.length ||
+        rules.some((rule) => {
+            if (rule === "*/*") return true;
             return rule.startsWith(".")
               ? file.name.toLowerCase().endsWith(rule)
               : rule.endsWith("/*")
@@ -124,12 +122,14 @@ export function FileUpload({
   return (
     <section className={s.root}>
       <header
-        data-drag={drag}
+        data-drag={drag && !disabled}
         onDragOver={(e) => {
           e.preventDefault();
           hover(!disabled);
         }}
-        onDragLeave={() => hover(false)}
+        onDragLeave={(e) => {
+          if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) hover(false);
+        }}
         onDrop={(e) => {
           e.preventDefault();
           hover(false);
@@ -141,7 +141,7 @@ export function FileUpload({
           type="file"
           ref={input}
           aria-label={label}
-          accept={accept}
+          accept={rules.includes("*/*") ? undefined : rules.join(",") || undefined}
           multiple={multiple}
           disabled={disabled}
           onChange={(e) => {
@@ -163,7 +163,7 @@ export function FileUpload({
         <div>
           <h3 className={s.title}>{drag ? "Drop to upload" : label}</h3>
           <span className={s.caption}>
-            {accept || "All formats"} · up to {maxSize / 1048576} MB
+            {rules.includes("*/*") ? "All formats" : rules.join(", ") || "All formats"} · up to {maxSize / 1048576} MB
           </span>
         </div>
         <button

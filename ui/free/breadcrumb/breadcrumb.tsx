@@ -3,6 +3,8 @@
 import {
   Fragment,
   useMemo,
+  useLayoutEffect,
+  useRef,
   useState,
   type MouseEvent,
   type ReactNode,
@@ -84,6 +86,17 @@ export function Breadcrumb({
 }: BreadcrumbProps) {
   const reduced = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const focusNew = useRef(false);
+  const path = JSON.stringify(items.map((item) => item.id ?? [item.href, item.label]));
+  useLayoutEffect(() => {
+    setExpanded(false);
+  }, [path, maxItems]);
+  useLayoutEffect(() => {
+    if (!expanded || !focusNew.current) return;
+    focusNew.current = false;
+    nav.current?.querySelector<HTMLElement>("[data-revealed]")?.focus({ preventScroll: true });
+  }, [expanded]);
 
   const shouldCollapse =
     typeof maxItems === "number" &&
@@ -138,7 +151,7 @@ export function Breadcrumb({
     .join(" ");
 
   return (
-    <nav aria-label={ariaLabel} className={rootClassName}>
+    <nav ref={nav} aria-label={ariaLabel} className={rootClassName}>
       <ol className={styles.list}>
         <AnimatePresence initial={false} mode="popLayout">
           {visibleEntries.map((entry, idx) => {
@@ -190,8 +203,11 @@ export function Breadcrumb({
                   <button
                     type="button"
                     className={styles.ellipsisBtn}
-                    aria-label={`Show ${entry.hiddenCount} hidden path segments`}
-                    onClick={() => setExpanded(true)}
+                    aria-label={`Show ${entry.hiddenCount} hidden path segment${entry.hiddenCount === 1 ? "" : "s"}`}
+                    onClick={(e) => {
+                      focusNew.current = e.detail === 0;
+                      setExpanded(true);
+                    }}
                   >
                     <span aria-hidden="true">&hellip;</span>
                   </button>
@@ -208,6 +224,7 @@ export function Breadcrumb({
                   <a
                     href={entry.item.href}
                     onClick={entry.item.onClick}
+                    data-revealed={expanded && idx > 0 ? "" : undefined}
                     className={styles.link}
                   >
                     {entry.item.icon && (
@@ -221,6 +238,7 @@ export function Breadcrumb({
                   <button
                     type="button"
                     onClick={entry.item.onClick}
+                    data-revealed={expanded && idx > 0 ? "" : undefined}
                     className={styles.link}
                   >
                     {entry.item.icon && (

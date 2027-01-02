@@ -9,6 +9,9 @@
   animation: veil var(--ms-duration-standard, 180ms) ease-out;
 }
 .card {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
   inset: 50% auto auto 50%;
   translate: -50% -50%;
   width: min(400px, calc(100vw - 32px));
@@ -37,10 +40,17 @@
   right: 12px;
   top: 12px;
 }
-.shade[data-state="closed"],
+.shade[data-state="closed"] {
+  animation: fadeOut var(--ms-duration-fast, 140ms) ease-in;
+}
 .card[data-state="closed"] {
-  animation-direction: reverse;
-  animation-duration: var(--ms-duration-fast, 140ms);
+  animation: close var(--ms-duration-fast, 140ms) ease-in;
+}
+@keyframes fadeOut {
+  to { opacity: 0; }
+}
+@keyframes close {
+  to { opacity: 0; transform: translateY(6px) scale(0.98); }
 }
 @keyframes open {
   from {

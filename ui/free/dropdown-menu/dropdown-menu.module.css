@@ -1,3 +1,8 @@
+.handle {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
 .handle svg:last-child {
   transition: transform var(--ms-duration-standard, 180ms);
   color: var(--ms-free-text-muted);
@@ -10,7 +15,10 @@
   z-index: 1500;
   background: var(--ms-free-surface);
   width: max-content;
-  min-width: 176px;
+  box-sizing: border-box;
+  min-width: min(176px, calc(100vw - 20px));
+  max-width: calc(100vw - 20px);
+  overflow-wrap: anywhere;
   max-height: var(--radix-dropdown-menu-content-available-height);
   overflow: auto;
   padding: 4px;
@@ -60,6 +68,10 @@
     opacity: 1;
     transform: none;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list, .list[data-state="closed"] { animation: none; }
+  .handle svg:last-child, .entry { transition: none; }
 }
 @media (pointer: coarse) {
   .entry {

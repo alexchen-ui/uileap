@@ -80,6 +80,7 @@ export function TreeView({ nodes, expandedIds, defaultExpandedIds = [], onExpand
   }
 
   function navigate(event: KeyboardEvent, row: Entry, i: number) {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     let target: string | undefined;
     switch (event.key) {
       case "Home": target = rows[0]?.data.id; break;
@@ -97,6 +98,7 @@ export function TreeView({ nodes, expandedIds, defaultExpandedIds = [], onExpand
       default: return; // Native button activation handles Enter and Space.
     }
     event.preventDefault();
+    event.stopPropagation();
     if (target !== undefined) buttons.current.get(target)?.focus();
   }
 

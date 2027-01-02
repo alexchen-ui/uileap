@@ -24,7 +24,7 @@ export type ShadowEditorProps = {
 
 export function ShadowEditor(props: ShadowEditorProps) {
   const id=useId();
-  const [angle, set] = useState(((Math.round(props.initialAngle ?? 315)%360)+360)%360),
+  const [angle, set] = useState(((Math.round(Number.isFinite(props.initialAngle) ? props.initialAngle ?? 315 : 315)%360)+360)%360),
     [blur, soft] = useState(24),
     [status, say] = useState("Copy CSS");
   const drag = useRef(false),
@@ -44,22 +44,25 @@ export function ShadowEditor(props: ShadowEditorProps) {
     }
   }, [status]);
   async function copy() {
+    let ok = false;
     try {
       await navigator.clipboard.writeText(css);
-      say("Copied"); props.onCopy?.(css);
+      ok = true;
     } catch {
       const t = document.createElement("textarea");
+      const previous = document.activeElement;
+      t.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
       t.value = css;
       document.body.append(t);
       t.select();
-      let ok = false;
       try {
         ok = document.execCommand("copy");
       } catch {}
       t.remove();
-      if(ok) props.onCopy?.(css);
-      say(ok ? "Copied" : "Select CSS");
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
     }
+    say(ok ? "Copied" : "Select CSS");
+    if (ok) props.onCopy?.(css);
   }
   function point(e: React.PointerEvent<HTMLDivElement>) {
     const r = e.currentTarget.getBoundingClientRect(),

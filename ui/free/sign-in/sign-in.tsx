@@ -60,6 +60,7 @@ export function SignIn({
     go(next);
     warn("");
     requestAnimationFrame(() => {
+      if (document.activeElement !== document.body && document.activeElement !== input.current) return;
       if (next === 2) title.current?.focus();
       else input.current?.focus();
     });
@@ -165,14 +166,14 @@ export function SignIn({
                     type={step ? "text" : "email"}
                     autoComplete={step ? "one-time-code" : "email"}
                     inputMode={step ? "numeric" : "email"}
-                    placeholder={step ? "Six digits" : "name@example.com"}
+                    placeholder={step ? demoCode.length + " digits" : "name@example.com"}
                     aria-invalid={!!error}
                     aria-describedby={error ? id + "err" : undefined}
                     value={step ? code : email}
                     onChange={(e) => {
                       warn("");
                       if (step)
-                        write(e.target.value.replace(/\D/g, "").slice(0, 6));
+                        write(e.target.value.normalize("NFKC").replace(/\D/g, "").slice(0, demoCode.length));
                       else address(e.target.value);
                     }}
                   />
@@ -186,6 +187,7 @@ export function SignIn({
                   <button
                     type="button"
                     onClick={() => {
+                      warn("");
                       address(suggest);
                       input.current?.focus();
                     }}

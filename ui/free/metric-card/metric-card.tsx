@@ -27,9 +27,10 @@ export function MetricCard({
   context,
   decimals,
 }: MetricCardProps) {
-  const delta = previous
+  const change = Number.isFinite(value) && Number.isFinite(previous) && previous
       ? ((value - previous) / Math.abs(previous)) * 100
       : null,
+    delta = change !== null && Number.isFinite(change) ? Number(change.toFixed(1)) : null,
     reduce = useReducedMotion();
   return (
     <article className={s.root}>
@@ -48,16 +49,16 @@ export function MetricCard({
             </Flip>
           </motion.output>
         </div>
-        <AnimatedCounter
+        {Number.isFinite(value) ? <AnimatedCounter
           value={value}
           suffix={suffix}
           decimals={decimals}
           size="lg"
           animateOnView={animateOnView}
-        />
+        /> : <span>—</span>}
         <small>
           <Flip>
-            {context ?? "Previous period " + previous.toLocaleString("en-US")}
+            {context ?? (Number.isFinite(previous) ? "Previous period " + previous.toLocaleString("en-US") : baselineLabel)}
           </Flip>
         </small>
       </div>

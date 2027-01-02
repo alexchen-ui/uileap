@@ -13,6 +13,8 @@ export type CopyState = "idle" | "copied" | "failed";
 export interface CopyButtonProps {
   /** The text to copy to the clipboard. */
   value: string;
+  failedLabel?: string;
+  copiedLabel?: string;
   /** Idle label and accessible name. */
   label?: string;
   /** Hides the visible text label and shows only the icon. */
@@ -49,11 +51,17 @@ async function writeToClipboard(text: string): Promise<boolean> {
     textarea.style.position = "fixed";
     textarea.style.top = "-9999px";
     textarea.style.opacity = "0";
+    const previous = document.activeElement;
     document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(textarea);
-    return ok;
+    try {
+      textarea.select();
+      return document.execCommand("copy");
+    } finally {
+      const restore = document.activeElement === textarea;
+      textarea.remove();
+      if (restore && previous instanceof HTMLElement && previous.isConnected)
+        previous.focus({ preventScroll: true });
+    }
   } catch {
     return false;
   }
@@ -70,12 +78,18 @@ export function useCopyFeedback(durationMs = FEEDBACK_DURATION_MS) {
     }
   }, []);
 
-  React.useEffect(() => clearTimer, [clearTimer]);
+  const request = React.useRef(0);
+  React.useEffect(() => () => {
+    request.current++;
+    clearTimer();
+  }, [clearTimer]);
 
   const trigger = React.useCallback(
     async (value: string, onCopied?: () => void) => {
       clearTimer();
+      const id = ++request.current;
       const ok = await writeToClipboard(value);
+      if (id !== request.current) return ok;
       setStatus(ok ? "copied" : "failed");
       if (ok && onCopied) {
         onCopied();
@@ -167,6 +181,8 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     {
       value,
       label = "Copy",
+      failedLabel = "Failed",
+      copiedLabel = "Copied",
       iconOnly = false,
       variant = "outline",
       disabled = false,
@@ -185,9 +201,9 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
 
     const announcement =
       status === "copied"
-        ? `${label}: Copied`
+        ? `${label}: ${copiedLabel}`
         : status === "failed"
-          ? `${label}: Could not copy`
+          ? `${label}: ${failedLabel}`
           : "";
 
     const buttonClasses = [
@@ -223,9 +239,9 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
           className={buttonClasses}
           aria-label={
             status === "copied"
-              ? "Copied"
+              ? copiedLabel
               : status === "failed"
-                ? "Failed"
+                ? failedLabel
                 : label
           }
           data-copy-state={status}
@@ -305,7 +321,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
                       : "var(--ms-duration-instant, 100ms)",
                 }}
               >
-                Copied
+                {copiedLabel}
               </span>
               <span
                 className={styles.labelText}
@@ -319,7 +335,7 @@ export const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
                       : "var(--ms-duration-instant, 100ms)",
                 }}
               >
-                Failed
+                {failedLabel}
               </span>
             </span>
           )}

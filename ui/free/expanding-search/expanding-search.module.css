@@ -81,7 +81,7 @@
 .panel {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  left: 0;
   padding: 6px;
   border-radius: 12px;
   border: 1px solid var(--ms-free-border);
@@ -108,6 +108,9 @@
 }
 
 .list {
+  max-height: clamp(44px, calc(var(--panel-room, 360px) - 56px), 280px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -126,6 +129,7 @@
 }
 
 .item {
+  flex-shrink: 0;
   position: relative;
   z-index: 1;
   width: 100%;
@@ -171,9 +175,14 @@
 }
 
 .empty {
+  overflow-wrap: anywhere;
   padding: 18px 10px;
   text-align: center;
   color: var(--ms-free-text-secondary);
   font: var(--ms-type-caption);
   letter-spacing: var(--ms-type-caption-tracking);
+}
+
+@media (pointer: coarse), (max-width: 560px) {
+  .input { font-size: var(--ms-text-lg, 16px); }
 }

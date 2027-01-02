@@ -1,5 +1,9 @@
 .panel {
   position: relative;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  max-width: var(--radix-popover-content-available-width);
   z-index: 1600;
   width: min(264px, calc(100vw - 24px));
   max-height: var(--radix-popover-content-available-height);

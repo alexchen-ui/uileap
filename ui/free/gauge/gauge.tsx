@@ -43,8 +43,8 @@ function resolveThreshold(
 
 export function Gauge({
   value,
-  min = 0,
-  max = 100,
+  min: lower = 0,
+  max: upper = 100,
   label,
   detail,
   tone = "accent",
@@ -53,7 +53,9 @@ export function Gauge({
 }: GaugeProps) {
   const reducedMotion = useReducedMotion();
   const rootRef = React.useRef<HTMLDivElement>(null);
-  const clamped = Math.max(min, Math.min(max, value));
+  const min = Number.isFinite(lower) ? lower : 0;
+  const max = Number.isFinite(upper) && upper > min ? upper : min + 100;
+  const clamped = Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
   const targetPct = max > min ? ((clamped - min) / (max - min)) * 100 : 0;
 
   const [inView, setInView] = React.useState(false);
@@ -127,6 +129,8 @@ export function Gauge({
   }, [inView, targetPct, reducedMotion]);
 
   const inkId=React.useId();
+  if (!Number.isFinite(value) || !Number.isFinite(lower) || !Number.isFinite(upper) || upper <= lower)
+    return <div ref={rootRef} role="status" className={className}>{label} · —</div>;
   const animatedValue = min + (displayPct / 100) * (max - min);
   const liveBand = resolveThreshold(Math.round(animatedValue), thresholds);
   const finalBand = resolveThreshold(Math.round(clamped), thresholds);

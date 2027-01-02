@@ -62,9 +62,12 @@ export function ExpandableText({
 
     const measure = () => {
       const lh = parseFloat(getComputedStyle(el).lineHeight) || 22;
-      const clamped = Math.ceil(lh * lines);
+      const count = Number.isFinite(lines) ? Math.max(1, Math.trunc(lines)) : 3;
+      const clamped = Math.ceil(lh * count);
       const full = Math.ceil(el.scrollHeight);
-      setMetrics({ clamped, full, overflows: full > clamped + 2 });
+      setMetrics((previous) => previous.full === full && previous.clamped === clamped
+        ? previous
+        : { clamped, full, overflows: full > clamped + 2 });
     };
 
     measure();
@@ -85,6 +88,7 @@ export function ExpandableText({
       <motion.div
         id={contentId}
         className={styles.viewport}
+        initial={false}
         animate={{ height: targetHeight }}
         transition={
           reduced

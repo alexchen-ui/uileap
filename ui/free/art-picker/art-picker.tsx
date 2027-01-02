@@ -206,7 +206,7 @@ export type ArtPickerProps = {
 
 export function ArtPicker(props: ArtPickerProps) {
   const id=useId();
-  const [pos, select] = useState(Math.min(2, Math.max(0, Math.round(props.initialIndex ?? 0)))),
+  const [pos, select] = useState(Math.min(2, Math.max(0, Math.round(props.initialIndex || 0)))),
     reduced = useReducedMotion(),
     index = ((pos % 3) + 3) % 3;
   const active = prints[index];
@@ -220,8 +220,12 @@ export function ArtPicker(props: ArtPickerProps) {
       aria-label="Landscape prints"
       className="ul-art-picker-gallery"
       onKeyDown={(e) => {
-        if (e.key === "ArrowRight") shift(1);
-        if (e.key === "ArrowLeft") shift(-1);
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey ||
+            e.shiftKey || e.nativeEvent.isComposing) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          shift(e.key === "ArrowRight" ? 1 : -1);
+        }
       }}
     >
       <div className="ul-art-picker-stack">

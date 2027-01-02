@@ -133,6 +133,7 @@
   grid-template-columns: minmax(0, 564px);
 }
 .plot {
+  border-radius: 12px;
   position: relative;
   isolation: isolate;
   touch-action: pan-y;

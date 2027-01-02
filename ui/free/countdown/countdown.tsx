@@ -134,7 +134,7 @@ function splitUnits(
     minutes: 0,
     seconds: 0,
   };
-  let left = Math.max(0, Math.floor(remainingMs / 1000) * 1000);
+  let left = Math.max(0, Math.ceil(remainingMs / 1000) * 1000);
   for (const unit of units) {
     const step = UNIT_MS[unit];
     const value = Math.floor(left / step);
@@ -218,7 +218,7 @@ export const Countdown = React.forwardRef<HTMLDivElement, CountdownProps>(
       Math.max(0, targetMs - clock()),
     );
     const [initialReveal, setInitialReveal] = React.useState(true);
-    const completedRef = React.useRef(false);
+    const completedRef = React.useRef<number | null>(null);
     const onCompleteRef = React.useRef(onComplete);
     onCompleteRef.current = onComplete;
 
@@ -228,12 +228,12 @@ export const Countdown = React.forwardRef<HTMLDivElement, CountdownProps>(
     }, []);
 
     React.useEffect(() => {
-      completedRef.current = false;
+      if (completedRef.current !== targetMs) completedRef.current = null;
       const sync = () => {
         const next = Math.max(0, targetMs - clock());
         setRemainingMs(next);
-        if (next === 0 && !completedRef.current) {
-          completedRef.current = true;
+        if (next === 0 && completedRef.current !== targetMs) {
+          completedRef.current = targetMs;
           onCompleteRef.current?.();
         }
       };

@@ -44,7 +44,11 @@ export function ToggleGroup({
         role="group"
         aria-label={label}
         className={s.group}
-        onKeyDown={nav.move}
+        onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          nav.move(e);
+          if (e.defaultPrevented) e.stopPropagation();
+        }}
       >
         {options.map((x) => (
           <motion.button
@@ -53,21 +57,22 @@ export function ToggleGroup({
             style={
               single && !reduce
                 ? {
+                    flex: "1 1 auto",
                     position: "relative",
                     isolation: "isolate",
                     background: "transparent",
                     borderColor: "transparent",
                   }
-                : undefined
+                : { flex: "1 1 auto" }
             }
             data-nav
             disabled={disabled || disabledOptions?.includes(x)}
             aria-pressed={v.includes(x)}
             tabIndex={
-              enabled.indexOf(x) === Math.min(tab, enabled.length - 1) ? 0 : -1
+              enabled.length && enabled.indexOf(x) === Math.min(tab, enabled.length - 1) ? 0 : -1
             }
             onFocus={() => nav.set(enabled.indexOf(x))}
-            whileTap={reduce ? undefined : { scale: pressScale }}
+            whileTap={reduce || disabled || disabledOptions?.includes(x) ? undefined : { scale: pressScale }}
             transition={presets.morph}
             onClick={() =>
               set(

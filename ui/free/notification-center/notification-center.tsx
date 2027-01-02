@@ -66,7 +66,7 @@ export function NotificationCenter({
       const top = r.bottom + 8,
         h = el.offsetHeight;
       const y = avoidCollisions && top + h > innerHeight ? r.top - h - 8 : top;
-      el.style.top = Math.max(8, y) + "px";
+      el.style.top = Math.max(8, avoidCollisions ? Math.min(y, innerHeight - h - 8) : y) + "px";
       el.style.left =
         Math.max(
           8,
@@ -76,7 +76,7 @@ export function NotificationCenter({
           ),
         ) + "px";
     }
-    el.showPopover();
+    if (!el.matches(":popover-open")) el.showPopover();
     place();
     el.querySelector("button")?.focus({ preventScroll: true });
     const obs = new ResizeObserver(place);
@@ -133,7 +133,7 @@ export function NotificationCenter({
         aria-expanded={shown}
         aria-controls={id}
         aria-haspopup="dialog"
-        className={s.bell}
+        className={s.bell + " " + s.caption}
         onClick={() => change(!shown)}
       >
         <svg
@@ -168,11 +168,12 @@ export function NotificationCenter({
         onToggle={(e) => {
           if (e.newState === "closed" && shown) {
             change(false);
-            button.current?.focus({ preventScroll: true });
+            if (document.activeElement === document.body || box.current?.contains(document.activeElement))
+              button.current?.focus({ preventScroll: true });
           }
         }}
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
+          if (e.key === "Escape" && !e.nativeEvent.isComposing) {
             e.preventDefault();
             change(false);
             button.current?.focus({ preventScroll: true });

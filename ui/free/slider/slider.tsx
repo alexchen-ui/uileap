@@ -7,6 +7,7 @@ import { useReducedMotion } from "../../use-reduced-motion";
 import "../foundation.css";
 import css from "./slider.module.css";
 export interface SliderProps {
+  translate?: (s: string) => string;
   label: string;
   min?: number;
   max?: number;
@@ -21,6 +22,7 @@ export interface SliderProps {
   name?: string;
 }
 export function Slider({
+  translate = (s) => s,
   label,
   min = 0,
   max = 100,
@@ -112,6 +114,12 @@ export function Slider({
         minStepsBetweenThumbs={1}
         value={points}
         onValueChange={update}
+        onKeyDown={(e) => {
+          if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","PageUp","PageDown","Home","End"].includes(e.key)) return;
+          // Radix runs its step handler only if the event was not canceled.
+          if (e.ctrlKey || e.metaKey || e.altKey || e.nativeEvent.isComposing) e.preventDefault();
+          else if (!props.disabled) e.stopPropagation();
+        }}
         onPointerDown={(e) => {
           if (props.disabled || reduce || !e.isPrimary || e.button !== 0)
             return;
@@ -152,7 +160,7 @@ export function Slider({
             aria-label={
               points.length === 1
                 ? label
-                : (i ? "Maximum " : "Minimum ") + label.toLowerCase()
+                : translate(i ? "Maximum {label}" : "Minimum {label}").replace("{label}", () => label.toLowerCase())
             }
             aria-valuetext={format(v)}
           >

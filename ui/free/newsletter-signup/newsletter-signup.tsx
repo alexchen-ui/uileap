@@ -68,16 +68,18 @@ export function NewsletterSignup({
               if (done || busy) return;
               if (!valid(address)) {
                 go("invalid");
-                input.current?.focus();
+                input.current?.focus({ preventScroll: true });
                 return;
               }
+              set(address.trim());
               go("busy");
               try {
                 const result = await onSubscribe(address.trim());
                 go(result === "existing" ? "existing" : "done");
               } catch {
                 go("failed");
-                input.current?.focus();
+                if (document.activeElement === document.body)
+                  input.current?.focus({ preventScroll: true });
               }
             }}
           >
@@ -130,7 +132,7 @@ export function NewsletterSignup({
               onClick={() => {
                 go("idle");
                 set("");
-                input.current?.focus();
+                input.current?.focus({ preventScroll: true });
               }}
             >
               Use another email

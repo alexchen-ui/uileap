@@ -203,7 +203,7 @@ export function MorphSelect({
         className={s.box}
         style={{ width: size.width }}
         onKeyDown={(e) => {
-          if (disabled || e.nativeEvent.isComposing) return;
+          if (disabled || e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
           const writing = e.target === input.current,
             k = e.key,
             idx = enabled.findIndex((o) => o.value === active?.value);
@@ -221,12 +221,20 @@ export function MorphSelect({
             }
             return;
           }
+          if (e.altKey && k === "ArrowUp") {
+            if (open) {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }
+            return;
+          }
           if (
             k === "Enter" ||
-            (k === " " && !writing) ||
-            (e.altKey && k === "ArrowUp")
+            (k === " " && !writing)
           ) {
             e.preventDefault();
+            e.stopPropagation();
             if (open) pick(active);
             else reveal();
             return;
@@ -240,6 +248,7 @@ export function MorphSelect({
             End: Infinity,
           };
           if (Object.hasOwn(moves, k)) {
+            e.stopPropagation();
             e.preventDefault();
             hover(false);
             if (!open) {
@@ -559,6 +568,7 @@ export function MorphSelectPreview() {
             hideLabel
             align="end"
             panelWidth={240}
+            maxListHeight={label === "Priority" ? 120 : label === "Assignee" ? 176 : 224}
             items={items}
             defaultValue={v}
             onValueChange={(_, o) => set(label + " changed to " + o.label)}

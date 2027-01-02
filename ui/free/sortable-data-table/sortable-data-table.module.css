@@ -161,7 +161,7 @@
   .root thead tr {
     display: flex;
     align-items: center;
-    overflow: auto;
+    flex-wrap: wrap;
   }
   .root th {
     padding: 3px;

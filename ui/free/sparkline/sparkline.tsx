@@ -26,7 +26,8 @@ export function Sparkline({
   height,
 }: SparklineProps) {
   const [active, set] = useState<number | null>(null),
-    a = data.filter(Number.isFinite),
+    indices = data.flatMap((value, i) => Number.isFinite(value) ? [i] : []),
+    a = indices.map((i) => data[i]),
     id = useId().replace(/:/g, ""),
     reduce = useReducedMotion();
   if (!a.length) return <output>No data</output>;
@@ -69,7 +70,7 @@ export function Sparkline({
         </div>
         <svg
           viewBox="0 0 300 88"
-          style={{ width: "100%", height, touchAction: "pan-y" }}
+          style={{ width: "100%", height, borderRadius: 12, touchAction: "pan-y" }}
           role={live ? "slider" : "img"}
           aria-label={label}
           aria-valuemin={live ? 1 : undefined}
@@ -78,6 +79,7 @@ export function Sparkline({
           aria-valuetext={live ? read : undefined}
           tabIndex={live ? 0 : undefined}
           onKeyDown={(e) => {
+            if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
             if (!live) return;
             const jump = Math.max(1, Math.round(a.length / 6));
             const by: Record<string, number> = {
@@ -90,9 +92,14 @@ export function Sparkline({
               ArrowUp: 1,
               ArrowDown: -1,
             };
-            if (e.key === "Escape") set(null);
-            if (e.key in by) {
+            if (e.key === "Escape" && active !== null) {
+            e.preventDefault();
+            e.stopPropagation();
+            set(null);
+          }
+            if (Object.hasOwn(by, e.key)) {
               e.preventDefault();
+              e.stopPropagation();
               set(limit(index + by[e.key], 0, last));
             }
           }}
@@ -160,7 +167,7 @@ export function Sparkline({
             fill="currentColor"
           />
         </svg>
-        {labels && <small>{labels[index]}</small>}
+        {labels && <small>{labels[indices[index]]}</small>}
       </div>
     </div>
   );

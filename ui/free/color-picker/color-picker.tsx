@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import { Pipette } from "lucide-react";
 import { Field } from "../field";
 
@@ -323,7 +324,20 @@ export function ColorPicker({
   const swatches = controlledSwatches ?? internalSwatches;
   const fieldId = React.useId();
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
-  const dialogRef = React.useRef<HTMLDivElement | null>(null);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    const outside = (event: Event) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
+  const dialogRef = useAnchoredPanel(open, triggerRef);
   const areaRef = React.useRef<HTMLDivElement | null>(null);
 
   const currentHex = toHex(internalHsva);
@@ -423,14 +437,35 @@ export function ColorPicker({
   const pureHueHex = toHex({ h: internalHsva.h, s: 1, v: 1, a: 1 });
 
   return (
-    <div className={[styles.root, className ?? ""].filter(Boolean).join(" ")}>
+    <div
+      ref={rootRef}
+      className={[styles.root, className ?? ""].filter(Boolean).join(" ")}
+      onKeyDown={(e) => {
+        if (!open || e.defaultPrevented || e.nativeEvent.isComposing || e.key !== "Escape") return;
+        e.stopPropagation();
+        e.preventDefault();
+        if (draft !== formatColor(internalHsva, format)) {
+          setDraft(formatColor(internalHsva, format));
+          setInvalid(false);
+        } else {
+          setOpen(false);
+          triggerRef.current?.focus({ preventScroll: true });
+        }
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
         className={styles.trigger}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          if (!open) {
+            setDraft(formatColor(internalHsva, format));
+            setInvalid(false);
+          }
+          setOpen(!open);
+        }}
       >
         <span
           className={styles.triggerDot}
@@ -450,53 +485,12 @@ export function ColorPicker({
             role="dialog"
             aria-label={`${label} color picker`}
             className={styles.dialog}
-            initial={
-              reduced
-                ? { opacity: 0 }
-                : {
-                    opacity: 0,
-                    clipPath: "inset(0px 183px 394px 0px round 22px)",
-                  }
-            }
-            animate={
-              reduced
-                ? { opacity: 1 }
-                : { opacity: 1, clipPath: "inset(0px 0px 0px 0px round 26px)" }
-            }
-            exit={
-              reduced
-                ? { opacity: 0 }
-                : {
-                    opacity: 0,
-                    clipPath: "inset(0px 183px 394px 0px round 22px)",
-                  }
-            }
-            transition={reduced ? { duration: timing.fade } : presets.smooth}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.preventDefault();
-                if (draft !== formatColor(internalHsva, format)) {
-                  setDraft(formatColor(internalHsva, format));
-                  setInvalid(false);
-                } else {
-                  setOpen(false);
-                  triggerRef.current?.focus();
-                }
-              }
-            }}
+            initial={{ opacity: 0, scale: reduced ? 1 : 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: reduced ? 1 : 0.98 }}
+            transition={reduced ? instant : { duration: timing.fade, ease: easeOut }}
           >
             <div className={styles.dialogHeader}>
-              <div className={styles.dialogIdentity}>
-                <span
-                  className={styles.triggerDot}
-                  style={{ background: rgbaCss }}
-                  aria-hidden="true"
-                />
-                <span className={styles.triggerText}>
-                  <span className={styles.triggerLabel}>{label}</span>
-                  <span className={styles.triggerValue}>{currentHex}</span>
-                </span>
-              </div>
               {typeof window !== "undefined" && "EyeDropper" in window && (
                 <button
                   type="button"
@@ -513,7 +507,7 @@ export function ColorPicker({
                 aria-label="Done"
                 onClick={() => {
                   setOpen(false);
-                  triggerRef.current?.focus();
+                  triggerRef.current?.focus({ preventScroll: true });
                 }}
               >
                 Done
@@ -526,11 +520,12 @@ export function ColorPicker({
                 className={styles.area}
                 style={{ backgroundColor: pureHueHex }}
                 onPointerDown={(e) => {
+                  if (!e.isPrimary || e.button !== 0) return;
                   e.currentTarget.setPointerCapture(e.pointerId);
                   handleAreaPointer(e.clientX, e.clientY);
                 }}
                 onPointerMove={(e) => {
-                  if (e.buttons === 1) handleAreaPointer(e.clientX, e.clientY);
+                  if (e.isPrimary && e.currentTarget.hasPointerCapture(e.pointerId)) handleAreaPointer(e.clientX, e.clientY);
                 }}
               >
                 <div
@@ -547,6 +542,8 @@ export function ColorPicker({
                   }}
                   onKeyDown={(e) => {
                     const step = e.shiftKey ? 0.1 : 0.02;
+                    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (e.key.startsWith("Arrow")) e.stopPropagation();
                     if (e.key === "ArrowRight") {
                       e.preventDefault();
                       commitHsva({
@@ -716,6 +713,7 @@ export function ColorPicker({
                           if (parsed) commitHsva(parsed);
                         }}
                         onKeyDown={(e) => {
+                          if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                           if (e.key === "Delete" || e.key === "Backspace") {
                             e.preventDefault();
                             updateSwatches(

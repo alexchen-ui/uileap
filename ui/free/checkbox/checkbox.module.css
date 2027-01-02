@@ -1,4 +1,6 @@
 .row {
+  overflow-wrap: anywhere;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -14,6 +16,7 @@
   letter-spacing: var(--ms-type-caption-tracking);
 }
 .target {
+  flex: none;
   font: inherit;
   display: grid;
   place-items: center;

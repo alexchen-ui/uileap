@@ -40,9 +40,14 @@ export function RadioCards({
     id = useId(),
     reduce = useReducedMotion();
   return (
-    <div className={s.root} role="radiogroup" aria-label={label}>
+    <div className={s.root} role="radiogroup" aria-label={label} aria-required={required} aria-disabled={disabled}>
       <strong>{label}</strong>
-      <div className={layout === "grid" ? s.pane : s.stack}>
+      <div
+        className={layout === "grid" ? s.pane : s.stack}
+        style={layout === "grid" ? {
+          gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 144px), 1fr))",
+        } : undefined}
+      >
         {options.map((o) => (
           <motion.label
             key={o.title}
@@ -82,12 +87,15 @@ export function RadioCards({
               checked={v === o.title}
               disabled={disabled || o.disabled}
               onKeyDown={(e) => {
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                 if (e.key === "Enter") {
                   e.preventDefault();
+                  e.stopPropagation();
                   set(o.title);
                 }
                 if (["Home", "End"].includes(e.key)) {
                   e.preventDefault();
+                  e.stopPropagation();
                   const list = e.currentTarget
                     .closest("[role=radiogroup]")!
                     .querySelectorAll<HTMLInputElement>("input:enabled");
@@ -101,7 +109,7 @@ export function RadioCards({
             <span className={s.stack}>
               {o.icon}
               {o.title}
-              <small>{o.disabledReason ?? o.detail}</small>
+              <small>{o.disabled || disabled ? o.disabledReason ?? o.detail : o.detail}</small>
               {o.meta && <strong>{o.meta}</strong>}
             </span>
           </motion.label>

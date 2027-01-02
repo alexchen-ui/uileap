@@ -1,5 +1,6 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useAnchoredPanel, revealOption } from "../use-anchored-panel";
+import { useEffect, useId, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ChevronDown, X, Check } from "lucide-react";
 import { Field, type ListProps } from "../field";
@@ -24,12 +25,18 @@ export function Combobox({
     [query, type] = useState<string | null>(null),
     [cursor, move] = useState(0),
     [open, show] = useState(false);
+  const control = useRef<HTMLDivElement>(null);
+  const panelRef = useAnchoredPanel(open, control);
   const selected = options.find((o) => o.value === (value ?? local));
   const results = options.filter((o) =>
     o.label.toLowerCase().includes(query?.trim().toLowerCase() ?? ""),
   );
   const enabled = results.filter((o) => !o.disabled);
-  const active = enabled[cursor];
+  const at = Math.min(cursor, Math.max(0, enabled.length - 1));
+  const active = enabled[at];
+  useEffect(() => {
+    if (disabled) reset();
+  }, [disabled]);
   function reset() {
     show(false);
     type(null);
@@ -56,7 +63,7 @@ export function Combobox({
             disabled={disabled}
           />
         )}
-        <div className={css.control + " " + styles.box}>
+        <div ref={control} className={css.control + " " + styles.box}>
           {query === null && selected?.icon}
           <input
             id={id}
@@ -83,7 +90,7 @@ export function Combobox({
               show(true);
             }}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
               if (e.key === "Escape" && open) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -91,22 +98,22 @@ export function Combobox({
               }
               if (e.key === "Enter" && open) {
                 e.preventDefault();
+                e.stopPropagation();
                 if (active) choose(active.value);
               }
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
+                e.stopPropagation();
                 show(true);
                 if (!enabled.length) return;
                 const next = open
-                  ? (cursor +
+                  ? (at +
                       (e.key === "ArrowDown" ? 1 : -1) +
                       enabled.length) %
                     enabled.length
-                  : 0;
+                  : e.key === "ArrowUp" ? enabled.length - 1 : 0;
                 move(next);
-                document
-                  .getElementById(id + "-" + results.indexOf(enabled[next]))
-                  ?.scrollIntoView({ block: "nearest" });
+                revealOption(document.getElementById(id + "-" + results.indexOf(enabled[next])));
               }
             }}
           />
@@ -132,12 +139,14 @@ export function Combobox({
               if(disabled)return;
               e.preventDefault();
               input.current?.focus();
-              show(!open);
+              if (open) reset();
+              else show(true);
             }}
           />
         </div>
         {open && (
           <motion.div
+            ref={panelRef}
             className={styles.list}
             role="listbox"
             aria-label={label}

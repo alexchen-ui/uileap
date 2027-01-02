@@ -5,7 +5,7 @@
 
 # UILeap
 
-Animated React & React Native components for developers and AI agents. Explore 150 free React components and two Expo examples with editable source. Try the [live library](https://uileap.dev), run the [preferences example](examples/main.tsx) or start with the [Expo screens](native/README.md).
+Animated React & React Native components for developers and AI agents. Explore 153 free React components and two Expo examples with editable source. Try the [live library](https://uileap.dev), run the [preferences example](examples/main.tsx) or start with the [Expo screens](native/README.md).
 
 [MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Verification](.github/workflows/ci.yml) · [Agent instructions](skills/uileap/SKILL.md) · [Contribute](CONTRIBUTING.md)
 
@@ -187,6 +187,9 @@ Each install link points to the live registry. For this exact release use the [l
 | [Shadow Editor](https://uileap.dev/components/shadow-editor) | Position a light source and copy a CSS box shadow. | [shadow-editor](https://uileap.dev/r/shadow-editor.json) |
 | [Split the Bill](https://uileap.dev/components/split-the-bill) | Split a restaurant bill including tips and allocate every remaining cent. | [split-the-bill](https://uileap.dev/r/split-the-bill.json) |
 | [Art Picker](https://uileap.dev/components/art-picker) | Browse three landscape prints and download the selected SVG. | [art-picker](https://uileap.dev/r/art-picker.json) |
+| [Canvas Expand](https://uileap.dev/components/canvas-expand) | Expand a photo to a new aspect ratio and compare lighting options. | [canvas-expand](https://uileap.dev/r/canvas-expand.json) |
+| [Photo Palette](https://uileap.dev/components/photo-palette) | Sample colors from a photo and check contrast before copying a hex value. | [photo-palette](https://uileap.dev/r/photo-palette.json) |
+| [Index Scrubber](https://uileap.dev/components/index-scrubber) | Jump to a section of an alphabetical list by dragging or using the keyboard. | [index-scrubber](https://uileap.dev/r/index-scrubber.json) |
 
 ## Expo
 

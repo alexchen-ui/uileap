@@ -12,6 +12,7 @@
 }
 
 .text {
+  overflow-wrap: anywhere;
   color: var(--ms-free-foreground);
   font: var(--ms-type-control);
   letter-spacing: var(--ms-type-control-tracking);

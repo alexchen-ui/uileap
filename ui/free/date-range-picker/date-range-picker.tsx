@@ -371,22 +371,24 @@ export function DateRangePicker({
 
   React.useEffect(() => {
     if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
+    const onPointerDown = (e: Event) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (!e.defaultPrevented && !e.isComposing && e.key === "Escape") {
         e.preventDefault();
         setOpen(false);
         triggerRef.current?.focus();
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("focusin", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("focusin", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
@@ -419,6 +421,7 @@ export function DateRangePicker({
     return day;
   };
   const navigateDay = (event: React.KeyboardEvent, day: Date) => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     const offset = (day.getDay() - weekStartsOn + 7) % 7;
     const steps: Record<string, number> = {
       ArrowRight: 1,
@@ -442,6 +445,7 @@ export function DateRangePicker({
       target = addDays(day, steps[event.key]);
     } else return;
     event.preventDefault();
+    event.stopPropagation();
     target = boundDay(target);
     if (isSameDay(target, day)) return;
     pendingDay.current = target.getTime();

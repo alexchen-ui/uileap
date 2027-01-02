@@ -180,15 +180,14 @@ export function WaffleChart({
             );
           }}
           onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
             const b = e.currentTarget.getBoundingClientRect();
-            set(
-              Math.floor(((e.clientX - b.left) * cols) / b.width) * r +
-                r -
-                1 -
-                Math.floor(((e.clientY - b.top) * r) / b.height),
-            );
+            const col = Math.min(cols - 1, Math.max(0, Math.floor(((e.clientX - b.left) * cols) / b.width)));
+            const row = Math.min(r - 1, Math.max(0, Math.floor(((e.clientY - b.top) * r) / b.height)));
+            set(col * r + r - 1 - row);
           }}
           onKeyDown={(e) => {
+            if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
             let n = slot ?? 0;
             const i = cells[n]?.i ?? 0;
             switch (e.key) {
@@ -215,18 +214,22 @@ export function WaffleChart({
                 if (n % r) n--;
                 break;
               case "ArrowRight":
-                n += r;
+                if (n + r < count) n += r;
                 break;
               case "ArrowLeft":
-                n -= r;
+                if (n >= r) n -= r;
                 break;
               case "Escape":
+                if (slot === null) return;
+                e.preventDefault();
+                e.stopPropagation();
                 set(null);
                 return;
               default:
                 return;
             }
             e.preventDefault();
+            e.stopPropagation();
             set(Math.min(count - 1, Math.max(0, n)));
           }}
         >

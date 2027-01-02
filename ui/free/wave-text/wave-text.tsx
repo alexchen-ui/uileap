@@ -47,7 +47,7 @@ export const WaveText = forwardRef<WaveTextHandle, WaveTextProps>(
     );
     useEffect(() => {
       const el = line.current!;
-      if (reduced) {
+      if (reduced || typeof el.animate !== "function") {
         run.current = () => {};
         return;
       }
@@ -56,11 +56,11 @@ export const WaveText = forwardRef<WaveTextHandle, WaveTextProps>(
       );
       const anims = new Map<number, Animation>();
       run.current = (i, near = false) => {
-        const origin = Math.max(0, Math.min(nodes.length - 1, i));
+        const origin = Number.isFinite(i) ? Math.max(0, Math.min(nodes.length - 1, Math.trunc(i))) : 0;
         nodes.forEach((node, j) => {
           const d = j - origin;
           if (near && Math.abs(d) > 2) return;
-          const h = amplitude * (near ? 0.72 : 1),
+          const h = (Number.isFinite(amplitude) ? amplitude : 0.4) * (near ? 0.72 : 1),
             side = Math.sign(d) || 1,
             home = "translate(0em,0em) rotate(0deg) scale(1,1)";
           const arc =
@@ -97,17 +97,17 @@ export const WaveText = forwardRef<WaveTextHandle, WaveTextProps>(
                 (variant === "bounce"
                   ? timing.count
                   : timing.count - timing.fade) * 1000,
-              delay: Math.abs(d) * Math.max(0, stagger) * 1000,
+              delay: Math.abs(d) * (Number.isFinite(stagger) ? Math.max(0, stagger) : 0.032) * 1000,
               fill: "backwards",
             }),
           );
         });
       };
       let observer: IntersectionObserver | undefined;
-      if (trigger === "both" || trigger === "in-view") {
+      if ((trigger === "both" || trigger === "in-view") && typeof IntersectionObserver !== "undefined") {
         observer = new IntersectionObserver(
           (entries) => {
-            if (entries[0].isIntersecting) {
+            if (entries[0].intersectionRatio >= 0.6) {
               observer?.disconnect();
               run.current(0);
             }
@@ -121,7 +121,8 @@ export const WaveText = forwardRef<WaveTextHandle, WaveTextProps>(
         anims.forEach((a) => a.cancel());
         last.current = -1;
       };
-    }, [text, variant, trigger, amplitude, stagger, color, reduced]);
+    }, [text, variant, trigger, amplitude, stagger, color, reduced, Tag]);
+    const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
     let id = 0;
     return (
       <Tag className={className} style={style}>
@@ -142,8 +143,10 @@ export const WaveText = forwardRef<WaveTextHandle, WaveTextProps>(
           style={{
             display: "inline-block",
             touchAction: "pan-y",
+            maxWidth: "100%",
             whiteSpace: "pre-wrap",
           }}
+          onPointerCancel={() => (last.current = -1)}
           onPointerLeave={() => (last.current = -1)}
           onPointerUp={(e) => {
             if (e.pointerType === "touch") last.current = -1;
@@ -181,12 +184,10 @@ export const WaveText = forwardRef<WaveTextHandle, WaveTextProps>(
             ) : (
               <span
                 key={w}
-                style={{ display: "inline-block", whiteSpace: "nowrap" }}
+                style={{ display: "inline-block", maxWidth: "100%", overflowWrap: "anywhere" }}
               >
                 {Array.from(
-                  new Intl.Segmenter(undefined, {
-                    granularity: "grapheme",
-                  }).segment(part),
+                  segmenter?.segment(part) ?? [{ segment: part, index: 0, input: part }],
                   ({ segment }) => (
                     <span
                       key={id}

@@ -5,6 +5,7 @@ import {
   createContext,
   useContext,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -22,17 +23,22 @@ export function Tabs({
   className = "",
   ...props
 }: ComponentProps<typeof Nav.Root>) {
-  const [local, update] = useState(defaultValue),
-    [direction, move] = useState(1);
+  const [local, update] = useState(defaultValue);
   const key = value ?? local;
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
+  const previous = useRef({ key, order: [] as string[] });
+  const { key: from, order } = previous.current;
+  const direction = order.indexOf(key) < order.indexOf(from) ? -1 : 1;
+  useLayoutEffect(() => {
+    const list = root.current?.querySelector('[role="tablist"]');
+    previous.current = {
+      key,
+      order: Array.from(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [],
+        (button) => button.dataset.key ?? ""),
+    };
+  });
   function change(next: string) {
-    const order = Array.from(
-      root.current?.querySelectorAll<HTMLElement>("[role=tab]") ?? [],
-      (button) => button.dataset.key,
-    );
-    move(order.indexOf(next) < order.indexOf(key) ? -1 : 1);
     update(next);
     onValueChange?.(next);
   }

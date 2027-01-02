@@ -112,6 +112,7 @@
   cursor: pointer;
 }
 .root [role="row"]:focus-visible {
+  border-radius: 10px;
   outline-offset: -2px;
 }
 .root [role="row"]:hover,

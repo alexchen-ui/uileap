@@ -31,6 +31,7 @@ export function ChangelogFeed({
     [mode, set] = useState("idle"),
     [email, write] = useState(""),
     id = useId(),
+    subscribe = useRef<HTMLButtonElement>(null),
     area = useRef<HTMLDivElement>(null),
     reduce = useReducedMotion(),
     spring = reduce ? instant : presets.smooth;
@@ -51,6 +52,7 @@ export function ChangelogFeed({
             <button
               type="button"
               className={s.primary}
+              ref={subscribe}
               onClick={() => set("form")}
             >
               Subscribe
@@ -61,6 +63,7 @@ export function ChangelogFeed({
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
+                if (mode === "busy") return;
                 set("busy");
                 try {
                   await onSubscribe(email.trim());
@@ -75,6 +78,8 @@ export function ChangelogFeed({
                   id={id}
                   className={s.entry}
                   type="email"
+                  readOnly={mode === "busy"}
+                  autoFocus
                   required
                   autoComplete="email"
                   value={email}
@@ -88,7 +93,10 @@ export function ChangelogFeed({
               <button
                 type="button"
                 disabled={mode === "busy"}
-                onClick={() => set("idle")}
+                onClick={() => {
+                  set("idle");
+                  requestAnimationFrame(() => subscribe.current?.focus({ preventScroll: true }));
+                }}
               >
                 Cancel
               </button>
@@ -138,7 +146,7 @@ export function ChangelogFeed({
               const a = area.current!,
                 h = a.querySelectorAll("h3")[i];
               a.scrollTo({
-                top: h.offsetTop,
+                top: a.scrollTop + h.getBoundingClientRect().top - a.getBoundingClientRect().top,
                 behavior: reduce ? "instant" : "smooth",
               });
               h.focus({ preventScroll: true });

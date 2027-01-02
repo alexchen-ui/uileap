@@ -3,6 +3,10 @@
   text-align: left;
   min-width: 0;
 }
+.field > label,
+.field .note {
+  overflow-wrap: anywhere;
+}
 .field > label {
   display: block;
   margin: 0 0 6px;

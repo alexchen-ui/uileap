@@ -117,6 +117,7 @@ export function SignupForm({
           {key === "password" && (
             <button
               type="button"
+              disabled={!!busy}
               onClick={() => reveal(!revealed)}
               aria-label={revealed ? "Hide password" : "Show password"}
             >
@@ -210,7 +211,7 @@ export function SignupForm({
               </svg>
               <h2 className={s.heading}>Welcome, {data.name.split(" ")[0]}</h2>
               <p>
-                {onSubmit
+                {done === "Email" && onSubmit
                   ? "Account created."
                   : "Demo complete. No account was created."}{" "}
                 {data.email}
@@ -228,6 +229,8 @@ export function SignupForm({
                 onClick={() => {
                   back.current = true;
                   touch([]);
+                  say("");
+                  fail("");
                   set(blank);
                   reveal(false);
                   finish("");

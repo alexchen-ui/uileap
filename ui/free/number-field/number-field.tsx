@@ -11,6 +11,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type NumberFieldProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: number;
   defaultValue?: number;
@@ -27,6 +28,7 @@ export type NumberFieldProps = {
   description?: string;
 };
 export function NumberField({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -47,7 +49,7 @@ export function NumberField({
     [draft, edit] = useState<string | null>(null),
     [bump, kick] = useState(0),
     reduce = useReducedMotion(),
-    start = useRef<number | null>(null);
+    start = useRef<{ id: number; x: number } | null>(null);
   const lo = min ?? -Number.MAX_SAFE_INTEGER,
     hi = max ?? Number.MAX_SAFE_INTEGER,
     by = step ?? 1,
@@ -65,7 +67,7 @@ export function NumberField({
       <button
         type="button"
         className={s.flat}
-        aria-label={(d < 0 ? "Decrease " : "Increase ") + label}
+        aria-label={translate(d < 0 ? "Decrease {label}" : "Increase {label}").replace("{label}", () => label)}
         disabled={disabled}
         data-edge={d < 0 ? n <= lo : n >= hi}
         {...repeat(d)}
@@ -82,19 +84,19 @@ export function NumberField({
           touchAction: scrub ? "none" : "auto",
         }}
         onPointerDown={(e) => {
-          if (!scrub || disabled) return;
+          if (!scrub || disabled || !e.isPrimary || e.button !== 0 || start.current) return;
           e.currentTarget.setPointerCapture(e.pointerId);
-          start.current = e.clientX;
+          start.current = { id: e.pointerId, x: e.clientX };
         }}
         onPointerMove={(e) => {
-          if (start.current === null) return;
-          const dx = Math.trunc((e.clientX - start.current) / 6);
+          if (disabled || !scrub || start.current?.id !== e.pointerId) return;
+          const dx = Math.trunc((e.clientX - start.current.x) / 6);
           if (dx) {
-            start.current += dx * 6;
+            start.current.x += dx * 6;
             change(n + dx * by);
           }
         }}
-        onLostPointerCapture={() => (start.current = null)}
+        onLostPointerCapture={(e) => { if (start.current?.id === e.pointerId) start.current = null; }}
       >
         {label}
       </span>
@@ -132,11 +134,13 @@ export function NumberField({
                 edit(null);
               }}
               onKeyDown={(e) => {
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
                 const d = e.key === "ArrowUp" || e.key === "PageUp" ? 1 : -1;
                 if (
                   ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)
                 ) {
                   e.preventDefault();
+                  e.stopPropagation();
                   change(
                     n +
                       d *
@@ -147,16 +151,22 @@ export function NumberField({
                 }
                 if (e.key === "Escape") {
                   e.preventDefault();
+                  e.stopPropagation();
                   edit(null);
                 }
                 if (e.key === "Enter") {
                   e.preventDefault();
+                  e.stopPropagation();
                   e.currentTarget.blur();
                 }
-                if (draft === null && e.key === "Home" && min != null)
-                  change(min);
-                if (draft === null && e.key === "End" && max != null)
-                  change(max);
+                if (draft === null && !e.shiftKey) {
+                  const edge = e.key === "Home" ? min : e.key === "End" ? max : undefined;
+                  if (edge != null) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    change(edge);
+                  }
+                }
               }}
             />
           </Field>
@@ -165,11 +175,11 @@ export function NumberField({
       </motion.div>
       <small role="status">
         {draft !== null && (+draft > hi || +draft < lo)
-          ? "Outside the allowed range"
+          ? translate("Outside the allowed range")
           : n === hi
-            ? "Maximum reached"
+            ? translate("Maximum reached")
             : n === lo
-              ? "Minimum reached"
+              ? translate("Minimum reached")
               : description}
       </small>
     </div>

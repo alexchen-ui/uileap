@@ -173,7 +173,8 @@ export function Streamgraph({
   const shown = all.filter((v) => !hidden.includes(v.line.key)),
     idx = data.findIndex((d) => d.key === read?.date),
     visible = shown.map((v) => v.line.key);
-  const active = hover ?? (idx >= 0 ? read?.key : null),
+  const candidate = hover ?? (idx >= 0 ? read?.key : null);
+  const active = candidate && visible.includes(candidate) ? candidate : null,
     point = data[idx],
     transition = reduce ? instant : presets.smooth;
   const pos = (i: number) =>
@@ -263,10 +264,11 @@ export function Streamgraph({
         onFocus={() => inspect(data.length - 1, null)}
         onBlur={() => inspect(-1, null)}
         onPointerMove={(e) => {
-          if (e.pointerType === "mouse" || e.buttons)
+          if (e.isPrimary && e.buttons <= 1 && (e.pointerType === "mouse" || e.buttons))
             pick(e.clientX, e.clientY);
         }}
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
           e.currentTarget.focus({ preventScroll: true });
           if (e.pointerType !== "mouse")
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -278,6 +280,7 @@ export function Streamgraph({
         onPointerLeave={() => inspect(-1, null)}
         onPointerCancel={() => inspect(-1, null)}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
           const last = data.length - 1,
             base = idx < 0 ? last : idx,
             page = Math.max(1, Math.round(data.length / 6)),
@@ -292,10 +295,16 @@ export function Streamgraph({
           }[e.key];
           if (n !== undefined) {
             e.preventDefault();
+            e.stopPropagation();
             inspect(Math.max(0, n), read?.key ?? null);
-          } else if (e.key === "Escape") inspect(-1, null);
+          } else if (e.key === "Escape" && read) {
+            e.preventDefault();
+            e.stopPropagation();
+            inspect(-1, null);
+          }
           else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
             e.preventDefault();
+            e.stopPropagation();
             const up = e.key === "ArrowUp";
             inspect(
               base,

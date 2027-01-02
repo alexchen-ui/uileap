@@ -31,29 +31,38 @@ export function Stepper({
   errors,
   reachable,
 }: StepperProps) {
-  const [page, set] = useBound(value, defaultValue ?? 0, onChange),
+  const [requested, set] = useBound(value, defaultValue ?? 0, onChange),
+    last = Math.max(0, options.length - 1),
+    ceiling = Number.isFinite(reachable) ? Math.max(0, Math.min(last, Math.trunc(reachable!))) : last,
+    page = Number.isFinite(requested) ? Math.min(ceiling, Math.max(0, Math.trunc(requested))) : 0,
     nav = useNavigation(),
     reduce = useReducedMotion();
   return (
     <nav className={s.root} aria-label={label}>
       <div
         className={vertical ? s.stack : s.split}
-        onKeyDown={nav.move}
+        onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.metaKey || e.ctrlKey) return;
+          nav.move(e);
+          if (e.defaultPrevented) e.stopPropagation();
+        }}
         style={{ alignItems: vertical ? "stretch" : "start" }}
       >
         {options.map((x, i) => (
           <button
             type="button"
-            key={x}
+            key={i}
             className={s.flat}
             data-nav
-            disabled={disabled || i > (reachable ?? page + 1)}
+            disabled={disabled || i > (Number.isFinite(reachable) ? ceiling : page + 1)}
             onClick={() => set(i)}
             aria-current={page === i ? "step" : undefined}
             style={{
               position: "relative",
               flex: 1,
               flexDirection: vertical ? "row" : "column",
+              minWidth: 0,
+              overflowWrap: "anywhere",
               paddingInline: 3,
               justifyContent: "flex-start",
               background: "transparent",

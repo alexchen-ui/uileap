@@ -1,5 +1,5 @@
 "use client";
-import { useId, useState, useRef, useEffect } from "react";
+import { useId, useState, useRef, useLayoutEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { presets, durations, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
@@ -11,6 +11,7 @@ function cycle(
   count: number,
   go: (n: number) => void,
 ) {
+  if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   const n = (
     {
       Home: 0,
@@ -132,7 +133,7 @@ const groups: ComparisonSection[] = [
   },
 ];
 function unpack(v?: ComparisonValue) {
-  return typeof v === "object" ? v : { value: v, note: undefined };
+  return v != null && typeof v === "object" ? v : { value: v, note: undefined };
 }
 function Mark({
   data,
@@ -219,7 +220,8 @@ export function ComparisonTable({
     [selected, pick] = useState(""),
     [filtered, toggle] = useState(defaultDifferencesOnly),
     [done, finish] = useState(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    resize(root.current!.clientWidth < stackBelow);
     const obs = new ResizeObserver(([e]) =>
       resize(e.contentRect.width < stackBelow),
     );
@@ -243,7 +245,10 @@ export function ComparisonTable({
       rows: g.rows.filter(
         (r) =>
           !only ||
-          new Set(visible.map((x) => unpack(r.values[x.id]).value)).size > 1,
+          new Set(visible.map((x) => {
+            const { value, note } = unpack(r.values[x.id]);
+            return JSON.stringify([value, note || ""]);
+          })).size > 1,
       ),
     }))
     .filter((g) => g.rows.length);

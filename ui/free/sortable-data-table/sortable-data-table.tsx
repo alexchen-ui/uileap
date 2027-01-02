@@ -67,7 +67,14 @@ export function SortableDataTable<T>({
     <div
       className={s.root}
       onKeyDown={(e) => {
-        if (e.key === "Escape") choose([]);
+        if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+        if (e.key === "Escape" && selected.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          choose([]);
+          if ((e.target as HTMLElement).closest("footer")) all.current?.focus();
+          return;
+        }
         if (
           !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)
         )
@@ -76,11 +83,12 @@ export function SortableDataTable<T>({
             e.currentTarget.querySelectorAll<HTMLElement>(
               e.key === "ArrowLeft" || e.key === "ArrowRight"
                 ? "thead input,thead button"
-                : "input",
+                : "input[type=checkbox]:enabled",
             ),
           ),
           i = list.indexOf(e.target as HTMLElement);
         if (i >= 0) {
+          e.stopPropagation();
           e.preventDefault();
           list[
             i + (["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1)
@@ -166,7 +174,7 @@ export function SortableDataTable<T>({
                   onClick={(e) => {
                     if (
                       !(e.target as HTMLElement).closest(
-                        "a,input,button,label,select,textarea",
+                        "a,input,button,label,select,textarea,[contenteditable],[role=button],[role=link]",
                       )
                     )
                       flip();

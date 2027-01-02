@@ -12,7 +12,8 @@
     "tier": "free",
     "kind": "component",
     "keywords": [
-      "help hint"
+      "help hint",
+      "keyboard hint"
     ],
     "tags": [
       "Overlays",
@@ -86,7 +87,7 @@
       "path": "ui/free/tooltip/tooltip.module.css",
       "type": "registry:file",
       "target": "@components/uileap/free/tooltip/tooltip.module.css",
-      "content": ".note {\n  padding: 8px 12px;\n  max-width: min(300px, calc(100vw - 28px));\n  background: var(--ms-free-foreground);\n  color: var(--ms-free-surface);\n  box-shadow: var(--studio-depth);\n  border-radius: 14px;\n  z-index: 1900;\n  transform-origin: var(--radix-tooltip-content-transform-origin);\n  animation: hint var(--ms-duration-fast, 140ms) ease-out;\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n.note[data-state=\"closed\"] {\n  animation: hint var(--ms-duration-instant, 100ms) ease-in reverse;\n}\n@keyframes hint {\n  from {\n    opacity: 0;\n    transform: scale(0.92);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n"
+      "content": ".note {\n  box-sizing: border-box;\n  overflow-wrap: anywhere;\n  padding: 8px 12px;\n  max-width: min(300px, calc(100vw - 28px));\n  background: var(--ms-free-foreground);\n  color: var(--ms-free-surface);\n  box-shadow: var(--studio-depth);\n  border-radius: 14px;\n  z-index: 1900;\n  transform-origin: var(--radix-tooltip-content-transform-origin);\n  animation: hint var(--ms-duration-fast, 140ms) ease-out;\n  font: var(--ms-type-caption);\n  letter-spacing: var(--ms-type-caption-tracking);\n}\n.note[data-state=\"closed\"] {\n  animation: hide var(--ms-duration-instant, 100ms) ease-in;\n}\n@keyframes hide {\n  to { opacity: 0; transform: scale(0.94); }\n}\n@keyframes hint {\n  from {\n    opacity: 0;\n    transform: scale(0.92);\n  }\n  to {\n    opacity: 1;\n    transform: none;\n  }\n}\n"
     },
     {
       "path": "ui/LICENSE.txt",

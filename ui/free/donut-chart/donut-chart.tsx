@@ -139,7 +139,7 @@ function normalizeSegments(
   maxSegments: number,
   otherLabel: string,
 ): DonutChartDatum[] {
-  const positive = raw.filter((d) => d.value > 0);
+  const positive = raw.filter((d) => Number.isFinite(d.value) && d.value > 0);
   const total = positive.reduce((s, d) => s + d.value, 0);
   if (total <= 0) return [];
 
@@ -339,7 +339,7 @@ export const DonutChart = React.forwardRef<HTMLElement, DonutChartProps>(
       });
     }, [visibleSegments, visibleTotal, rOut]);
 
-    const focusKey = hoveredKey ?? activeKey;
+    const focusKey = visibleSegments.find((s) => s.key === (hoveredKey ?? activeKey))?.key ?? null;
     const activeReadoutId =
       visibleTotal <= 0
         ? "__empty__"
@@ -347,17 +347,8 @@ export const DonutChart = React.forwardRef<HTMLElement, DonutChartProps>(
           ? focusKey
           : "__total__";
 
-    React.useEffect(() => {
-      if (!activeKey) return;
-      const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setActive(null);
-      };
-      document.addEventListener("keydown", onKeyDown);
-      return () => document.removeEventListener("keydown", onKeyDown);
-    }, [activeKey, setActive]);
-
-    const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-      if (computedArcs.length === 0) return;
+    const segmentAt = (e: React.MouseEvent<SVGSVGElement>) => {
+      if (computedArcs.length === 0) return null;
       const rect = e.currentTarget.getBoundingClientRect();
       const px = ((e.clientX - rect.left) / rect.width) * size;
       const py = ((e.clientY - rect.top) / rect.height) * size;
@@ -365,8 +356,7 @@ export const DonutChart = React.forwardRef<HTMLElement, DonutChartProps>(
       const dy = py - cy;
       const dist = Math.hypot(dx, dy);
       if (dist < rIn - 6 || dist > rOut + 10) {
-        if (hoveredKey !== null) setHoveredKey(null);
-        return;
+        return null;
       }
       let angle = Math.atan2(dy, dx);
       if (angle < -Math.PI / 2) angle += Math.PI * 2;
@@ -387,19 +377,20 @@ export const DonutChart = React.forwardRef<HTMLElement, DonutChartProps>(
           match = arc;
         }
       }
-      if (match && match.key !== hoveredKey) {
-        setHoveredKey(match.key);
-      }
-    };
-
-    const handleSvgClick = () => {
-      if (!hoveredKey) return;
-      setActive(activeKey === hoveredKey ? null : hoveredKey);
+      return match.key;
     };
 
     return (
       <figure
         ref={ref}
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || (!activeKey && !hoveredKey) || e.defaultPrevented) return;
+          e.stopPropagation();
+          e.preventDefault();
+          setHoveredKey(null);
+          if (activeKey) setActive(null);
+        }}
         aria-label={label}
         className={[styles.root, className ?? ""].filter(Boolean).join(" ")}
       >
@@ -415,9 +406,14 @@ export const DonutChart = React.forwardRef<HTMLElement, DonutChartProps>(
               className={styles.svg}
               role="img"
               aria-label={`${label}: ${formatValue(visibleTotal)} ${unit}`.trim()}
-              onPointerMove={handleSvgPointerMove}
+              onPointerMove={(e) => setHoveredKey(segmentAt(e))}
               onPointerLeave={() => setHoveredKey(null)}
-              onClick={handleSvgClick}
+              onClick={(e) => {
+                const key = segmentAt(e);
+                if (!key) return;
+                e.currentTarget.closest("figure")?.focus({ preventScroll: true });
+                setActive(activeKey === key ? null : key);
+              }}
             >
               {visibleTotal <= 0 ? (
                 <circle

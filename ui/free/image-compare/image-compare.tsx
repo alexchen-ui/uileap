@@ -35,7 +35,7 @@ export function ImageCompare({
   beforeFilter,
 }: ImageCompareProps) {
   const [v, set] = useBound(value, defaultValue ?? 50, onChange),
-    pct = limit(v),
+    pct = Number.isFinite(v) ? limit(v) : 50,
     reduce = useReducedMotion(),
     [drag, hold] = useState(false),
     [failed, error] = useState(false);
@@ -148,9 +148,9 @@ export function ImageCompare({
           }}
           onDoubleClick={() => set(50)}
           onPointerDown={(e) => {
-            if (disabled) return;
+            if (disabled || !e.isPrimary || e.button !== 0) return;
             e.preventDefault();
-            e.currentTarget.focus();
+            e.currentTarget.focus({ preventScroll: true });
             e.currentTarget.setPointerCapture(e.pointerId);
             hold(true);
             move(e);
@@ -185,7 +185,7 @@ export function ImageCompare({
               Home: -100,
               End: 100,
             };
-            if (e.key in delta) {
+            if (!e.nativeEvent.isComposing && Object.hasOwn(delta, e.key)) {
               e.preventDefault();
               const next = limit(pct + delta[e.key]);
               if (next === pct && !reduce) kick((v) => v + 1);

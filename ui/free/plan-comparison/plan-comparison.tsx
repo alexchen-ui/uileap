@@ -22,6 +22,7 @@ export type PlanComparisonProps = {
   features?: string[][];
   onSelect?: (name: string, annual: boolean) => void;
 };
+const formatPrice = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 function Price({ value }: { value: number }) {
   const reduce = useReducedMotion(),
     node = useRef<HTMLSpanElement>(null),
@@ -30,14 +31,14 @@ function Price({ value }: { value: number }) {
     const el = node.current!;
     if (reduce) {
       last.current = value;
-      el.textContent = String(value);
+      el.textContent = formatPrice.format(value);
       return;
     }
     const player = animate(last.current, value, {
       ...presets.smooth,
       onUpdate: (v) => {
         last.current = v;
-        el.textContent = String(Math.round(v));
+        el.textContent = Number.isInteger(value) ? String(Math.round(v)) : formatPrice.format(v);
       },
     });
     return () => player.stop();
@@ -45,10 +46,10 @@ function Price({ value }: { value: number }) {
   return (
     <span aria-live="polite" aria-atomic="true">
       <span className={s.heading} aria-hidden>
-        $<span ref={node}>{Math.round(last.current)}</span>
+        $<span ref={node}>{formatPrice.format(last.current)}</span>
       </span>
       <span className={s.caption}>
-        <span className={s.hidden}>USD {value}</span> per seat / mo
+        <span className={s.hidden}>USD {formatPrice.format(value)}</span> per seat / mo
       </span>
     </span>
   );
@@ -81,7 +82,10 @@ export function PlanComparison({
               type="button"
               key={x}
               aria-pressed={annual === !!i}
-              onClick={() => set(!!i)}
+              onClick={() => {
+                if (annual !== !!i) pick(-1);
+                set(!!i);
+              }}
             >
               {x}
             </button>

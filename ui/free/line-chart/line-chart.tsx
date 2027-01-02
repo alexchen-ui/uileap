@@ -114,6 +114,7 @@ export function LineChart({
     x = (j: number) => (last ? (j * 500) / last : 250),
     y = (v: number) => 8 + ((hi - v) * 184) / span;
   function activate(j: number | null) {
+    if (at === j) return;
     set(j);
     onActiveChange?.(j);
   }
@@ -131,6 +132,7 @@ export function LineChart({
       ].join(", ")
     : "";
   function scrub(e: React.PointerEvent<HTMLDivElement>) {
+    if (!e.isPrimary || e.buttons > 1) return;
     const b = e.currentTarget.getBoundingClientRect();
     activate(
       Math.max(
@@ -181,6 +183,7 @@ export function LineChart({
             aria-valuetext={read}
             onPointerMove={scrub}
             onPointerDown={(e) => {
+              if (!e.isPrimary || e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);
               scrub(e);
             }}
@@ -192,6 +195,8 @@ export function LineChart({
             onFocus={() => activate(i)}
             onBlur={() => activate(null)}
             onKeyDown={(e) => {
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+              if (e.key === "Escape" && at === null) return;
               const dest: Record<string, number | null> = {
                 ArrowLeft: Math.max(0, i - 1),
                 ArrowRight: Math.min(last, i + 1),
@@ -201,6 +206,7 @@ export function LineChart({
               };
               if (Object.hasOwn(dest, e.key)) {
                 e.preventDefault();
+                e.stopPropagation();
                 activate(dest[e.key]);
               }
             }}

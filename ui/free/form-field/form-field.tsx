@@ -6,6 +6,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type FormFieldProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: string;
   defaultValue?: string;
@@ -21,11 +22,14 @@ export type FormFieldProps = {
   render?: (props: {
     id: string;
     disabled?: boolean;
+    required?: boolean;
+    maxLength?: number;
     "aria-describedby": string;
     "aria-invalid": boolean;
   }) => React.ReactNode;
 };
 export function FormField({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -45,6 +49,8 @@ export function FormField({
   const props = {
     id,
     disabled,
+    required,
+    maxLength,
     "aria-describedby": id + "-info",
     "aria-invalid": !!error,
   };
@@ -53,7 +59,7 @@ export function FormField({
       <Field
         id={id}
         label={
-          label + (required ? " · Required" : optional ? " · Optional" : "")
+          label + (required ? " · " + translate("Required") : optional ? " · " + translate("Optional") : "")
         }
         error={error}
         hint={success || hint}
@@ -65,8 +71,6 @@ export function FormField({
             {...props}
             className={s.field}
             value={v}
-            required={required}
-            maxLength={maxLength}
             onChange={(e) => set(e.target.value)}
           />
         )}

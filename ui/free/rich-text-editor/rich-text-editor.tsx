@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import { useId, useState, useRef, useEffect } from "react";
 import { motion } from "motion/react";
 import { presets, instant } from "../../motion";
@@ -101,6 +102,7 @@ export function RichTextEditor({ initialText, onChange }: RichTextEditorProps) {
     reduce = useReducedMotion(),
     id = useId(),
     link = useRef<HTMLInputElement>(null);
+  const toolsRef = useAnchoredPanel(panel, el, range);
   function sync(notify = true) {
     const node = el.current!,
       read = (md: boolean) =>
@@ -140,6 +142,18 @@ export function RichTextEditor({ initialText, onChange }: RichTextEditorProps) {
     document.addEventListener("selectionchange", track);
     return () => document.removeEventListener("selectionchange", track);
   }, []);
+  useEffect(() => {
+    if (!panel) return;
+    function outside(event: Event) {
+      if (!el.current?.parentElement?.contains(event.target as Node)) open("");
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [panel]);
   function run(cmd: string, value = "") {
     const sel = window.getSelection();
     el.current?.focus();
@@ -175,6 +189,7 @@ export function RichTextEditor({ initialText, onChange }: RichTextEditorProps) {
       </header>
       {panel && (
         <motion.div
+          ref={toolsRef}
           className={s.tools}
           key={panel}
           initial={reduce ? false : { opacity: 0, y: 5 }}
@@ -236,7 +251,7 @@ export function RichTextEditor({ initialText, onChange }: RichTextEditorProps) {
                 onClick={() => {
                   set("");
                   open("link");
-                  requestAnimationFrame(() => link.current?.focus());
+                  requestAnimationFrame(() => link.current?.focus({ preventScroll: true }));
                 }}
               >
                 Link
@@ -267,12 +282,18 @@ export function RichTextEditor({ initialText, onChange }: RichTextEditorProps) {
         }}
         onClick={(e) => e.preventDefault()}
         onKeyDown={(e) => {
-          if (e.key === "Escape") open("");
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+          if (panel && e.key === "Escape") {
+            e.stopPropagation();
+            e.preventDefault();
+            open("");
+          }
           if (
             e.key === "/" &&
             !window.getSelection()?.anchorNode?.textContent?.trim()
           ) {
             e.preventDefault();
+            e.stopPropagation();
             open("blocks");
           }
         }}

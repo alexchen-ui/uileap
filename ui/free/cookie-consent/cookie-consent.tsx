@@ -108,7 +108,7 @@ export function readCookieConsent(
     const x = JSON.parse(localStorage.getItem(storageKey) ?? "null");
     if (
       x?.version === version &&
-      typeof x.updatedAt === "string" &&
+      typeof x.updatedAt === "string" && Number.isFinite(Date.parse(x.updatedAt)) &&
       x.value &&
       typeof x.value === "object" &&
       !Array.isArray(x.value) &&
@@ -175,10 +175,9 @@ export function CookieConsent({
     );
   }
   useEffect(() => {
-    set(
-      (storageKey && readCookieConsent(storageKey, version)?.value) ||
-        defaultValue,
-    );
+    const next = (storageKey && readCookieConsent(storageKey, version)?.value) || defaultValue;
+    set(next);
+    if (open) change(normalize(value === undefined ? next : value));
     load(true);
   }, [storageKey, version]);
   useEffect(() => {
@@ -270,7 +269,8 @@ export function CookieConsent({
           borderRadius: small ? 22 : 18,
         }}
         onKeyDown={(e) => {
-          if (e.key === "Escape" && open) {
+          if (e.key === "Escape" && open && !e.defaultPrevented && !e.nativeEvent.isComposing) {
+            e.preventDefault();
             e.stopPropagation();
             panel(false);
           }

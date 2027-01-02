@@ -69,7 +69,7 @@ export function TreeTable({
   visit(rows, 1, "", true);
   const all = rows.flatMap(leaves),
     chosen = all.filter((r) => picked.includes(r.id)),
-    full = parents.every((id) => expanded.includes(id)),
+    full = parents.length > 0 && parents.every((id) => expanded.includes(id)),
     current = lines.find((l) => l.r.id === focus)?.r.id ?? lines[0]?.r.id;
   function choose(next: string[]) {
     set(next);
@@ -187,6 +187,7 @@ export function TreeTable({
               onClick={toggle}
               onKeyDown={(e) => {
                 if (e.target !== e.currentTarget) return;
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                 switch (e.key) {
                   case "ArrowLeft":
                     if (folder && shown) toggle();
@@ -220,6 +221,7 @@ export function TreeTable({
                     return;
                 }
                 e.preventDefault();
+                e.stopPropagation();
               }}
             >
               <div role="gridcell">{check(list, r.name)}</div>

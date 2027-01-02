@@ -228,9 +228,16 @@ export function CommentThread({
                 value={draft}
                 onChange={(e) => write(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape") compose();
-                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
-                    e.currentTarget.form?.requestSubmit();
+                  if (e.nativeEvent.isComposing || e.defaultPrevented) return;
+                  if (e.key === "Escape" && (edit || target)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    compose();
+                  }
+                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                    e.preventDefault();
+                    if (!e.repeat && draft.trim()) e.currentTarget.form?.requestSubmit();
+                  }
                 }}
               />
             </Field>

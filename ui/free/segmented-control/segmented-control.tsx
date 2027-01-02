@@ -49,18 +49,21 @@ export function SegmentedControl({
               key={x}
               disabled={disabled}
               role="radio"
+              style={{ whiteSpace: "normal", overflowWrap: "anywhere" }}
               aria-checked={x === v}
               tabIndex={x === v || (!names.includes(v) && !i) ? 0 : -1}
-              onPointerEnter={() => onIntent?.(x)}
+              onPointerEnter={() => !disabled && onIntent?.(x)}
               onFocus={() => onIntent?.(x)}
               onClick={() => set(x)}
               onKeyDown={(e) => {
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
                 const j = rollKey(
                   e,
                   i,
                   names.length,
                   getComputedStyle(e.currentTarget).direction === "rtl",
                 );
+                if (e.defaultPrevented) e.stopPropagation();
                 if (i !== j) {
                   (
                     e.currentTarget.parentElement!.children[j] as HTMLElement

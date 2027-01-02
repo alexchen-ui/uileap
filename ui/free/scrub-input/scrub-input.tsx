@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef, useId } from "react";
+import { useLayoutEffect, useState, useRef, useId } from "react";
 import { motion } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
@@ -23,6 +23,7 @@ function calculate(raw: string) {
 }
 
 export type ScrubInputProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: number;
   defaultValue?: number;
@@ -43,6 +44,7 @@ export type ScrubInputProps = {
   resetValue?: number;
 };
 export function ScrubInput({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -69,7 +71,7 @@ export function ScrubInput({
     [active, dragging] = useState(false),
     id = useId(),
     reduce = useReducedMotion(),
-    drag = useRef<{ x: number; base: number; latest: number } | null>(null);
+    drag = useRef<{ id: number; x: number; base: number; latest: number } | null>(null);
   const lo = min ?? -1e9,
     hi = max ?? 1e9,
     by = step ?? 1;
@@ -101,14 +103,20 @@ export function ScrubInput({
     dragging(false);
     edit(null);
   }
-  useEffect(() => {
+  // useBound compares against the current value. Keep the Escape handler
+  // in sync with each committed drag update, including controlled changes.
+  useLayoutEffect(() => {
     if (!active) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cancel();
+      if (e.key === "Escape" && !e.isComposing && drag.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        cancel();
+      }
     };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [active]);
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  });
   return (
     <div className={s.root}>
       <motion.div
@@ -145,15 +153,15 @@ export function ScrubInput({
             if (!disabled) modify(resetValue ?? defaultValue ?? 0, true);
           }}
           onPointerDown={(e) => {
-            if (disabled || e.button !== 0) return;
+            if (disabled || !e.isPrimary || e.button !== 0 || drag.current) return;
             showStep("");
             dragging(true);
-            drag.current = { x: e.clientX, base: n, latest: n };
+            drag.current = { id: e.pointerId, x: e.clientX, base: n, latest: n };
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {
             const d = drag.current;
-            if (d) {
+            if (d?.id === e.pointerId && !disabled) {
               showStep(e.altKey ? "×0.1" : e.shiftKey ? "×10" : "");
               const px = Math.max(1, pixelsPerStep ?? 2),
                 ticks = Math.trunc((e.clientX - d.x) / px);
@@ -163,9 +171,10 @@ export function ScrubInput({
               }
             }
           }}
-          onPointerCancel={cancel}
-          onLostPointerCapture={() => {
-            if (drag.current) onCommit?.(drag.current.latest);
+          onPointerCancel={(e) => { if (drag.current?.id === e.pointerId) cancel(); }}
+          onLostPointerCapture={(e) => {
+            if (drag.current?.id !== e.pointerId) return;
+            if (!disabled) onCommit?.(drag.current.latest);
             drag.current = null;
             tug(0);
             dragging(false);
@@ -186,13 +195,20 @@ export function ScrubInput({
               edit(null);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Escape") cancel();
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
+              if (e.key === "Escape" && (drag.current || draft !== null)) {
+                e.preventDefault();
+                e.stopPropagation();
+                cancel();
+              }
               if (e.key === "Enter") {
                 e.preventDefault();
+                e.stopPropagation();
                 e.currentTarget.blur();
               }
               if (["ArrowUp", "ArrowDown"].includes(e.key)) {
                 e.preventDefault();
+                e.stopPropagation();
                 edit(null);
                 modify(n + delta(e) * (e.key === "ArrowUp" ? 1 : -1), true);
               }
@@ -204,7 +220,7 @@ export function ScrubInput({
           <select
             className={s.flat}
             disabled={disabled}
-            aria-label={label + " unit"}
+            aria-label={translate("{label} unit").replace("{label}", () => label)}
             value={unit}
             onChange={(e) => onUnitChange?.(e.target.value)}
           >

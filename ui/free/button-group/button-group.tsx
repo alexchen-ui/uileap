@@ -55,6 +55,8 @@ export function ButtonGroup({
         onPointerLeave={() => set(undefined)}
         onBlur={() => set(undefined)}
         onKeyDown={(e) => {
+          if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          if (!e.currentTarget.contains(e.target as Node)) return;
           const direction =
             orientation === "horizontal"
               ? ["ArrowLeft", "ArrowRight"]
@@ -68,6 +70,7 @@ export function ButtonGroup({
           );
           if (!buttons.length) return;
           e.preventDefault();
+          e.stopPropagation();
           buttons[
             (buttons.indexOf(e.target as HTMLElement) +
               buttons.length +

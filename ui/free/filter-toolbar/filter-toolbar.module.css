@@ -176,7 +176,7 @@
 .popup {
   position: absolute;
   top: 100%;
-  right: 0;
+  left: 0;
   z-index: 10;
   width: min(11rem, 50vw);
   background: var(--ms-free-surface);

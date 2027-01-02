@@ -80,7 +80,10 @@ export function SiteHeader({
       ref={root}
       className={s.root}
       onKeyDown={(e) => {
-        if (e.key === "Escape") {
+        if (e.key === "Escape" && (sheet || panel >= 0) && !e.nativeEvent.isComposing) {
+          clearTimeout(timer.current);
+          e.preventDefault();
+          e.stopPropagation();
           if (panel >= 0) {
             parents()[panel]?.focus();
             open(-1);
@@ -119,7 +122,10 @@ export function SiteHeader({
           onPointerLeave={(e) => {
             if (e.pointerType === "mouse" && !sheet) {
               clearTimeout(timer.current);
-              timer.current = setTimeout(() => open(-1), 220);
+              const node = e.currentTarget;
+              timer.current = setTimeout(() => {
+                if (!node.contains(document.activeElement) || !document.activeElement?.matches(":focus-visible")) open(-1);
+              }, 220);
             }
           }}
         >
@@ -136,6 +142,8 @@ export function SiteHeader({
                   }
                 }}
                 onKeyDown={(e) => {
+                  if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+                  clearTimeout(timer.current);
                   const key = e.key;
                   if (key === "ArrowLeft" || key === "ArrowRight") {
                     e.preventDefault();
@@ -153,6 +161,7 @@ export function SiteHeader({
                     const holder = e.currentTarget;
                     open(i);
                     requestAnimationFrame(() => {
+                      if (!holder.contains(document.activeElement)) return;
                       const children = Array.from(holder.querySelectorAll("a")),
                         n = children.indexOf(
                           document.activeElement as HTMLAnchorElement,
@@ -160,7 +169,7 @@ export function SiteHeader({
                       children[
                         key === "Home"
                           ? 0
-                          : key === "End"
+                          : key === "End" || (key === "ArrowUp" && n < 0)
                             ? children.length - 1
                             : (n +
                                 (key === "ArrowDown" ? 1 : -1) +
@@ -257,7 +266,7 @@ export function SiteHeaderPreview() {
         variant={variant}
         onNavigate={(l) => {
           visit(l.label);
-          ref.current?.focus();
+          ref.current?.focus({ preventScroll: true });
         }}
       />
       <div className={s.page}>

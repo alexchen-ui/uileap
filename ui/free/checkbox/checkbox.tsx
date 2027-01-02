@@ -21,7 +21,7 @@ export function Checkbox({
         {...input}
         id={field}
         aria-describedby={
-          description ? uid + "-help" : input["aria-describedby"]
+          [input["aria-describedby"], description && uid + "-help"].filter(Boolean).join(" ") || undefined
         }
         className={styles.target + " " + className}
       >

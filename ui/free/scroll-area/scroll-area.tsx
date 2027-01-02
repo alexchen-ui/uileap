@@ -77,9 +77,11 @@ export function ScrollArea({
     const el = ref.current!;
     if (!horizontal || !wheelToHorizontal) return;
     function wheel(e: WheelEvent) {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.defaultPrevented || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const old = el.scrollLeft;
-      el.scrollLeft += e.deltaY;
+      const scale = e.deltaMode === 1 ? parseFloat(getComputedStyle(el).lineHeight) || 16
+        : e.deltaMode === 2 ? el.clientWidth : 1;
+      el.scrollLeft += e.deltaY * scale * (getComputedStyle(el).direction === "rtl" ? -1 : 1);
       if (el.scrollLeft !== old) e.preventDefault();
     }
     el.addEventListener("wheel", wheel, { passive: false });
@@ -87,7 +89,7 @@ export function ScrollArea({
   }, [horizontal, wheelToHorizontal]);
   const mask =
     "linear-gradient(to " +
-    (horizontal ? "right" : "bottom") +
+    (horizontal ? (bar.reverse ? "left" : "right") : "bottom") +
     "," +
     (edges[0] ? "black" : "transparent") +
     ",black 20px,black calc(100% - 20px)," +
@@ -140,7 +142,7 @@ export function ScrollArea({
             data-quiet={quiet}
             data-axis={horizontal ? "x" : "y"}
             onPointerDown={(e) => {
-              if (e.button !== 0) return;
+              if (e.button !== 0 || !e.isPrimary) return;
               const el = ref.current!,
                 r = e.currentTarget.getBoundingClientRect(),
                 point = horizontal ? e.clientX - r.left : e.clientY - r.top;

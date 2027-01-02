@@ -3,6 +3,12 @@
   justify-content: space-between;
   align-items: center;
 }
+.trigger > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.trigger > svg { flex: none; }
+.menu [role="option"] { overflow-wrap: anywhere; }
 .trigger span[data-up] {
   display: flex;
   align-items: center;
@@ -30,6 +36,10 @@
   background: var(--ms-free-surface);
   animation: swap var(--ms-duration-snappy, 160ms) ease-out;
   --offset: -4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .trigger span[data-up], .menu { animation: none; }
+  .trigger > svg { transition: none; }
 }
 @keyframes swap {
   from {

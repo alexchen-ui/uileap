@@ -3,7 +3,7 @@
   "name": "progress",
   "type": "registry:component",
   "title": "UILeap Progress",
-  "description": "A determinate React progress bar with a synchronized percentage and completion check.",
+  "description": "A React progress bar for unknown totals, measured progress and completion.",
   "categories": [
     "Progress"
   ],
@@ -12,7 +12,8 @@
     "tier": "free",
     "kind": "component",
     "keywords": [
-      "completion bar"
+      "completion bar",
+      "indeterminate progress"
     ],
     "tags": [
       "Progress",
@@ -21,10 +22,10 @@
     "docs": "https://uileap.dev/components/progress",
     "markdown": "https://uileap.dev/components/progress/markdown",
     "whenToUse": "Report completed work when the total is known.",
-    "whenNotToUse": "Use a spinner for an unknown total.",
+    "whenNotToUse": "Avoid showing a guessed percentage. Pass null until the total is known.",
     "keyboard": "Tab — The indicator itself is skipped.",
     "motion": "One spring updates the fill and counter. Reduced motion jumps to the target.",
-    "accessibility": "The progressbar reports the clamped percentage immediately.",
+    "accessibility": "The progressbar omits aria-valuenow until progress is measurable.",
     "performance": "Motion values update the visual counter without a React render per frame.",
     "responsive": "The bar uses the available width up to 380px.",
     "props": [
@@ -36,9 +37,9 @@
       },
       {
         "name": "value",
-        "type": "number",
+        "type": "number | null",
         "initial": "Required",
-        "description": "Units completed."
+        "description": "Units completed or null while the total is unknown."
       },
       {
         "name": "max",
@@ -63,13 +64,13 @@
       "path": "ui/free/progress/progress.tsx",
       "type": "registry:component",
       "target": "@components/uileap/free/progress/progress.tsx",
-      "content": "\"use client\";\nimport { motion, useSpring, useTransform } from \"motion/react\";\nimport { Check } from \"lucide-react\";\nimport { useEffect } from \"react\";\nimport { presets } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport css from \"./progress.module.css\";\nexport function Progress({\n  label,\n  value,\n  max = 100,\n  showValue = true,\n}: {\n  label: string;\n  value: number;\n  max?: number;\n  showValue?: boolean;\n}) {\n  const percent = Math.min(100, Math.max(0, max > 0 ? (100 * value) / max : 0));\n  const reduce = useReducedMotion(),\n    amount = useSpring(percent, presets.smooth);\n  useEffect(() => {\n    if (reduce) amount.jump(percent);\n    else amount.set(percent);\n  }, [amount, percent, reduce]);\n  const width = useTransform(amount, (n) => n + \"%\"),\n    text = useTransform(amount, (n) => Math.round(n) + \"%\");\n  return (\n    <div\n      className={\"ms-format \" + css.root}\n      role=\"progressbar\"\n      aria-label={label}\n      aria-valuenow={Math.round(percent)} aria-valuetext={Math.round(percent)+\"%\"}\n      aria-valuemin={0}\n      aria-valuemax={100}\n    >\n      <div className={css.caption}>\n        {label}\n        {showValue && (\n          <span>\n            {percent === 100 && <Check size={15} />}\n            <motion.span>{text}</motion.span>\n          </span>\n        )}\n      </div>\n      <div className={css.bar}>\n        <motion.div style={{ width }} />\n      </div>\n    </div>\n  );\n}\n"
+      "content": "\"use client\";\nimport { motion, useSpring, useTransform } from \"motion/react\";\nimport { Check } from \"lucide-react\";\nimport { useEffect } from \"react\";\nimport { presets } from \"../../motion\";\nimport { useReducedMotion } from \"../../use-reduced-motion\";\nimport \"../foundation.css\";\nimport css from \"./progress.module.css\";\nexport function Progress({\n  label,\n  value,\n  max = 100,\n  showValue = true,\n}: {\n  label: string;\n  value: number | null;\n  max?: number;\n  showValue?: boolean;\n}) {\n  const pending = value === null || !Number.isFinite(value) || !Number.isFinite(max) || max <= 0;\n  const clamp = (n: number) => Math.min(100, Math.max(0, n));\n  const percent = pending ? 0 : clamp((value / max) * 100);\n  const reduce = useReducedMotion(),\n    amount = useSpring(percent, presets.smooth);\n  useEffect(() => {\n    if (reduce) amount.jump(percent);\n    else amount.set(percent);\n  }, [amount, percent, reduce]);\n  const width = useTransform(amount, (n) => clamp(n) + \"%\"),\n    text = useTransform(amount, (n) => Math.round(clamp(n)) + \"%\");\n  return (\n    <div\n      className={\"ms-format \" + css.root}\n      role=\"progressbar\"\n      aria-label={label}\n      aria-valuenow={pending ? undefined : Math.round(percent)}\n      aria-valuetext={pending ? undefined : Math.round(percent) + \"%\"}\n      aria-valuemin={0}\n      aria-valuemax={100}\n    >\n      <div className={css.caption}>\n        {label}\n        {showValue && !pending && (\n          <span>\n            {percent === 100 && <Check size={15} />}\n            <motion.span>{text}</motion.span>\n          </span>\n        )}\n      </div>\n      <div className={css.bar}>\n        {pending ? <div className={css.pending} /> : <motion.div style={{ width }} />}\n      </div>\n    </div>\n  );\n}\n"
     },
     {
       "path": "ui/motion.ts",
       "type": "registry:lib",
       "target": "@components/uileap/motion.ts",
-      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  undoWindow: 5,\n  memoryPulse: 1.05,\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
+      "content": "// Time in seconds except for intent timers, which use window.setTimeout.\nfunction settle(ms: number) {\n  return { type: \"spring\" as const, visualDuration: ms / 1000, bounce: 0 };\n}\nfunction physical(stiffness: number, damping: number) {\n  return { type: \"spring\" as const, stiffness, damping };\n}\nexport const effortSpring = /* @__PURE__ */ physical(460, 34);\nexport const presets = {\n  snappy: settle(160),\n  smooth: settle(240),\n  morph: settle(240),\n  responsive: physical(520, 44),\n  gentle: physical(340, 34),\n};\nexport const springs = {\n  grow: { ...physical(220, 24), mass: 0.95 },\n  shrink: { ...physical(340, 36), mass: 0.95 },\n  marker: presets.morph,\n  composer: presets.smooth,\n  card: presets.gentle,\n  rating: presets.responsive,\n};\nexport const pressScale = 0.97;\nexport const instant = { duration: 0 };\nexport const durations = {\n  undoWindow: 5,\n  memoryPulse: 1.05,\n  swap: 0.2,\n  instant: 0.1,\n  spin: 0.8,\n  snappy: 0.16,\n  attachment: 1.1,\n  waveStep: 0.045,\n  exit: 0.14,\n  fast: 0.14,\n  standard: 0.18,\n  considered: 0.28,\n};\nexport const timing = {\n  control: 0.14,\n  exit: 0.14,\n  enter: 0.18,\n  fade: 0.1,\n  unfold: 0.38,\n  fold: 0.32,\n  stagger: 0.035,\n  sourceStagger: 0.02,\n  maxDelay: 0.16,\n  count: 0.6,\n  transaction: 0.04,\n};\nexport const travel = { panel: 28, exit: 24, blur: 4 };\nexport const blur = { soft: 4 };\nexport const intentMs = { enter: 60, leave: 180, link: 100 };\nexport const fade = { duration: timing.fade };\nexport const easeOut: [number, number, number, number] = [0.22, 1, 0.36, 1];\nexport const motionTokens = {\n  spring: presets,\n  duration: durations,\n  ease: { standard: easeOut },\n};\nexport function reveal(position: number, reduced: boolean | null, open = true) {\n  const end = { opacity: 1, y: 0, filter: \"none\" };\n  const start = {\n    opacity: 0,\n    y: reduced ? 0 : 12,\n    filter: reduced ? \"none\" : \"blur(4px)\",\n  };\n  const delay =\n    open && !reduced\n      ? Math.min(timing.maxDelay, 0.055 + timing.stagger * position)\n      : 0;\n  return {\n    initial: start,\n    animate: open ? end : start,\n    exit: { ...start, transition: fade },\n    transition: reduced\n      ? fade\n      : { duration: open ? timing.enter : timing.exit, delay, ease: easeOut },\n  };\n}\n\n\n// Card orientation settles before the slower traveling light.\nexport const foilMotion = {\n  tilt: { type: \"spring\" as const, stiffness: 160, damping: 22, mass: 0.7 },\n  light: { type: \"spring\" as const, stiffness: 120, damping: 22 },\n};"
     },
     {
       "path": "ui/use-reduced-motion.ts",
@@ -87,7 +88,7 @@
       "path": "ui/free/progress/progress.module.css",
       "type": "registry:file",
       "target": "@components/uileap/free/progress/progress.module.css",
-      "content": ".root {\n  width: min(380px, 100%);\n}\n.caption,\n.caption > span {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 5px;\n}\n.caption > span {\n  font-variant-numeric: tabular-nums;\n  color: var(--ms-free-text-secondary);\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n.bar {\n  margin-top: 8px;\n  border-radius: 8px;\n  height: 6px;\n  background: var(--ms-free-border);\n  overflow: hidden;\n}\n.bar > div {\n  background: var(--studio-fill);\n  height: 100%;\n  border-radius: inherit;\n}\n"
+      "content": ".pending {\n  width: 36%;\n  direction: ltr;\n  margin-left: 0;\n  margin-right: auto;\n  animation: sweep var(--ms-duration-shimmer, 1550ms) ease-in-out infinite alternate;\n}\n@keyframes sweep {\n  to { transform: translateX(177.7778%); }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pending { animation: none; margin: auto; }\n}\n.root {\n  overflow-wrap: anywhere;\n  width: min(380px, 100%);\n}\n.caption,\n.caption > span {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 5px;\n}\n.caption > span {\n  flex: none;\n  font-variant-numeric: tabular-nums;\n  color: var(--ms-free-text-secondary);\n  font: var(--ms-type-control);\n  letter-spacing: var(--ms-type-control-tracking);\n}\n.bar {\n  margin-top: 8px;\n  border-radius: 8px;\n  height: 6px;\n  background: var(--ms-free-border);\n  overflow: hidden;\n}\n.bar > div {\n  background: var(--studio-fill);\n  height: 100%;\n  border-radius: inherit;\n}\n"
     },
     {
       "path": "ui/LICENSE.txt",

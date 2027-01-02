@@ -14,6 +14,7 @@ function cycle(
   count: number,
   go: (n: number) => void,
 ) {
+  if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   const n = (
     {
       Home: 0,
@@ -99,9 +100,14 @@ function Offices({ list }: { list: Office[] }) {
           hourCycle: "h23",
           weekday: "short",
         } as const;
-        const parts = now
-          ? new Intl.DateTimeFormat("en-US", opts).formatToParts(now)
-          : [];
+        let parts: Intl.DateTimeFormatPart[] = [];
+        if (now && x.timeZone) {
+          try {
+            parts = new Intl.DateTimeFormat("en-US", opts).formatToParts(now);
+          } catch (error) {
+            if (!(error instanceof RangeError)) throw error;
+          }
+        }
         const get = (key: string) =>
           parts.find((p) => p.type === key)?.value ?? "";
         const open =
@@ -109,10 +115,10 @@ function Offices({ list }: { list: Office[] }) {
           Number(get("hour")) >= start &&
           Number(get("hour")) < end;
         return (
-          <article key={x.city}>
+          <article key={x.city + "-" + x.timeZone}>
             <h3 className={s.title}>{x.city}</h3>
             <p>
-              {now
+              {parts.length > 0
                 ? get("hour") +
                   ":" +
                   get("minute") +

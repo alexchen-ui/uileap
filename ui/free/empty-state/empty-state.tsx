@@ -35,7 +35,11 @@ export function EmptyState({
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver((entries) => {
       const h = entries[0]?.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight;
-      if (h > 0) setHeight(Math.ceil(h));
+      if (h > 0) {
+        const frame = el.parentElement;
+        const border = frame ? frame.offsetHeight - frame.clientHeight : 0;
+        setHeight(Math.ceil(h) + border);
+      }
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -58,6 +62,7 @@ export function EmptyState({
     <motion.section
       aria-label={label ?? title}
       className={[styles.root, className].filter(Boolean).join(" ")}
+      initial={false}
       animate={{ height }}
       transition={reduced ? { duration: 0 } : presets.smooth}
     >

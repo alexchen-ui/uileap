@@ -9,6 +9,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type PaginationProps = {
+  translate?: (s: string) => string;
   label: string;
   value: number;
   onChange: (page: number) => void;
@@ -16,6 +17,7 @@ export type PaginationProps = {
   windowSize?: number;
 };
 export function Pagination({
+  translate = (s) => s,
   label,
   value,
   onChange,
@@ -24,9 +26,9 @@ export function Pagination({
 }: PaginationProps) {
   const id = useId(),
     reduce = useReducedMotion(),
-    last = Math.max(0, Math.floor(pages)),
-    page = last ? limit(Math.floor(value), 1, last) : 0,
-    count = Math.min(last, Math.max(1, windowSize ?? 5)),
+    last = Number.isFinite(pages) ? Math.max(0, Math.floor(pages)) : 0,
+    page = last ? limit(Number.isFinite(value) ? Math.floor(value) : 1, 1, last) : 0,
+    count = Math.min(last, Math.max(1, Math.floor(windowSize !== undefined && Number.isFinite(windowSize) ? windowSize : 5))),
     start = limit(
       page - Math.floor(count / 2),
       1,
@@ -38,14 +40,14 @@ export function Pagination({
   return (
     <nav aria-label={label} className={s.root}>
       <output>
-        Page {page} of {last}
+        {translate("Page {page} of {last}").replace("{page}", String(page)).replace("{last}", String(last))}
       </output>
       <div className={s.split} style={{ gap: 2 }}>
         <button
           className={s.flat}
           type="button"
           disabled={page <= 1}
-          aria-label="Previous page"
+          aria-label={translate("Previous page")}
           onClick={() => onChange(page - 1)}
         >
           <ChevronLeft size={15} />
@@ -65,6 +67,7 @@ export function Pagination({
               boxShadow: "none",
               paddingInline: 2,
             }}
+            aria-label={String(n)}
             aria-current={page === n ? "page" : undefined}
             onClick={() => onChange(n)}
           >
@@ -82,7 +85,7 @@ export function Pagination({
           type="button"
           className={s.flat}
           disabled={page >= last}
-          aria-label="Next page"
+          aria-label={translate("Next page")}
           onClick={() => onChange(page + 1)}
         >
           <ChevronRight size={15} />

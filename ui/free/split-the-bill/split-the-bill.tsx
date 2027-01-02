@@ -32,14 +32,19 @@ export function SplitTheBill(props: SplitTheBillProps) {
     [tip, choose] = useState(15),
     [count, split] = useState(3),
     reduced = useReducedMotion();
-  const valid = /^\d{1,5}(\.\d{0,2})?$/.test(bill) && Number(bill) > 0;
-  const cents = valid ? Math.round(Number(bill) * 100) : 0,
+  const amount = bill.trim().replace(/[０-９]/g, digit =>
+    String(digit.charCodeAt(0) - 0xff10)
+  ).replace(/[．，,]/, ".");
+  const valid = /^\d{1,5}(\.\d{0,2})?$/.test(amount) && Number(amount) > 0;
+  const cents = valid ? Math.round(Number(amount) * 100) : 0,
     total = cents + Math.round((cents * tip) / 100),
     base = Math.floor(total / count),
     extra = total % count;
   const report=useRef(props.onSplit);
   useEffect(()=>{report.current=props.onSplit},[props.onSplit]);
-  useEffect(()=>{report.current?.(total,count)},[total,count]);
+  useEffect(() => {
+    report.current?.(total, count);
+  }, [total, count]);
   return (
     <MotionConfig reducedMotion="user"><LayoutGroup id={id}><div className="ul-split-the-bill">
     <section className="ul-split-the-bill-box ul-split-the-bill-bill" aria-label="Bill splitter">
@@ -58,7 +63,7 @@ export function SplitTheBill(props: SplitTheBillProps) {
           value={base / 100}
           animateOnView={false}
         />
-        <small role="status">
+        <small id={id + "-result"} role="status">
           {!valid
             ? "Enter a positive bill up to $99,999.99"
             : extra
@@ -80,6 +85,7 @@ export function SplitTheBill(props: SplitTheBillProps) {
           <Field inline id={id} label="Bill amount"><input id={id}
             aria-label="Bill amount"
             aria-invalid={!valid}
+            aria-describedby={id + "-result"}
             inputMode="decimal"
             value={bill}
             onFocus={(e) => e.target.select()}

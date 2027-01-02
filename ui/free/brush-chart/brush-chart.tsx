@@ -178,7 +178,7 @@ export function BrushChart({
   range: controlledRange,
   defaultRange,
   onRangeChange,
-  minSpan = DEFAULT_MIN_SPAN,
+  minSpan: requestedSpan = DEFAULT_MIN_SPAN,
   height = 240,
   overviewHeight = 52,
   showTrendBand = true,
@@ -197,7 +197,8 @@ export function BrushChart({
         ms: toMs(d.date),
         date: d.date instanceof Date ? d.date : new Date(d.date),
         value: d.value,
-      })),
+      })).filter((point) => Number.isFinite(point.ms) && Number.isFinite(point.value))
+        .sort((a, b) => a.ms - b.ms),
     [data],
   );
 
@@ -216,8 +217,10 @@ export function BrushChart({
   const domainEnd = normalized[normalized.length - 1]?.ms ?? 0;
   const domainSpan = Math.max(1, domainEnd - domainStart);
 
+  const minSpan = Math.min(domainSpan, Number.isFinite(requestedSpan) ? Math.max(1, requestedSpan) : DEFAULT_MIN_SPAN);
   const clampRange = useCallback(
     (r: [number, number]): [number, number] => {
+      if (!r.every(Number.isFinite)) return [domainStart, domainEnd];
       const effectiveMin = Math.min(minSpan, domainSpan);
       let [s, e] = r[0] <= r[1] ? r : [r[1], r[0]];
       if (e - s < effectiveMin) {
@@ -238,13 +241,9 @@ export function BrushChart({
     [domainStart, domainEnd, domainSpan, minSpan],
   );
 
-  const [uncontrolledRange, setUncontrolledRange] = useState<[number, number]>(
-    () => clampRange(defaultRange ?? [domainStart, domainEnd]),
-  );
-
-  const activeRange = controlledRange
-    ? clampRange(controlledRange)
-    : clampRange(uncontrolledRange);
+  // Before the first edit, let late data define the initial domain.
+  const [uncontrolledRange, setUncontrolledRange] = useState(defaultRange);
+  const activeRange = clampRange(controlledRange ?? uncontrolledRange ?? [domainStart, domainEnd]);
 
   const commitRange = useCallback(
     (next: [number, number]) => {
@@ -267,13 +266,14 @@ export function BrushChart({
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [domainStart, domainEnd]);
 
   // Hover / keyboard scrub state on main plot
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
 
   // Dragging state on overview strip
   const dragRef = useRef<{
+    pointerId: number;
     mode: "move" | "left" | "right" | "create";
     startX: number;
     anchorMs: number;
@@ -323,7 +323,7 @@ export function BrushChart({
     });
   }, [isDense, visiblePoints]);
 
-  if (normalized.length < 2) {
+  if (normalized.length < 2 || domainStart === domainEnd) {
     return (
       <figure
         className={[styles.root, className ?? ""].filter(Boolean).join(" ")}
@@ -431,20 +431,24 @@ export function BrushChart({
   };
 
   const handlePlotKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const len = visiblePoints.length;
     if (!len) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
+      e.stopPropagation();
       setHoverIndex((prev) =>
         prev === null ? 0 : Math.min(len - 1, prev + 1),
       );
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
+      e.stopPropagation();
       setHoverIndex((prev) =>
         prev === null ? len - 1 : Math.max(0, prev - 1),
       );
     } else if (e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       setHoverIndex(null);
     }
   };
@@ -464,9 +468,11 @@ export function BrushChart({
     mode: "move" | "left" | "right" | "create",
     e: ReactPointerEvent,
   ) => {
+    if (!e.isPrimary || e.button !== 0 || dragRef.current) return;
     e.stopPropagation();
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     dragRef.current = {
+      pointerId: e.pointerId,
       mode,
       startX: e.clientX,
       anchorMs: msFromClientX(e.clientX),
@@ -476,7 +482,7 @@ export function BrushChart({
 
   const handleOverviewPointerMove = (e: ReactPointerEvent) => {
     const d = dragRef.current;
-    if (!d) return;
+    if (!d || d.pointerId !== e.pointerId) return;
     const dx = e.clientX - d.startX;
     const dMs = (dx / ovW) * domainSpan;
     const [oS, oE] = d.origRange;
@@ -506,12 +512,14 @@ export function BrushChart({
     }
   };
 
-  const endDrag = () => {
+  const endDrag = (e: ReactPointerEvent) => {
+    if (dragRef.current?.pointerId !== e.pointerId) return;
     dragRef.current = null;
   };
 
   // Keyboard handlers for window & handles
   const handleWindowKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const span = activeRange[1] - activeRange[0];
     const step =
       e.shiftKey || e.key === "PageUp" || e.key === "PageDown"
@@ -520,30 +528,37 @@ export function BrushChart({
 
     if (e.key === "ArrowRight" || e.key === "PageUp") {
       e.preventDefault();
+      e.stopPropagation();
       const shift = Math.min(step, domainEnd - activeRange[1]);
       commitRange([activeRange[0] + shift, activeRange[1] + shift]);
     } else if (e.key === "ArrowLeft" || e.key === "PageDown") {
       e.preventDefault();
+      e.stopPropagation();
       const shift = Math.min(step, activeRange[0] - domainStart);
       commitRange([activeRange[0] - shift, activeRange[1] - shift]);
     } else if (e.key === "+" || e.key === "=") {
       e.preventDefault();
+      e.stopPropagation();
       const nextSpan = Math.max(minSpan, span * 0.75);
       const mid = (activeRange[0] + activeRange[1]) / 2;
       commitRange([mid - nextSpan / 2, mid + nextSpan / 2]);
     } else if (e.key === "-" || e.key === "_") {
       e.preventDefault();
+      e.stopPropagation();
       const nextSpan = Math.min(domainSpan, span * 1.33);
       const mid = (activeRange[0] + activeRange[1]) / 2;
       commitRange([mid - nextSpan / 2, mid + nextSpan / 2]);
     } else if (e.key === "Home") {
       e.preventDefault();
+      e.stopPropagation();
       commitRange([domainStart, domainStart + span]);
     } else if (e.key === "End") {
       e.preventDefault();
+      e.stopPropagation();
       commitRange([domainEnd - span, domainEnd]);
     } else if (e.key === "Escape" || e.key === "0") {
       e.preventDefault();
+      e.stopPropagation();
       commitRange([domainStart, domainEnd]);
     }
   };
@@ -552,9 +567,11 @@ export function BrushChart({
     edge: "left" | "right",
     e: KeyboardEvent<HTMLDivElement>,
   ) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const step = (e.shiftKey ? 10 : 1) * DAY_MS;
     if (e.key === "ArrowLeft") {
       e.preventDefault();
+      e.stopPropagation();
       if (edge === "left")
         commitRange([
           Math.max(domainStart, activeRange[0] - step),
@@ -567,6 +584,7 @@ export function BrushChart({
         ]);
     } else if (e.key === "ArrowRight") {
       e.preventDefault();
+      e.stopPropagation();
       if (edge === "left")
         commitRange([
           Math.min(activeRange[1] - minSpan, activeRange[0] + step),
@@ -579,15 +597,18 @@ export function BrushChart({
         ]);
     } else if (e.key === "Home") {
       e.preventDefault();
+      e.stopPropagation();
       if (edge === "left") commitRange([domainStart, activeRange[1]]);
       else commitRange([activeRange[0], activeRange[0] + minSpan]);
     } else if (e.key === "End") {
       e.preventDefault();
+      e.stopPropagation();
       if (edge === "left")
         commitRange([activeRange[1] - minSpan, activeRange[1]]);
       else commitRange([activeRange[0], domainEnd]);
     } else if (e.key === "Escape" || e.key === "0") {
       e.preventDefault();
+      e.stopPropagation();
       commitRange([domainStart, domainEnd]);
     }
   };
@@ -782,6 +803,8 @@ export function BrushChart({
         onPointerDown={(e) => startDrag("create", e)}
         onPointerMove={handleOverviewPointerMove}
         onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onDoubleClick={() => commitRange([domainStart, domainEnd])}
       >
         <svg

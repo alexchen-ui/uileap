@@ -157,27 +157,26 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card(
     [details, isControlled, onOpenChange],
   );
 
-  const handleClose = React.useCallback(() => {
-    setOpen(false);
-    requestAnimationFrame(() => {
-      triggerRef.current?.focus();
-    });
-  }, [setOpen]);
+  const handleClose = () => setOpen(false);
+  const closeRef = React.useRef(handleClose);
+  closeRef.current = handleClose;
 
   React.useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !mounted) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const focusFrame = requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
+      closeButtonRef.current?.focus({ preventScroll: true });
     });
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing ||
+          !dialogRef.current?.contains(document.activeElement)) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        handleClose();
+        closeRef.current();
         return;
       }
 
@@ -204,8 +203,9 @@ export const Card = React.forwardRef<HTMLElement, CardProps>(function Card(
       cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", handleKeyDown);
+      triggerRef.current?.focus({ preventScroll: true });
     };
-  }, [isOpen, handleClose]);
+  }, [isOpen, mounted]);
 
   const titleId = `${instanceId}-title`;
   const descriptionId = `${instanceId}-description`;

@@ -35,7 +35,7 @@ export function OtpInput({
   alphanumeric,
 }: OtpInputProps) {
   const [v, set] = useBound(value, defaultValue ?? "", onChange),
-    size = limit(Math.floor(length), 1, 12),
+    size = Number.isFinite(length) ? limit(Math.floor(length), 1, 12) : 6,
     id = useId(),
     els = useRef<Array<HTMLInputElement | null>>([]),
     reduce = useReducedMotion(),
@@ -43,21 +43,21 @@ export function OtpInput({
     gap = " ";
   useEffect(() => {
     if (v.length !== size || v.includes(gap)) done.current = "";
-  }, [v]);
+  }, [v, size]);
   function focus(i: number) {
     const el = els.current[limit(i, 0, size - 1)];
     el?.focus();
     el?.select();
   }
   function write(i: number, raw: string) {
-    const text = raw
-      .replace(alphanumeric ? /[^a-z0-9]/gi : /[^0-9]/g, "")
-      .slice(0, size - i);
+    const normalized = raw.normalize("NFKC").replace(alphanumeric ? /[^a-z0-9]/gi : /[^0-9]/g, "");
+    if (normalized.length >= size) i = 0;
+    const text = normalized.slice(0, size - i);
     if (raw && !text) return;
     const next = (
       v.padEnd(size, gap).slice(0, i) +
       (text || gap) +
-      v.slice(i + Math.max(1, text.length))
+      v.slice(i + Math.max(1, text.length), size)
     ).trimEnd();
     if (next !== v) {
       set(next);
@@ -109,10 +109,12 @@ export function OtpInput({
                 onClick={(e) => e.currentTarget.select()}
                 onPaste={(e) => {
                   e.preventDefault();
-                  write(i, e.clipboardData.getData("text"));
+                  const pasted = e.clipboardData.getData("text");
+                  if (pasted) write(i, pasted);
                 }}
                 onChange={(e) => write(i, e.target.value)}
                 onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
                   if (e.key === "Delete" || e.key === "Backspace") {
                     e.preventDefault();
                     write(

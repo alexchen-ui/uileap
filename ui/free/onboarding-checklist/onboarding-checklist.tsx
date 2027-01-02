@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { presets, instant } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
@@ -42,8 +42,21 @@ export function OnboardingChecklist({
     reduce = useReducedMotion(),
     nav = useNavigation(),
     n = options.filter((x) => v.includes(x)).length;
+  const boxes = useRef(new Map<string, HTMLInputElement>());
+  const restore = useRef<string | undefined>(undefined);
+  const completed = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const id = restore.current;
+    restore.current = undefined;
+    if (id !== undefined && document.activeElement === document.body)
+      (boxes.current.get(id) ?? completed.current)?.focus({ preventScroll: true });
+  }, [moved]);
   useEffect(() => {
-    const timer = setTimeout(() => move(v), reduce ? 0 : 720);
+    const timer = setTimeout(() => {
+      const focused = document.activeElement;
+      restore.current = [...boxes.current].find(([, el]) => el === focused)?.[0];
+      move(v);
+    }, reduce ? 0 : 720);
     return () => clearTimeout(timer);
   }, [JSON.stringify(v), reduce]);
   function visibility(x: boolean) {
@@ -64,6 +77,10 @@ export function OnboardingChecklist({
         <div className={s.row}>
           <input
             type="checkbox"
+            ref={(el) => {
+              if (el) boxes.current.set(x, el);
+              else boxes.current.delete(x);
+            }}
             aria-label={"Complete " + x}
             checked={checked}
             disabled={disabled}
@@ -131,7 +148,11 @@ export function OnboardingChecklist({
           Show checklist
         </button>
       ) : (
-        <div className={s.card} onKeyDown={nav.move}>
+        <div className={s.card} onKeyDown={(e) => {
+          if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.metaKey || e.ctrlKey) return;
+          nav.move(e);
+          if (e.defaultPrevented) e.stopPropagation();
+        }}>
           <div className={s.split}>
             <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
               <circle
@@ -155,7 +176,7 @@ export function OnboardingChecklist({
               />
             </svg>
             <strong>
-              {n === options.length ? (doneTitle ?? "All done") : label}
+              {n > 0 && n === options.length ? (doneTitle ?? "All done") : label}
             </strong>
             <output>
               {n} of {options.length}
@@ -172,6 +193,7 @@ export function OnboardingChecklist({
           <button
             type="button"
             className={s.item}
+            ref={completed}
             aria-expanded={group}
             onClick={() => fold(!group)}
           >

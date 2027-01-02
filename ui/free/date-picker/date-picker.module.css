@@ -1,3 +1,8 @@
+.root,
+.root * {
+  box-sizing: border-box;
+}
+
 .root {
   --dp-surface: var(--ms-free-surface, oklch(1 0 0));
   --dp-muted-bg: oklab(0.955 0 0);

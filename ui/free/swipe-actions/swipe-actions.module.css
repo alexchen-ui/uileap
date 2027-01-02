@@ -171,13 +171,14 @@
 }
 .surface {
   position: absolute;
+  z-index: 3;
   right: 12px;
   top: 60%;
   padding: 5px;
   width: 155px;
   transform-origin: top right;
 }
-.row:last-child .surface {
+.row:last-child:not(:first-child) .surface {
   top: auto;
   bottom: 60%;
 }

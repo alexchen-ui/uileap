@@ -25,6 +25,10 @@ export function TextShimmer({
   const [visible, view] = useState(false);
   useEffect(() => {
     const el = ref.current!;
+    if (!active || reduced || typeof IntersectionObserver === "undefined") {
+      view(false);
+      return;
+    }
     let near = false;
     const sync = () => view(near && !document.hidden);
     const observer = new IntersectionObserver(
@@ -40,7 +44,7 @@ export function TextShimmer({
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
+  }, [active, reduced, Tag]);
   return (
     <Tag className={className} id={id} aria-busy={active}>
       <motion.span
@@ -66,7 +70,7 @@ export function TextShimmer({
               filter: reduced ? "none" : "blur(0px)",
             }}
             exit={{ opacity: 0, y: reduced ? 0 : -5 }}
-            transition={{ duration: durations.fast }}
+            transition={reduced ? instant : { duration: durations.fast }}
           >
             {children}
             <span

@@ -180,7 +180,7 @@ export function JsonViewer({
     q = query ?? filter,
     term = q.trim().toLowerCase(),
     [pages, page] = useState<Record<string, number>>({}),
-    limit = Math.max(1, Math.floor(pageSize));
+    limit = Number.isFinite(pageSize) ? Math.max(1, Math.floor(pageSize)) : 50;
   const [selected, choose] = useState(rootName),
     tree = useRef<HTMLDivElement>(null),
     [feedback, notify] = useState<{ key: string; ok: boolean } | null>(null),
@@ -247,10 +247,13 @@ export function JsonViewer({
     const el = tree.current?.children[rows.indexOf(n)] as
       HTMLElement | undefined;
     if (move) el?.focus({ preventScroll: true });
-    el?.scrollIntoView({
-      block: "nearest",
-      behavior: quick ? "instant" : "smooth",
-    });
+    const viewport = tree.current;
+    if (viewport && el) {
+      const row = el.getBoundingClientRect();
+      const box = viewport.getBoundingClientRect();
+      if (row.top < box.top) viewport.scrollTop += row.top - box.top;
+      else if (row.bottom > box.bottom) viewport.scrollTop += row.bottom - box.bottom;
+    }
   }
   function update(v: string[]) {
     if (!expanded) set(v);
@@ -281,6 +284,14 @@ export function JsonViewer({
       );
     }
   }
+  const pendingMatch = useRef<string | null>(null);
+  useEffect(() => {
+    const path = pendingMatch.current;
+    if (path === null) return;
+    pendingMatch.current = null;
+    const target = rows.find(row => row.path === path);
+    if (target) focus(target, false);
+  }, [rows]);
   function jump(step: number) {
     const target =
       matches[
@@ -292,6 +303,11 @@ export function JsonViewer({
       ];
     const n = rows.find((r) => r.path === target);
     if (n) focus(n, false);
+    else if (target !== undefined) {
+      // A user may have collapsed a matching branch since the last search.
+      pendingMatch.current = target;
+      hide({ term, paths: [] });
+    }
   }
   function input(v: string) {
     hide({ term: v.trim().toLowerCase(), paths: [] });
@@ -363,13 +379,20 @@ export function JsonViewer({
                 value={q}
                 onChange={(e) => input(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape") input("");
+                  if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                  if (e.key === "Escape" && q) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    input("");
+                  }
                   if (e.key === "Enter") {
                     e.preventDefault();
+                    e.stopPropagation();
                     jump(e.shiftKey ? -1 : 1);
                   }
                   if (e.key === "ArrowDown") {
                     e.preventDefault();
+                    e.stopPropagation();
                     focus(current);
                   }
                 }}
@@ -378,7 +401,7 @@ export function JsonViewer({
             {term && (
               <>
                 <span aria-live="polite" className={s.caption}>
-                  {match + 1}/{matches.length}
+                  {match < 0 ? String(matches.length) : (match + 1) + "/" + matches.length}
                 </span>
                 <button
                   type="button"
@@ -464,6 +487,8 @@ export function JsonViewer({
               }}
               onKeyDown={(e) => {
                 if (e.target !== e.currentTarget) return;
+                if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey) return;
+                if ((e.ctrlKey || e.metaKey || e.shiftKey) && e.key.toLowerCase() !== "c") return;
                 let dest = i;
                 switch (e.key) {
                   case "Home":
@@ -502,6 +527,7 @@ export function JsonViewer({
                     else return;
                 }
                 e.preventDefault();
+                e.stopPropagation();
                 if (dest !== i && rows[dest]) focus(rows[dest]);
               }}
             >

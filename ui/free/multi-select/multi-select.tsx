@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel, revealOption } from "../use-anchored-panel";
 import { useEffect, useState, useId } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { presets, instant } from "../../motion";
@@ -20,6 +21,9 @@ export type MultiSelectProps = {
   maxVisible?: number;
   placeholder?: string;
 };
+function focusFilter(input: HTMLInputElement | null) {
+  input?.focus({ preventScroll: true });
+}
 export function MultiSelect({
   label,
   value,
@@ -33,36 +37,47 @@ export function MultiSelect({
 }: MultiSelectProps) {
   const [v, set] = useBound(value, defaultValue ?? [], onChange),
     [q, filter] = useState(""),
-    [at, select] = useState(0),
+    [cursor, select] = useState(0),
     { root, trigger, open, set: show, close } = useOverlay(),
     id = useId(),
     reduce = useReducedMotion();
   const list = options.filter((x) => x.toLowerCase().includes(q.toLowerCase())),
     enabled = list.filter((x) => !disabledOptions?.includes(x)),
-    cap = maxVisible ?? 3;
+    at = Math.min(cursor, Math.max(0, enabled.length - 1)),
+    cap = Number.isFinite(maxVisible) ? Math.max(0, Math.trunc(maxVisible!)) : 3;
+  const panelRef = useAnchoredPanel(open, trigger);
   function pick(x: string) {
-    if (x && !disabledOptions?.includes(x))
+    if (!disabled && x && !disabledOptions?.includes(x))
       set(v.includes(x) ? v.filter((y) => y !== x) : [...v, x]);
   }
   useEffect(() => {
+    if (disabled && open) show(false);
     if (!open) {
       filter("");
       select(0);
-    } else
-      document
-        .getElementById(id + "-" + at)
-        ?.scrollIntoView({ block: "nearest" });
-  }, [open, at, id]);
+    } else revealOption(document.getElementById(id + "-" + at));
+  }, [open, at, id, disabled, show]);
   return (
     <div
-      className={s.root}
+      className={s.root} style={{ position: "relative" }}
       ref={root}
       onKeyDown={(e) => {
-        if (e.key === "Escape") close();
+        if (disabled || e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
+        if (e.key === "Escape" && open) {
+          e.preventDefault();
+          e.stopPropagation();
+          close();
+          return;
+        }
+        if (e.target !== trigger.current && !(e.target instanceof HTMLInputElement)) return;
         if (["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
           e.preventDefault();
+          e.stopPropagation();
           if (open) select(rollKey(e, at, enabled.length));
-          else show(true);
+          else {
+            select(e.key === "ArrowUp" || e.key === "End" ? Math.max(0, enabled.length - 1) : 0);
+            show(true);
+          }
         }
       }}
     >
@@ -118,6 +133,8 @@ export function MultiSelect({
       </div>
       {open && (
         <motion.div
+          ref={panelRef}
+          style={{ width: "100%" }}
           className={s.surface}
           initial={{ y: reduce ? 0 : -5, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -125,7 +142,7 @@ export function MultiSelect({
         >
           <Field inline label="Filter choices" id={id}>
             <input
-              autoFocus
+              ref={focusFilter}
               id={id}
               role="combobox"
               aria-expanded
@@ -139,7 +156,8 @@ export function MultiSelect({
                 select(0);
               }}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !e.defaultPrevented && !e.nativeEvent.isComposing) {
+                  e.stopPropagation();
                   e.preventDefault();
                   pick(enabled[at]);
                 }

@@ -258,22 +258,27 @@ export function AnimatedCounter({
       reveal: ready && !snapshot.ready,
     });
   }
-  const prevValueRef = React.useRef(value);
+  // Compare the same rounded readings the digit reels display.
+  const displayed = Math.sign(value) * Number(Math.abs(value).toLocaleString("en-US", {
+    useGrouping: false, maximumFractionDigits: decimals,
+  }));
+  const prevValueRef = React.useRef({ displayed, decimals });
   const [deltaBadge, setDeltaBadge] = React.useState<{
     id: number;
     amount: number;
   } | null>(null);
   React.useEffect(() => {
-    const diff = value - prevValueRef.current;
-    prevValueRef.current = value;
-    if (!showDelta || !ready || !diff) {
+    const previous = prevValueRef.current;
+    const diff = previous.decimals === decimals ? displayed - previous.displayed : 0;
+    prevValueRef.current = { displayed, decimals };
+    if (!showDelta || !ready || !diff || !Number.isFinite(diff)) {
       setDeltaBadge(null);
       return;
     }
     setDeltaBadge({ id: Date.now(), amount: diff });
     const timer = window.setTimeout(() => setDeltaBadge(null), 1700);
     return () => window.clearTimeout(timer);
-  }, [value, showDelta, ready]);
+  }, [displayed, decimals, showDelta, ready]);
   const { formatted, tokens, glyphs } = React.useMemo(
     () => tokenizeNumber(value, locale, decimals),
     [value, locale, decimals],

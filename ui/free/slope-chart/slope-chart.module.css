@@ -133,6 +133,7 @@
   grid-template-columns: minmax(0, 564px);
 }
 .stage {
+  border-radius: 12px;
   --l: 148px;
   --r: 96px;
   position: relative;

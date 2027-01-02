@@ -162,6 +162,12 @@ export function FaqSection({
               placeholder="Search questions"
               value={query}
               onChange={(e) => search(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || e.defaultPrevented || e.key !== "Escape" || !query) return;
+                e.preventDefault();
+                e.stopPropagation();
+                search("");
+              }}
             />
           </Field>
           <span role="status" className={s.caption}>
@@ -190,6 +196,7 @@ export function FaqSection({
         <div
           className={s.questions}
           onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
             const list = Array.from(
               e.currentTarget.querySelectorAll<HTMLButtonElement>(
                 "button[aria-expanded]",

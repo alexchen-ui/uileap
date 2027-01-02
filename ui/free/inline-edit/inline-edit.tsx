@@ -10,6 +10,7 @@ import "../foundation.css";
 import s from "../controls.module.css";
 
 export type InlineEditProps = {
+  translate?: (s: string) => string;
   label: string;
   value?: string;
   defaultValue?: string;
@@ -21,6 +22,7 @@ export type InlineEditProps = {
   placeholder?: string;
 };
 export function InlineEdit({
+  translate = (s) => s,
   label,
   value,
   defaultValue,
@@ -42,12 +44,12 @@ export function InlineEdit({
   function finish(focus = true) {
     edit(null);
     warn("");
-    if (focus) requestAnimationFrame(() => trigger.current?.focus());
+    if (focus) requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
   }
   async function save(focus = true) {
     if (draft === null || saving.current) return;
     const next = draft.trim();
-    const issue = validate?.(next) || (!next ? "Enter a value" : "");
+    const issue = validate?.(next) || (!next ? translate("Enter a value") : "");
     if (issue) {
       warn(issue);
       return;
@@ -63,7 +65,7 @@ export function InlineEdit({
       set(next);
       finish(focus);
     } catch (e) {
-      warn(e instanceof Error ? e.message : "Could not save. Try again.");
+      warn(e instanceof Error ? e.message : translate("Could not save. Try again."));
     } finally {
       wait(false);
       saving.current = false;
@@ -84,10 +86,15 @@ export function InlineEdit({
       warn("");
     },
     onKeyDown: (e: React.KeyboardEvent) => {
-      if (busy || e.nativeEvent.isComposing) return;
-      if (e.key === "Escape") finish();
+      if (busy || e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        finish();
+      }
       if (e.key === "Enter" && !(multiline && e.shiftKey)) {
         e.preventDefault();
+        e.stopPropagation();
         void save();
       }
     },
@@ -101,7 +108,7 @@ export function InlineEdit({
         if (
           draft !== null &&
           !e.currentTarget.contains(e.relatedTarget) &&
-          e.relatedTarget
+          !saving.current
         )
           void save(false);
       }}
@@ -116,7 +123,7 @@ export function InlineEdit({
             disabled={disabled}
             onClick={() => edit(v)}
           >
-            <Flip>{v || placeholder || "Add text"}</Flip>
+            <Flip>{v || placeholder || translate("Add text")}</Flip>
             <Pencil size={14} />
           </button>
         </>
@@ -127,7 +134,7 @@ export function InlineEdit({
           </Field>
           <div className={s.row}>
             <button type="button" disabled={busy} onClick={() => finish()}>
-              Cancel
+              {translate("Cancel")}
             </button>
             <button
               type="button"
@@ -135,7 +142,7 @@ export function InlineEdit({
               disabled={busy}
               onClick={() => save()}
             >
-              {busy ? "Saving…" : err ? "Retry" : "Save"}
+              {translate(busy ? "Saving…" : err ? "Retry" : "Save")}
             </button>
           </div>
         </>

@@ -80,7 +80,7 @@ export function PageHeader({
   }, [notice]);
   useEffect(() => {
     if (!menu) return;
-    popup.current?.querySelector("button")?.focus();
+    popup.current?.querySelector("button")?.focus({ preventScroll: true });
     function outside(e: PointerEvent) {
       if (
         !popup.current?.contains(e.target as Node) &&
@@ -133,7 +133,7 @@ export function PageHeader({
   }
   function close() {
     show(false);
-    trigger.current?.focus();
+    trigger.current?.focus({ preventScroll: true });
   }
   const options = [
     ...(small
@@ -167,7 +167,7 @@ export function PageHeader({
     activate: boolean,
   ) {
     const buttons = group?.querySelectorAll("button");
-    if (!buttons) return;
+    if (!buttons?.length || e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.metaKey || e.ctrlKey) return;
     const count = buttons.length;
     const n = (
       {
@@ -277,7 +277,12 @@ export function PageHeader({
                 aria-disabled={!!x.disabled}
                 tabIndex={-1}
                 onKeyDown={(e) => {
-                  if (e.key === "Escape") close();
+                  if (e.defaultPrevented || e.nativeEvent.isComposing) return;
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    close();
+                  }
                   else if (e.key === "Tab") show(false);
                   else navigate(e, popup.current, i, false);
                 }}

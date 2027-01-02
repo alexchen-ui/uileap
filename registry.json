@@ -17,7 +17,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "primary action"
+          "primary action",
+          "loading button"
         ],
         "tags": [
           "Buttons",
@@ -31,7 +32,7 @@
         "motion": "Pressing scales the button to 97%. The snappy spring settles in about 160 ms without bounce. Reduced motion keeps its size fixed.",
         "accessibility": "Loading sets aria-disabled and aria-busy while keeping keyboard focus. Repeated activation is blocked. Use disabled for native disabling and a live region for outcomes.",
         "performance": "The press effect changes scale without resizing neighboring controls. Short fades overlap during label changes. Keep their contents lightweight and avoid running a second save from the form and the click handler.",
-        "responsive": "Choose sm, md or lg for 32, 40 or 44 px at a 16 px root. Labels determine the width. Set style.minWidth to reserve space. Try the longest translated label before placing the button in a tight toolbar.",
+        "responsive": "Choose sm, md or lg for 32, 38 or 44 px by default, or 36, 44 or 50 px with comfortable density. Labels determine the width. Set style.minWidth to reserve space. Try the longest translated label before placing the button in a tight toolbar.",
         "props": [
           {
             "name": "variant",
@@ -151,7 +152,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "asynchronous submit"
+          "asynchronous submit",
+          "async save feedback"
         ],
         "tags": [
           "Buttons",
@@ -290,7 +292,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "draw signature"
+          "draw signature",
+          "handwritten signature"
         ],
         "tags": [
           "Editors",
@@ -534,7 +537,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "icon transition"
+          "icon transition",
+          "animated play pause"
         ],
         "tags": [
           "Buttons",
@@ -1379,7 +1383,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "grouped actions"
+          "grouped actions",
+          "horizontal action group"
         ],
         "tags": [
           "Buttons",
@@ -1517,7 +1522,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "toggle setting"
+          "toggle setting",
+          "instant preference"
         ],
         "tags": [
           "Toggles",
@@ -1605,7 +1611,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "boolean selection"
+          "boolean selection",
+          "mixed state selection"
         ],
         "tags": [
           "Toggles",
@@ -1699,7 +1706,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "tab navigation"
+          "tab navigation",
+          "controlled workspace tabs"
         ],
         "tags": [
           "Navigation",
@@ -1904,7 +1912,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "help hint"
+          "help hint",
+          "keyboard hint"
         ],
         "tags": [
           "Overlays",
@@ -2000,7 +2009,8 @@
         "keywords": [
           "modal window",
           "confirm a destructive action",
-          "delete confirmation"
+          "delete confirmation",
+          "modal focus trap"
         ],
         "tags": [
           "Overlays",
@@ -2130,7 +2140,7 @@
         "motion": "The menu enters from its trigger and highlights the focused row.",
         "accessibility": "Use distinct verb labels. Explain why important commands are unavailable.",
         "performance": "Keep the list short for fast keyboard navigation.",
-        "responsive": "The menu uses available viewport space. Test the longest command near the right edge.",
+        "responsive": "Long commands wrap within the viewport. The menu scrolls when there is not enough space above or below the trigger.",
         "props": [
           {
             "name": "label",
@@ -2250,7 +2260,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "text field"
+          "text field",
+          "validation hint"
         ],
         "tags": [
           "Text",
@@ -2359,7 +2370,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "multiline text"
+          "multiline text",
+          "multiline character count"
         ],
         "tags": [
           "Text",
@@ -2690,6 +2702,11 @@
           "target": "@components/uileap/free/combobox/combobox.tsx"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/free/field.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/field.tsx"
@@ -2740,7 +2757,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "exclusive options"
+          "exclusive options",
+          "exclusive choices"
         ],
         "tags": [
           "Toggles",
@@ -2866,7 +2884,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "numeric range"
+          "numeric range",
+          "budget range slider"
         ],
         "tags": [
           "Sliders",
@@ -2882,6 +2901,12 @@
         "performance": "Keep number formatting lightweight during a drag.",
         "responsive": "Use fewer tick labels when space is limited.",
         "props": [
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {label}."
+          },
           {
             "name": "label",
             "type": "string",
@@ -3004,7 +3029,7 @@
       "name": "progress",
       "type": "registry:component",
       "title": "UILeap Progress",
-      "description": "A determinate React progress bar with a synchronized percentage and completion check.",
+      "description": "A React progress bar for unknown totals, measured progress and completion.",
       "categories": [
         "Progress"
       ],
@@ -3013,7 +3038,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "completion bar"
+          "completion bar",
+          "indeterminate progress"
         ],
         "tags": [
           "Progress",
@@ -3022,10 +3048,10 @@
         "docs": "https://uileap.dev/components/progress",
         "markdown": "https://uileap.dev/components/progress/markdown",
         "whenToUse": "Report completed work when the total is known.",
-        "whenNotToUse": "Use a spinner for an unknown total.",
+        "whenNotToUse": "Avoid showing a guessed percentage. Pass null until the total is known.",
         "keyboard": "Tab — The indicator itself is skipped.",
         "motion": "One spring updates the fill and counter. Reduced motion jumps to the target.",
-        "accessibility": "The progressbar reports the clamped percentage immediately.",
+        "accessibility": "The progressbar omits aria-valuenow until progress is measurable.",
         "performance": "Motion values update the visual counter without a React render per frame.",
         "responsive": "The bar uses the available width up to 380px.",
         "props": [
@@ -3037,9 +3063,9 @@
           },
           {
             "name": "value",
-            "type": "number",
+            "type": "number | null",
             "initial": "Required",
-            "description": "Units completed."
+            "description": "Units completed or null while the total is unknown."
           },
           {
             "name": "max",
@@ -3106,7 +3132,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "temporary message"
+          "temporary message",
+          "swipe to dismiss"
         ],
         "tags": [
           "Notifications",
@@ -3206,7 +3233,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "floating content"
+          "floating content",
+          "anchored help panel"
         ],
         "tags": [
           "Overlays",
@@ -3288,7 +3316,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "mobile tray"
+          "mobile tray",
+          "expandable mobile panel"
         ],
         "tags": [
           "Overlays",
@@ -3412,7 +3441,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "replace action"
+          "replace action",
+          "follow toggle"
         ],
         "tags": [
           "Buttons",
@@ -3423,7 +3453,7 @@
         "whenToUse": "Keep a related action and its result in the same position.",
         "whenNotToUse": "Use a dialog for irreversible changes.",
         "keyboard": "Enter / Space — Activate the focused button. Tab — Move to the next control.",
-        "motion": "The button width follows a morph spring. Labels fade and slide as a unit. Reduced motion switches immediately.",
+        "motion": "The button resizes around its center over 200 ms without stretching the label. Labels fade and slide as a unit. Reduced motion switches immediately.",
         "accessibility": "Follow and mute expose pressed state. Copy reports success or failure in a live region.",
         "performance": "Only the current and exiting labels animate. Timers clear when the scene changes.",
         "responsive": "Mute reserves the wider label. Keep both labels short.",
@@ -3518,7 +3548,8 @@
         "kind": "component",
         "keywords": [
           "contribution calendar",
-          "daily activity"
+          "daily activity",
+          "daily contribution grid"
         ],
         "tags": [
           "Charts",
@@ -3694,7 +3725,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "inline notification"
+          "inline notification",
+          "dismissible sync warning"
         ],
         "tags": [
           "Notifications",
@@ -3819,7 +3851,8 @@
         "keywords": [
           "rolling number",
           "count up",
-          "odometer"
+          "odometer",
+          "formatted metric delta"
         ],
         "tags": [
           "Charts",
@@ -3953,7 +3986,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "site notice"
+          "site notice",
+          "campaign rotation"
         ],
         "tags": [
           "Notifications",
@@ -4123,7 +4157,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "palette picker"
+          "palette picker",
+          "hex swatches"
         ],
         "tags": [
           "Pickers",
@@ -4218,6 +4253,11 @@
           "target": "@components/uileap/free/color-picker/color-picker.tsx"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/free/field.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/field.tsx"
@@ -4268,7 +4308,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "date interval"
+          "date interval",
+          "booking date range"
         ],
         "tags": [
           "Pickers",
@@ -4422,7 +4463,7 @@
         ],
         "docs": "https://uileap.dev/components/chat-thread",
         "markdown": "https://uileap.dev/components/chat-thread/markdown",
-        "whenToUse": "Read and reply to a team conversation.",
+        "whenToUse": "Build a team chat with attachments, emoji reactions and a retry path for failed messages.",
         "whenNotToUse": "Keep the message transport in the application.",
         "keyboard": "Tab — Focus the next available control. Enter — Send the draft. Shift + Enter — Insert a line break.",
         "motion": "The chat thread uses the shared motion settings. Respect reduced motion when adding transitions.",
@@ -4615,7 +4656,8 @@
         "keywords": [
           "filter data",
           "search and filter",
-          "table controls"
+          "table controls",
+          "stacked filters"
         ],
         "tags": [
           "Tables",
@@ -4698,6 +4740,11 @@
           "target": "@components/uileap/free/filter-toolbar/filter-toolbar.tsx"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/free/field.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/field.tsx"
@@ -4748,7 +4795,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "drag and drop files"
+          "drag and drop files",
+          "retry upload"
         ],
         "tags": [
           "Editors",
@@ -4900,7 +4948,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "zoom timeline"
+          "zoom timeline",
+          "time range brush handles"
         ],
         "tags": [
           "Charts",
@@ -5057,7 +5106,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "expandable actions"
+          "expandable actions",
+          "expanding icon toolbar"
         ],
         "tags": [
           "Buttons",
@@ -5065,11 +5115,11 @@
         ],
         "docs": "https://uileap.dev/components/expanding-button-group",
         "markdown": "https://uileap.dev/components/expanding-button-group/markdown",
-        "whenToUse": "Reveal a compact action label on demand.",
+        "whenToUse": "Fit related commands in a narrow action row while showing the active label.",
         "whenNotToUse": "Keep destructive actions explicit.",
-        "keyboard": "Tab — Focus the next available control.",
+        "keyboard": "Tab — Enter at the current enabled action. Left / Right — Move between enabled actions. Home / End — Focus the first or last enabled action. Enter / Space — Run the focused action.",
         "motion": "The expanding button group uses the shared motion settings. Respect reduced motion when adding transitions.",
-        "accessibility": "Give each icon an accessible name. Check the expanding button group with a screen reader.",
+        "accessibility": "Label every icon. Set defaultExpanded to null to start collapsed while keeping the first enabled action reachable by Tab. Check the expanding button group with a screen reader.",
         "performance": "Give each command a stable identifier.",
         "responsive": "Leave room for the active action label next to the icons.",
         "props": [
@@ -5174,7 +5224,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "profile image"
+          "profile image",
+          "unicode initials"
         ],
         "tags": [
           "Identity",
@@ -5284,7 +5335,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "team avatars"
+          "team avatars",
+          "overflow member list"
         ],
         "tags": [
           "Identity",
@@ -5358,6 +5410,11 @@
           "target": "@components/uileap/use-reduced-motion.ts"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/free/avatar/avatar.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/avatar/avatar.tsx"
@@ -5398,7 +5455,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "status label"
+          "status label",
+          "removable status label"
         ],
         "tags": [
           "Identity",
@@ -5535,7 +5593,8 @@
           "category comparison",
           "top pages",
           "page popularity",
-          "category ranking"
+          "category ranking",
+          "weekly signups"
         ],
         "tags": [
           "Charts",
@@ -5687,7 +5746,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "monthly yearly"
+          "monthly yearly",
+          "monthly annual pricing"
         ],
         "tags": [
           "Toggles",
@@ -5803,7 +5863,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "navigation trail"
+          "navigation trail",
+          "collapsed path navigation"
         ],
         "tags": [
           "Navigation",
@@ -5907,7 +5968,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "month view"
+          "month view",
+          "month end keyboard navigation"
         ],
         "tags": [
           "Pickers",
@@ -6207,7 +6269,7 @@
         ],
         "docs": "https://uileap.dev/components/card-stack",
         "markdown": "https://uileap.dev/components/card-stack/markdown",
-        "whenToUse": "Review one proposal at a time.",
+        "whenToUse": "Let reviewers keep or pass on one proposal at a time and undo their most recent choice.",
         "whenNotToUse": "Use a table for side-by-side comparisons.",
         "keyboard": "Tab — Focus the next available control.",
         "motion": "The card stack uses the shared motion settings. Respect reduced motion when adding transitions.",
@@ -6359,7 +6421,7 @@
         ],
         "docs": "https://uileap.dev/components/carousel",
         "markdown": "https://uileap.dev/components/carousel/markdown",
-        "whenToUse": "Browse ordered release notes one page at a time.",
+        "whenToUse": "Let readers browse a small set of related images or release highlights without leaving the current page.",
         "whenNotToUse": "Keep essential warnings outside a carousel.",
         "keyboard": "Tab — Focus the next available control.",
         "motion": "The carousel uses the shared motion settings. Respect reduced motion when adding transitions.",
@@ -6595,7 +6657,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "syntax highlighting"
+          "syntax highlighting",
+          "copy raw source"
         ],
         "tags": [
           "Tables",
@@ -6693,7 +6756,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "confirm action"
+          "confirm action",
+          "hold to confirm"
         ],
         "tags": [
           "Buttons",
@@ -6701,11 +6765,11 @@
         ],
         "docs": "https://uileap.dev/components/confirm-morph",
         "markdown": "https://uileap.dev/components/confirm-morph/markdown",
-        "whenToUse": "Confirm a reversible destructive action inline.",
+        "whenToUse": "Delete a draft with a short confirmation and an optional undo window.",
         "whenNotToUse": "Use a dialog for complex consequences.",
-        "keyboard": "Tab — Focus the next available control.",
+        "keyboard": "Enter / Space — Open confirmation. Hold the key on the confirm button in hold mode. Escape — Cancel the question or countdown, or dismiss a result.",
         "motion": "The confirm morph uses the shared motion settings. Respect reduced motion when adding transitions.",
-        "accessibility": "Keep cancel and undo within reach. Check the confirm morph with a screen reader.",
+        "accessibility": "Press Escape to cancel before confirmation. Connect onUndo only if the operation can actually be reversed. Check the confirm morph with a screen reader.",
         "performance": "Run the mutation only after confirmation and handle rejection.",
         "responsive": "Reserve room for both Cancel and Delete after expansion.",
         "props": [
@@ -6870,6 +6934,24 @@
             "type": "string",
             "initial": "—",
             "description": "class name"
+          },
+          {
+            "name": "holdHint",
+            "type": "string",
+            "initial": "—",
+            "description": "Hold instruction and early release announcement."
+          },
+          {
+            "name": "undoneLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Announcement after a successful undo. Defaults to “Action undone.”."
+          },
+          {
+            "name": "promptLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Announcement for a non-text prompt. Defaults to “Confirm action”."
           }
         ]
       },
@@ -6924,7 +7006,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "copy to clipboard"
+          "copy to clipboard",
+          "clipboard fallback"
         ],
         "tags": [
           "Buttons",
@@ -6932,11 +7015,11 @@
         ],
         "docs": "https://uileap.dev/components/copy-button",
         "markdown": "https://uileap.dev/components/copy-button/markdown",
-        "whenToUse": "Copy a specific string with immediate feedback.",
+        "whenToUse": "Copy a command, share link or identifier without selecting it by hand.",
         "whenNotToUse": "Use a download for files.",
-        "keyboard": "Tab — Focus the next available control.",
+        "keyboard": "Enter / Space — Copy the value and announce the result.",
         "motion": "The copy button uses the shared motion settings. Respect reduced motion when adding transitions.",
-        "accessibility": "Report success only after the clipboard write resolves. Check the copy button with a screen reader.",
+        "accessibility": "Serve over HTTPS for clipboard access. Show a selectable value for manual copying if both clipboard methods fail. Check the copy button with a screen reader.",
         "performance": "Write to the clipboard during a user gesture.",
         "responsive": "Reserve enough width for both the initial label and feedback.",
         "props": [
@@ -6981,6 +7064,18 @@
             "type": "string",
             "initial": "—",
             "description": "Extra CSS class on the button element."
+          },
+          {
+            "name": "copiedLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Visible and announced success text. Defaults to “Copied”."
+          },
+          {
+            "name": "failedLabel",
+            "type": "string",
+            "initial": "—",
+            "description": "Visible and announced failure text. Defaults to “Failed”."
           }
         ]
       },
@@ -7034,7 +7129,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "time remaining"
+          "time remaining",
+          "deadline timer"
         ],
         "tags": [
           "Progress",
@@ -7156,7 +7252,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "choose date"
+          "choose date",
+          "due date popover"
         ],
         "tags": [
           "Pickers",
@@ -7250,6 +7347,11 @@
           "target": "@components/uileap/free/date-picker/date-picker.tsx"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/motion.ts",
           "type": "registry:lib",
           "target": "@components/uileap/motion.ts"
@@ -7290,7 +7392,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "share of total"
+          "share of total",
+          "traffic source breakdown"
         ],
         "tags": [
           "Charts",
@@ -7471,7 +7574,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "slide out panel"
+          "slide out panel",
+          "reversible drag gesture"
         ],
         "tags": [
           "Overlays",
@@ -7559,7 +7663,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "spring slider"
+          "spring slider",
+          "volume control"
         ],
         "tags": [
           "Sliders",
@@ -7569,7 +7674,7 @@
         "markdown": "https://uileap.dev/components/elastic-slider/markdown",
         "whenToUse": "Adjust a bounded value with direct feedback.",
         "whenNotToUse": "Offer numeric input when exact entry is essential.",
-        "keyboard": "Tab — Focus the next available control. Arrow keys — Move to a neighboring value.",
+        "keyboard": "Tab — Focus the next available control. Arrow keys — Move to a neighboring value. Home / End — Go to a limit. Shift + Arrow — Move by the large step.",
         "motion": "The elastic slider uses the shared motion settings. Respect reduced motion when adding transitions.",
         "accessibility": "Keep the value readable during a drag. Check the elastic slider with a screen reader.",
         "performance": "Debounce persistence while keeping the thumb responsive.",
@@ -8081,7 +8186,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "compact search"
+          "compact search",
+          "toolbar autocomplete"
         ],
         "tags": [
           "Text",
@@ -8132,6 +8238,12 @@
             "type": "string",
             "initial": "—",
             "description": "class name"
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve {query}."
           }
         ]
       },
@@ -8149,6 +8261,11 @@
           "path": "ui/motion.ts",
           "type": "registry:lib",
           "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
         },
         {
           "path": "ui/free/field.tsx",
@@ -8196,7 +8313,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "floating toolbar"
+          "floating toolbar",
+          "drawing tools"
         ],
         "tags": [
           "Buttons",
@@ -8204,11 +8322,11 @@
         ],
         "docs": "https://uileap.dev/components/floating-button-group",
         "markdown": "https://uileap.dev/components/floating-button-group/markdown",
-        "whenToUse": "Switch tools without leaving the canvas.",
+        "whenToUse": "Keep editing tools near a selection or drawing surface.",
         "whenNotToUse": "Keep primary navigation outside the toolbar.",
-        "keyboard": "Tab — Focus the next available control.",
+        "keyboard": "Tab — Enter at the current enabled action. Left / Right — Move between enabled actions. Use Up and Down for a vertical toolbar. Home / End — Focus the first or last enabled action. Enter / Space — Run the focused action.",
         "motion": "The floating button group uses the shared motion settings. Respect reduced motion when adding transitions.",
-        "accessibility": "Show which tool is active. Check the floating button group with a screen reader.",
+        "accessibility": "Use arrow keys along the toolbar axis to move focus. Home and End jump to the first and last enabled tools. Check the floating button group with a screen reader.",
         "performance": "Share the active tool state with the editor.",
         "responsive": "Keep floating actions away from safe-area insets.",
         "props": [
@@ -8322,7 +8440,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "percentage grid"
+          "percentage grid",
+          "energy mix grid"
         ],
         "tags": [
           "Charts",
@@ -8480,7 +8599,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "before and after"
+          "before and after",
+          "rank changes"
         ],
         "tags": [
           "Charts",
@@ -8632,7 +8752,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "hierarchy visualization"
+          "hierarchy visualization",
+          "nested area chart"
         ],
         "tags": [
           "Charts",
@@ -8772,7 +8893,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "distribution curves"
+          "distribution curves",
+          "monthly percentiles"
         ],
         "tags": [
           "Charts",
@@ -8930,7 +9052,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "stacked trends"
+          "stacked trends",
+          "topic volume over time"
         ],
         "tags": [
           "Charts",
@@ -9100,7 +9223,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "measurement scale"
+          "measurement scale",
+          "height ruler"
         ],
         "tags": [
           "Sliders",
@@ -9264,7 +9388,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "price distribution"
+          "price distribution",
+          "price distribution filter"
         ],
         "tags": [
           "Sliders",
@@ -9526,7 +9651,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "structured object viewer"
+          "structured object viewer",
+          "nested data search"
         ],
         "tags": [
           "Tables",
@@ -9718,7 +9844,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "telephone number"
+          "telephone number",
+          "international dialing code"
         ],
         "tags": [
           "Special inputs",
@@ -9853,6 +9980,12 @@
             "type": "Ref<HTMLInputElement>",
             "initial": "—",
             "description": "Number ref."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {country}, {count}."
           }
         ]
       },
@@ -9916,7 +10049,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "privacy preferences"
+          "privacy preferences",
+          "consent preferences"
         ],
         "tags": [
           "Notifications",
@@ -10268,7 +10402,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "notification stack"
+          "notification stack",
+          "notification queue"
         ],
         "tags": [
           "Notifications",
@@ -10634,7 +10769,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/logo-marquee",
         "markdown": "https://uileap.dev/components/blocks/logo-marquee/markdown",
-        "whenToUse": "Show familiar integrations or customers on a landing page.",
+        "whenToUse": "Show integration logos in a continuous strip with a static layout for reduced motion.",
         "whenNotToUse": "Use a searchable list for a complete directory.",
         "keyboard": "Space — Toggle logo motion.",
         "motion": "One linear track pauses in place. Reduced motion wraps the original list.",
@@ -10724,7 +10859,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/faq-section",
         "markdown": "https://uileap.dev/components/blocks/faq-section/markdown",
-        "whenToUse": "Help visitors find short answers without leaving the page.",
+        "whenToUse": "Let readers search both questions and answers or browse a group of related topics.",
         "whenNotToUse": "Link to a guide for long procedures.",
         "keyboard": "Enter — Toggle an answer. ArrowUp / ArrowDown — Focus adjacent questions. Home / End — Focus the first or last question.",
         "motion": "Height, opacity, row position and the plus icon settle together or instantly with reduced motion.",
@@ -10886,7 +11021,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/stats-band",
         "markdown": "https://uileap.dev/components/blocks/stats-band/markdown",
-        "whenToUse": "Place verified performance indicators next to product claims.",
+        "whenToUse": "Present key metrics with trend lines, daily uptime, a distribution or a map of regional activity.",
         "whenNotToUse": "Use a table for precise comparisons or long series.",
         "keyboard": "Tab — Focus the next metric with context.",
         "motion": "Counts begin once on entry. Reduced motion shows the final figures immediately.",
@@ -10996,7 +11131,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/cta-section",
         "markdown": "https://uileap.dev/components/blocks/cta-section/markdown",
-        "whenToUse": "Offer one clear next step at a decision point.",
+        "whenToUse": "Guide visitors to a trial or a sales conversation with a centered prompt, a split layout or a dismissible banner.",
         "whenNotToUse": "Keep critical warnings visible instead of using a dismissible promotion.",
         "keyboard": "Enter — Activate a link or button. Space — Activate a focused button.",
         "motion": "The setup checklist advances on entry. The banner collapses before notifying its parent. Reduced motion completes instantly.",
@@ -11130,7 +11265,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/page-header",
         "markdown": "https://uileap.dev/components/blocks/page-header/markdown",
-        "whenToUse": "Manage a record with several related views in a bounded workspace.",
+        "whenToUse": "Keep the project title and key actions available while people review issues or post an update.",
         "whenNotToUse": "Use a simple heading for a short article.",
         "keyboard": "Arrow keys — Move between tabs or menu commands. Escape — Return focus to the actions trigger. Home / End — Jump to the first or last item.",
         "motion": "The summary collapses past 16 pixels. Reduced motion skips sliding, smooth scrolling and springs.",
@@ -11228,7 +11363,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/site-footer",
         "markdown": "https://uileap.dev/components/blocks/site-footer/markdown",
-        "whenToUse": "Close a long page with secondary destinations and release notes.",
+        "whenToUse": "Group product and company destinations with a newsletter form that lets readers retry a failed request.",
         "whenNotToUse": "Keep critical checkout steps outside the footer.",
         "keyboard": "Tab — Visit links and controls. Enter — Submit the email address.",
         "motion": "Confirmation swaps in place and reduced motion skips travel.",
@@ -11378,7 +11513,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/contact-section",
         "markdown": "https://uileap.dev/components/blocks/contact-section/markdown",
-        "whenToUse": "Offer visitors a choice of ways to contact support.",
+        "whenToUse": "Route inquiries through a validated form or show local office hours for distributed teams.",
         "whenNotToUse": "Use a ticket inbox for managing existing conversations.",
         "keyboard": "Arrows — Change the topic or contact channel. Home / End — Choose the first or last option.",
         "motion": "Form completion and contact channel changes use short entrances, skipped with reduced motion.",
@@ -11522,7 +11657,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/login?variant=signup-form",
         "markdown": "https://uileap.dev/components/blocks/signup-form/markdown",
-        "whenToUse": "Offer registration and sign-in alternatives on one card.",
+        "whenToUse": "Collect a name, work email and password alongside optional identity providers.",
         "whenNotToUse": "Use a sign-in flow for returning users.",
         "keyboard": "Enter — Submit or activate the selected provider. Space — Toggle product updates.",
         "motion": "The card resizes and slides between the form and confirmation. Reduced motion skips the transition.",
@@ -11636,7 +11771,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/comparison-table",
         "markdown": "https://uileap.dev/components/blocks/comparison-table/markdown",
-        "whenToUse": "Explain plan differences when visitors are weighing alternatives.",
+        "whenToUse": "Compare plans with a highlighted column and switch to two columns when space is limited.",
         "whenNotToUse": "Use cards for a single offer.",
         "keyboard": "Space — Toggle differences. Arrows — Choose a competitor.",
         "motion": "Matching rows collapse, new marks appear and the action confirms. Reduced motion uses instant updates.",
@@ -11788,7 +11923,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/empty-states",
         "markdown": "https://uileap.dev/components/blocks/empty-states/markdown",
-        "whenToUse": "Demonstrate how a recovery action changes an empty view.",
+        "whenToUse": "Give a filtered search, lost connection or empty inbox a specific recovery action.",
         "whenNotToUse": "For a single static prompt use Empty state.",
         "keyboard": "ArrowLeft / ArrowRight — Change scenes with wraparound. Home / End — Jump to the first or last scene. Enter — Activate recovery.",
         "motion": "Scene outlines morph while the selected tab glides. Reduced motion skips travel and pointer effects.",
@@ -11880,7 +12015,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/plan-comparison",
         "markdown": "https://uileap.dev/components/blocks/plan-comparison/markdown",
-        "whenToUse": "Compare two plans using the same billing period and feature set.",
+        "whenToUse": "Compare per-seat prices across billing periods and hide features that match.",
         "whenNotToUse": "Choose a simpler control when only one static value is needed.",
         "keyboard": "Space — Toggle differences or activate a selection.",
         "motion": "State changes use shared motion presets and respect reduced motion.",
@@ -11966,7 +12101,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/command-palette",
         "markdown": "https://uileap.dev/components/blocks/command-palette/markdown",
-        "whenToUse": "Find grouped commands by multiple words and run the active result.",
+        "whenToUse": "Search workspace actions without leaving the keyboard and run the highlighted command.",
         "whenNotToUse": "Choose a simpler control when only one static value is needed.",
         "keyboard": "Ctrl / Cmd + K — Focus search. Arrows, Home, End — Move the active result. Enter — Execute the selected item. Escape — Clear search, then dismiss.",
         "motion": "State changes use shared motion presets and respect reduced motion.",
@@ -12081,7 +12216,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/notification-center",
         "markdown": "https://uileap.dev/components/blocks/notification-center/markdown",
-        "whenToUse": "Review updates, change read state and clear completed notifications.",
+        "whenToUse": "Show unread updates in a popover and let people mark or dismiss a notification.",
         "whenNotToUse": "Choose a simpler control when only one static value is needed.",
         "keyboard": "Escape — Dismiss and return to the bell. Enter — Expand or activate a notification.",
         "motion": "State changes use shared motion presets and respect reduced motion.",
@@ -12197,7 +12332,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/login",
         "markdown": "https://uileap.dev/components/blocks/login-centered/markdown",
-        "whenToUse": "Offer a centered passwordless sign-in demo with code entry and provider choices.",
+        "whenToUse": "Prototype an email and verification code flow alongside provider buttons in a centered panel.",
         "whenNotToUse": "Never grant account access based on a client-side code.",
         "keyboard": "Enter — Submit the current step.",
         "motion": "State changes use shared motion presets and respect reduced motion.",
@@ -12297,7 +12432,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "user mentions"
+          "user mentions",
+          "team mentions"
         ],
         "tags": [
           "Special inputs",
@@ -12307,7 +12443,7 @@
         "markdown": "https://uileap.dev/components/mention-input/markdown",
         "whenToUse": "Tag people and channels in a text update while storing stable IDs.",
         "whenNotToUse": "Choose a simpler control when only one static value is needed.",
-        "keyboard": "↑ ↓ — Move through matches. Enter — Insert a match. Escape — Dismiss suggestions. Ctrl + Enter — Post the update.",
+        "keyboard": "↑ ↓ — Move through matches. Enter — Insert a match. Escape — Dismiss suggestions. Ctrl + Enter — Post the update. Shift + Tab — Leave without selecting. Cmd + Enter — Post on macOS.",
         "motion": "State changes use shared motion presets and respect reduced motion.",
         "accessibility": "The textarea tracks the selected option via aria-activedescendant.",
         "performance": "Limit long directories upstream. Six matches are displayed.",
@@ -12336,6 +12472,12 @@
             "type": "function",
             "initial": "—",
             "description": "Receive the completed post."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {count}."
           }
         ]
       },
@@ -12347,6 +12489,11 @@
           "path": "ui/free/mention-input/mention-input.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/mention-input/mention-input.tsx"
+        },
+        {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
         },
         {
           "path": "ui/motion.ts",
@@ -12399,7 +12546,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "formatted text editor"
+          "formatted text editor",
+          "slash command menu"
         ],
         "tags": [
           "Editors",
@@ -12437,6 +12585,11 @@
           "path": "ui/free/rich-text-editor/rich-text-editor.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/rich-text-editor/rich-text-editor.tsx"
+        },
+        {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
         },
         {
           "path": "ui/motion.ts",
@@ -12493,7 +12646,9 @@
           "traffic trend",
           "traffic over time",
           "analytics dashboard",
-          "historical trends"
+          "historical trends",
+          "keyboard trend comparison",
+          "website analytics dashboard"
         ],
         "tags": [
           "Charts",
@@ -12613,7 +12768,8 @@
           "data table",
           "ranked list",
           "top pages",
-          "visitor breakdown"
+          "visitor breakdown",
+          "stable numeric sorting"
         ],
         "tags": [
           "Tables",
@@ -12723,7 +12879,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "hierarchical table"
+          "hierarchical table",
+          "hierarchical selection"
         ],
         "tags": [
           "Tables",
@@ -12823,7 +12980,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/newsletter-signup",
         "markdown": "https://uileap.dev/components/blocks/newsletter-signup/markdown",
-        "whenToUse": "Collect newsletter subscriptions with a preview of the next edition.",
+        "whenToUse": "Show a sample issue alongside a signup form that distinguishes new readers from existing subscribers.",
         "whenNotToUse": "Choose a simpler control when only one static value is needed.",
         "keyboard": "Enter — Submit the address or retry.",
         "motion": "State changes use shared motion presets and respect reduced motion.",
@@ -12931,7 +13088,7 @@
         ],
         "docs": "https://uileap.dev/components/comment-thread",
         "markdown": "https://uileap.dev/components/comment-thread/markdown",
-        "whenToUse": "Review threaded feedback with replies, reactions and resolution.",
+        "whenToUse": "Collect feedback on one design or document, then resolve the discussion when the changes are complete.",
         "whenNotToUse": "Use a simpler layout for a single static message.",
         "keyboard": "Ctrl + Enter — Send the draft. Escape — Cancel editing.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13039,7 +13196,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/file-upload",
         "markdown": "https://uileap.dev/components/blocks/file-upload/markdown",
-        "whenToUse": "Queue uploads with per-file progress, cancellation, validation and retry.",
+        "whenToUse": "Track progress for each selected file and let people cancel or retry individual uploads.",
         "whenNotToUse": "Use a simpler layout for a single static message.",
         "keyboard": "Enter — Open the system file picker or activate an action.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13143,7 +13300,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/changelog-feed",
         "markdown": "https://uileap.dev/components/blocks/changelog-feed/markdown",
-        "whenToUse": "Browse dated releases by change type, month and version.",
+        "whenToUse": "Filter release notes by change type and jump to a month without scrolling the outer page.",
         "whenNotToUse": "Use a simpler layout for a single static message.",
         "keyboard": "Enter — Toggle a type, month or release.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13239,7 +13396,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/sign-in",
         "markdown": "https://uileap.dev/components/blocks/sign-in/markdown",
-        "whenToUse": "Demonstrate email-first sign-in with editable addresses, verification and provider choices.",
+        "whenToUse": "Prototype the transition from an email address to a verification code before connecting an identity service.",
         "whenNotToUse": "Do not use demo codes for real account access.",
         "keyboard": "Enter — Continue or verify. Tab — Move to Change or a provider.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13335,7 +13492,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/site-header",
         "markdown": "https://uileap.dev/components/blocks/site-header/markdown",
-        "whenToUse": "Navigate a responsive site with grouped links and a compact mobile menu.",
+        "whenToUse": "Expose grouped product links on desktop and a collapsible navigation menu on small screens.",
         "whenNotToUse": "Use a simpler layout for a single static message.",
         "keyboard": "← → — Move between main links. ↓ — Open a group. Escape — Close and restore focus.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13433,7 +13590,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/hero-section",
         "markdown": "https://uileap.dev/components/blocks/hero-section/markdown",
-        "whenToUse": "Present a product promise and primary action above a working preview.",
+        "whenToUse": "Pair a product headline with one primary action, an optional secondary action and a media preview.",
         "whenNotToUse": "Use a simpler layout for a single static message.",
         "keyboard": "Enter — Follow the primary link or activate a demo control.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13543,7 +13700,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/blog-grid",
         "markdown": "https://uileap.dev/components/blocks/blog-grid/markdown",
-        "whenToUse": "Filter a journal and return from a story without losing the current page.",
+        "whenToUse": "Let readers filter by topic, search excerpts and return to the article card they opened.",
         "whenNotToUse": "Use a simpler layout for a single static message.",
         "keyboard": "Enter — Open the focused story. Escape — Return to the previous list.",
         "motion": "Shared spring presets respect reduced motion.",
@@ -13649,7 +13806,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "secondary actions"
+          "secondary actions",
+          "dropdown button"
         ],
         "tags": [
           "Buttons",
@@ -13789,7 +13947,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "preview on hover"
+          "preview on hover",
+          "profile preview delay"
         ],
         "tags": [
           "Overlays",
@@ -13952,7 +14111,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "folder navigation"
+          "folder navigation",
+          "keyboard file explorer"
         ],
         "tags": [
           "Tables",
@@ -14060,7 +14220,8 @@
           "drag to reorder",
           "ranked list",
           "sortable list",
-          "drag and drop list"
+          "drag and drop list",
+          "keyboard reorder undo"
         ],
         "tags": [
           "Tables",
@@ -14258,7 +14419,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "progress dial"
+          "progress dial",
+          "storage capacity meter"
         ],
         "tags": [
           "Charts",
@@ -14372,7 +14534,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "numeric stepper"
+          "numeric stepper",
+          "seat count stepper"
         ],
         "tags": [
           "Special inputs",
@@ -14471,6 +14634,12 @@
             "type": "string",
             "initial": "—",
             "description": "Supporting instructions."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {label}."
           }
         ]
       },
@@ -14550,7 +14719,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "currency amount"
+          "currency amount",
+          "currency amount field"
         ],
         "tags": [
           "Special inputs",
@@ -14649,6 +14819,12 @@
             "type": "string",
             "initial": "—",
             "description": "Validation message announced to assistive technology."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {amount}."
           }
         ]
       },
@@ -14727,7 +14903,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "drag to adjust"
+          "drag to adjust",
+          "drag to adjust number"
         ],
         "tags": [
           "Special inputs",
@@ -14850,6 +15027,12 @@
             "type": "number",
             "initial": "—",
             "description": "Reset value."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {label}."
           }
         ]
       },
@@ -14919,7 +15102,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "token editor"
+          "token editor",
+          "paste multiple tags"
         ],
         "tags": [
           "Special inputs",
@@ -14976,6 +15160,12 @@
             "type": "string",
             "initial": "—",
             "description": "Supporting instructions."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {tag}."
           }
         ]
       },
@@ -15045,7 +15235,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "keyboard bindings"
+          "keyboard bindings",
+          "keyboard shortcut capture"
         ],
         "tags": [
           "Special inputs",
@@ -15055,7 +15246,7 @@
         "markdown": "https://uileap.dev/components/shortcut-recorder/markdown",
         "whenToUse": "Capture a keyboard shortcut in settings.",
         "whenNotToUse": "Avoid overriding browser and assistive shortcuts.",
-        "keyboard": "Enter / Delete / Escape — Record, clear or cancel. Tab leaves the field.",
+        "keyboard": "Enter / Delete / Escape — Record, clear or cancel. Tab leaves the field. Backspace — Clear when pressed without modifiers.",
         "motion": "Individual keycaps appear as modifiers are held. Reduced motion switches states immediately.",
         "accessibility": "Record, clear or cancel. Tab leaves the field. A conflicting binding leaves the previous shortcut intact.",
         "performance": "Keep event handlers local. Avoid unnecessary parent renders during shortcut-recorder updates.",
@@ -15108,6 +15299,12 @@
             "type": "boolean",
             "initial": "—",
             "description": "Mac."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve placeholders such as {action}."
           }
         ]
       },
@@ -15167,7 +15364,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "choose time"
+          "choose time",
+          "quarter hour slots"
         ],
         "tags": [
           "Pickers",
@@ -15250,6 +15448,11 @@
           "target": "@components/uileap/free/time-picker/time-picker.tsx"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/motion.ts",
           "type": "registry:lib",
           "target": "@components/uileap/motion.ts"
@@ -15295,7 +15498,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "password entry"
+          "password entry",
+          "reveal password"
         ],
         "tags": [
           "Text",
@@ -15364,6 +15568,12 @@
             "type": "string",
             "initial": "—",
             "description": "Name."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text."
           }
         ]
       },
@@ -15432,7 +15642,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "credential quality"
+          "credential quality",
+          "password rules checklist"
         ],
         "tags": [
           "Text",
@@ -15465,6 +15676,12 @@
             "type": "string",
             "initial": "—",
             "description": "Accessible control name."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text. Preserve {met} and {total}."
           }
         ]
       },
@@ -15521,7 +15738,8 @@
         "keywords": [
           "search input",
           "filter results",
-          "filter rows"
+          "filter rows",
+          "clearable search"
         ],
         "tags": [
           "Text",
@@ -15584,6 +15802,12 @@
             "type": "(text:string)=>void",
             "initial": "—",
             "description": "On search."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English text."
           }
         ]
       },
@@ -15653,7 +15877,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "editable label"
+          "editable label",
+          "editable project name"
         ],
         "tags": [
           "Text",
@@ -15722,6 +15947,12 @@
             "type": "string",
             "initial": "—",
             "description": "Placeholder."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English labels."
           }
         ]
       },
@@ -15791,7 +16022,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "form validation"
+          "form validation",
+          "accessible validation message"
         ],
         "tags": [
           "Text",
@@ -15881,9 +16113,15 @@
           },
           {
             "name": "render",
-            "type": "(props:{id:string;disabled?:boolean;\"aria-describedby\":string;\"aria-invalid\":boolean})=>React.ReactNode",
+            "type": "(props:{id:string;disabled?:boolean;required?:boolean;maxLength?:number;\"aria-describedby\":string;\"aria-invalid\":boolean})=>React.ReactNode",
             "initial": "—",
-            "description": "Render."
+            "description": "Render a custom input with the supplied constraints and accessibility attributes."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate built-in English labels."
           }
         ]
       },
@@ -15952,7 +16190,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "single choice cards"
+          "single choice cards",
+          "delivery method selector"
         ],
         "tags": [
           "Toggles",
@@ -16081,7 +16320,8 @@
         "keywords": [
           "period filter",
           "date range switcher",
-          "period selector"
+          "period selector",
+          "tabbed view selector"
         ],
         "tags": [
           "Toggles",
@@ -16202,7 +16442,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "star score"
+          "star score",
+          "half star review"
         ],
         "tags": [
           "Toggles",
@@ -16348,7 +16589,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "toolbar selection"
+          "toolbar selection",
+          "multiple formatting choices"
         ],
         "tags": [
           "Toggles",
@@ -16469,7 +16711,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "page navigation"
+          "page navigation",
+          "page range correction"
         ],
         "tags": [
           "Identity",
@@ -16514,6 +16757,12 @@
             "type": "number",
             "initial": "—",
             "description": "Window size."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "—",
+            "description": "Translate navigation labels and the page summary. Preserve {page} and {last}."
           }
         ]
       },
@@ -16573,7 +16822,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "keyboard shortcut"
+          "keyboard shortcut",
+          "platform shortcut"
         ],
         "tags": [
           "Identity",
@@ -16665,7 +16915,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "availability indicator"
+          "availability indicator",
+          "presence indicator"
         ],
         "tags": [
           "Identity",
@@ -16884,7 +17135,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "ordered steps"
+          "ordered steps",
+          "reachable steps"
         ],
         "tags": [
           "Progress",
@@ -17021,7 +17273,8 @@
           "storage quota",
           "plan limits",
           "storage usage",
-          "quota remaining"
+          "quota remaining",
+          "fractional quota"
         ],
         "tags": [
           "Progress",
@@ -17152,7 +17405,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "setup tasks"
+          "setup tasks",
+          "completed tasks"
         ],
         "tags": [
           "Progress",
@@ -17367,6 +17621,11 @@
           "path": "ui/free/multi-select/multi-select.tsx",
           "type": "registry:component",
           "target": "@components/uileap/free/multi-select/multi-select.tsx"
+        },
+        {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
         },
         {
           "path": "ui/motion.ts",
@@ -17683,7 +17942,7 @@
         ],
         "docs": "https://uileap.dev/components/reactions",
         "markdown": "https://uileap.dev/components/reactions/markdown",
-        "whenToUse": "Add lightweight feedback to a message.",
+        "whenToUse": "Let readers add or remove their own reaction to a message without changing anyone else's vote.",
         "whenNotToUse": "Use a poll when choices must be exclusive.",
         "keyboard": "Arrow keys / Escape — Browse the reaction tray or dismiss it and restore trigger focus.",
         "motion": "Counts roll and the reaction tray highlights the focused emoji. Reduced motion switches states immediately.",
@@ -17746,6 +18005,11 @@
           "target": "@components/uileap/free/reactions/reactions.tsx"
         },
         {
+          "path": "ui/free/use-anchored-panel.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/use-anchored-panel.ts"
+        },
+        {
           "path": "ui/motion.ts",
           "type": "registry:lib",
           "target": "@components/uileap/motion.ts"
@@ -17799,7 +18063,7 @@
         ],
         "docs": "https://uileap.dev/components/timeline",
         "markdown": "https://uileap.dev/components/timeline/markdown",
-        "whenToUse": "Read recent events in chronological context.",
+        "whenToUse": "Show a release history where readers can expand a revision and keep their place as updates arrive.",
         "whenNotToUse": "Use a table when events need cross-column comparison.",
         "keyboard": "Arrows / Enter — Move among entries or reveal the current detail.",
         "motion": "New entries enter from above and details expand on a spring. Reduced motion switches states immediately.",
@@ -17915,7 +18179,7 @@
         ],
         "docs": "https://uileap.dev/components/image-compare",
         "markdown": "https://uileap.dev/components/image-compare/markdown",
-        "whenToUse": "Compare two images using a shared frame.",
+        "whenToUse": "Show a photo before and after color grading, with a divider that works by touch or keyboard.",
         "whenNotToUse": "Avoid comparing mismatched crops.",
         "keyboard": "Arrow keys / Shift / Home / End — Adjust by 1 or 10 percent or jump to either end. Double click to center.",
         "motion": "The handle stretches in the drag direction and springs back on release. Reduced motion switches states immediately.",
@@ -18055,7 +18319,7 @@
         ],
         "docs": "https://uileap.dev/components/blocks/otp-input",
         "markdown": "https://uileap.dev/components/blocks/otp-input/markdown",
-        "whenToUse": "Collect a numeric one-time code with native autofill.",
+        "whenToUse": "Enter a verification code from a message or paste the entire code into any slot.",
         "whenNotToUse": "Do not store or log verification codes.",
         "keyboard": "Arrow keys / Backspace / Paste — Move through digits. Paste distributes characters from the focused position.",
         "motion": "New digits settle with a short press animation. Reduced motion switches states immediately.",
@@ -18196,7 +18460,8 @@
         "tier": "free",
         "kind": "component",
         "keywords": [
-          "inline trend"
+          "inline trend",
+          "compact daily trend"
         ],
         "tags": [
           "Charts",
@@ -18322,7 +18587,7 @@
         ],
         "docs": "https://uileap.dev/components/focus-timer",
         "markdown": "https://uileap.dev/components/focus-timer/markdown",
-        "whenToUse": "Track a focus or break session with a draggable minute dial.",
+        "whenToUse": "Set separate focus and break durations with a dial, then pause or resume a countdown.",
         "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
         "keyboard": "Tab — Use the arrow keys on the dial to adjust minutes. Enter / Space — Start or pause a session.",
         "motion": "Spring transitions respond to input and respect reduced motion.",
@@ -18407,7 +18672,7 @@
         ],
         "docs": "https://uileap.dev/components/storage-cleanup",
         "markdown": "https://uileap.dev/components/storage-cleanup/markdown",
-        "whenToUse": "Preview storage savings by category and undo the simulated cleanup.",
+        "whenToUse": "Preview how much space selected file categories could free and undo the simulated cleanup.",
         "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
         "keyboard": "Tab — Select categories with Tab and Space. Enter / Space — Preview cleanup or undo it.",
         "motion": "Spring transitions respond to input and respect reduced motion.",
@@ -18492,7 +18757,7 @@
         ],
         "docs": "https://uileap.dev/components/copy-review",
         "markdown": "https://uileap.dev/components/copy-review/markdown",
-        "whenToUse": "Review suggested rewrites one by one and undo individual decisions.",
+        "whenToUse": "Review one suggested rewrite at a time and undo decisions before applying them to your document.",
         "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
         "keyboard": "Tab — Tab between Keep, Accept and Undo. Enter / Space — Confirm the focused decision.",
         "motion": "Spring transitions respond to input and respect reduced motion.",
@@ -18504,7 +18769,7 @@
             "name": "suggestions",
             "type": "readonly { title: string; original: string; replacement: string }[]",
             "initial": "Sample edits",
-            "description": "Nonempty list of edits. Remount with a new key to change the batch."
+            "description": "Omit suggestions for sample edits. An empty array shows no suggestions. Changing the text resets decisions."
           },
           {
             "name": "onDecisions",
@@ -18577,7 +18842,7 @@
         ],
         "docs": "https://uileap.dev/components/shadow-editor",
         "markdown": "https://uileap.dev/components/shadow-editor/markdown",
-        "whenToUse": "Position a light source and copy a CSS box shadow.",
+        "whenToUse": "Move a light source to change the shadow offset, adjust blur and copy the resulting CSS declaration.",
         "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
         "keyboard": "Tab — Adjust the light direction and blur with arrow keys. Enter / Space — Reset the light or copy the declaration.",
         "motion": "Spring transitions respond to input and respect reduced motion.",
@@ -18673,7 +18938,7 @@
         ],
         "docs": "https://uileap.dev/components/split-the-bill",
         "markdown": "https://uileap.dev/components/split-the-bill/markdown",
-        "whenToUse": "Split a restaurant bill including tips and allocate every remaining cent.",
+        "whenToUse": "Divide a bill and tip in cents, showing who pays an extra cent when the total does not divide evenly.",
         "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
         "keyboard": "Tab — Type an amount and tab to the tip and party size controls. Enter / Space — Change the tip or number of people.",
         "motion": "Spring transitions respond to input and respect reduced motion.",
@@ -18778,7 +19043,7 @@
         ],
         "docs": "https://uileap.dev/components/art-picker",
         "markdown": "https://uileap.dev/components/art-picker/markdown",
-        "whenToUse": "Browse three landscape prints and download the selected SVG.",
+        "whenToUse": "Browse three landscape prints by swiping or using the arrow buttons, then save the selected SVG.",
         "whenNotToUse": "Choose a simpler display when no user interaction is needed.",
         "keyboard": "Tab — Use the left and right arrows to switch prints. Enter / Space — Activate a print control or download the SVG.",
         "motion": "Spring transitions respond to input and respect reduced motion.",
@@ -18829,6 +19094,679 @@
           "path": "ui/free/art-picker/art-picker.css",
           "type": "registry:file",
           "target": "@components/uileap/free/art-picker/art-picker.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "canvas-expand",
+      "type": "registry:component",
+      "title": "UILeap Canvas Expand",
+      "description": "Canvas Expand is a React image outpainting control. Choose an aspect ratio, drag the original photo into place and compare expanded versions before downloading one.",
+      "categories": [
+        "AI products"
+      ],
+      "docs": "Read https://uileap.dev/components/canvas-expand/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "ai",
+        "keywords": [
+          "React canvas expand",
+          "AI image outpainting",
+          "photo aspect ratio",
+          "expand image borders"
+        ],
+        "tags": [
+          "AI products",
+          "canvas-expand"
+        ],
+        "docs": "https://uileap.dev/components/canvas-expand",
+        "markdown": "https://uileap.dev/components/canvas-expand/markdown",
+        "whenToUse": "Use it to turn a square product photo into a wide banner while leaving room for a headline. Place the subject on one side and send the frame and position to your image service.",
+        "whenNotToUse": "Use a crop tool when the subject already fits and you only need to remove pixels. Choose a mask editor for changes inside a photo.",
+        "keyboard": "Tab through frame size, photo, variations and actions. Arrow keys select a radio option. In either radio group, Home and End select the first and last options. On the photo, the arrow keys move it by five points. Hold Shift for twenty or press Home to center.",
+        "motion": "A spring resizes the frame and moves the selection. Dragging follows the pointer directly. During expansion the margins sharpen under grain as a blue outline spreads out from the original. The original fades over the last 24 percent when a result is available. Switching variations crossfades the images. Reduced motion skips springs, grain, spreading and fades. The website frames the photo, moves it right and runs a roughly 3.6 second preview before cycling through three treatments. Interacting takes control. The installed component has no automatic playback.",
+        "accessibility": "The segmented frame selector uses radio roles and one tab stop. Native radios select results. The focusable photo announces movement instructions and a polite status reports its position or progress in ten percent steps. Failures appear as alerts. Give each variation a distinct label.",
+        "performance": "Only supply preview URLs you can afford to decode. A 2276 by 1280 image takes about 11 MiB as RGBA. Use smaller previews for comparison and fetch full resolution on download. Revoke object URLs when replacing a document.",
+        "responsive": "A 4:3 stage scales inside a card up to 600 px wide. At 540 px or less the actions stack below the feedback area and the time estimate disappears. At 320 px or less the ratio icons hide. Drag gestures stay on the photo.",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "initial": "Required",
+            "description": "Provide the original image URL. Keep it stable while framing."
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "initial": "Required",
+            "description": "Describe the subject for screen readers."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "initial": "Required",
+            "description": "Original width in positive pixels, after orientation correction."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "initial": "Required",
+            "description": "Original height in positive pixels."
+          },
+          {
+            "name": "model",
+            "type": "ReactNode",
+            "initial": "—",
+            "description": "Identify the image service beside the title."
+          },
+          {
+            "name": "aspects",
+            "type": "readonly ExpandAspect[]",
+            "initial": "16:9, 9:16, 1:1, 4:3",
+            "description": "List unique output presets. An empty list restores the four defaults."
+          },
+          {
+            "name": "aspect",
+            "type": "ExpandAspect | null",
+            "initial": "Uncontrolled",
+            "description": "Control the frame. Pass null to show the unframed photo."
+          },
+          {
+            "name": "defaultAspect",
+            "type": "ExpandAspect | null",
+            "initial": "null",
+            "description": "Select a preset on mount."
+          },
+          {
+            "name": "onAspectChange",
+            "type": "(aspect: ExpandAspect) => void",
+            "initial": "—",
+            "description": "Store a new frame before handling any automatic expansion."
+          },
+          {
+            "name": "position",
+            "type": "ExpandPosition",
+            "initial": "Uncontrolled",
+            "description": "Control the photo offset. Coordinates are clamped to the frame."
+          },
+          {
+            "name": "defaultPosition",
+            "type": "ExpandPosition",
+            "initial": "[50, 50]",
+            "description": "Place the photo when first mounted."
+          },
+          {
+            "name": "onPositionChange",
+            "type": "(position: ExpandPosition) => void",
+            "initial": "—",
+            "description": "Store each pointer or keyboard edit. Cancellation restores the starting position."
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "initial": "0.8",
+            "description": "Set the fraction of the limiting dimension occupied by the photo, from 0.1 to 1."
+          },
+          {
+            "name": "status",
+            "type": "ExpandStatus",
+            "initial": "\"framing\"",
+            "description": "Set framing, queued, expanding, done or failed. Queued and expanding lock edits."
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "initial": "0",
+            "description": "Send completion from 0 to 100. Queued shows a waiting indicator until expansion starts."
+          },
+          {
+            "name": "eta",
+            "type": "number",
+            "initial": "—",
+            "description": "Estimate remaining seconds on wide cards."
+          },
+          {
+            "name": "variations",
+            "type": "readonly ExpandVariation[]",
+            "initial": "[]",
+            "description": "Supply full-frame results. Provide an early preview during expansion to reveal the margins."
+          },
+          {
+            "name": "selectedId",
+            "type": "string",
+            "initial": "Uncontrolled",
+            "description": "Control the visible result by ID. Unknown IDs fall back to the first result."
+          },
+          {
+            "name": "defaultSelectedId",
+            "type": "string",
+            "initial": "First result",
+            "description": "Choose the initial variation."
+          },
+          {
+            "name": "onSelectedChange",
+            "type": "(id: string) => void",
+            "initial": "—",
+            "description": "Record the newly selected result ID."
+          },
+          {
+            "name": "onExpand",
+            "type": "(aspect: ExpandAspect, position: ExpandPosition) => void",
+            "initial": "—",
+            "description": "Start or retry a job. After completion a ratio change, drag release or 240 ms keyboard pause requests a new result."
+          },
+          {
+            "name": "onCancel",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Show Cancel. Stop pending work and return to framing."
+          },
+          {
+            "name": "onUndo",
+            "type": "() => void",
+            "initial": "—",
+            "description": "Show Undo. Clear results in the host to restore placement."
+          },
+          {
+            "name": "onDownload",
+            "type": "(variation: ExpandVariation) => void",
+            "initial": "—",
+            "description": "Show Download. Export the selected image and apply its tint if present."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "initial": "—",
+            "description": "Explain how to recover from a failed job."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "initial": "\"en\"",
+            "description": "Pass an Intl locale for pixel dimensions and numbers."
+          },
+          {
+            "name": "translate",
+            "type": "Translate",
+            "initial": "Identity",
+            "description": "Translate interface strings. Supply translated labels and errors separately."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "\"\"",
+            "description": "Add a class to the outer container."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/canvas-expand/canvas-expand.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/canvas-expand/canvas-expand.tsx"
+        },
+        {
+          "path": "ui/free/card/card.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/card/card.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/card/card.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/card/card.module.css"
+        },
+        {
+          "path": "ui/free/button/button.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/button/button.tsx"
+        },
+        {
+          "path": "ui/free/button/button.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/button/button.module.css"
+        },
+        {
+          "path": "ui/free/progress/progress.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/progress/progress.tsx"
+        },
+        {
+          "path": "ui/free/progress/progress.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/progress/progress.module.css"
+        },
+        {
+          "path": "ui/free/badge/badge.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/badge/badge.tsx"
+        },
+        {
+          "path": "ui/free/badge/badge.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/badge/badge.module.css"
+        },
+        {
+          "path": "ui/free/alert/alert.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/alert/alert.tsx"
+        },
+        {
+          "path": "ui/free/alert/alert.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/alert/alert.module.css"
+        },
+        {
+          "path": "ui/free/radio-cards/radio-cards.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/radio-cards/radio-cards.tsx"
+        },
+        {
+          "path": "ui/free/interaction.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/interaction.tsx"
+        },
+        {
+          "path": "ui/free/controls.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/controls.module.css"
+        },
+        {
+          "path": "ui/free/status-dot/status-dot.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/status-dot/status-dot.tsx"
+        },
+        {
+          "path": "ui/free/segmented-control/segmented-control.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/segmented-control/segmented-control.tsx"
+        },
+        {
+          "path": "ui/free/canvas-expand/canvas-expand.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/canvas-expand/canvas-expand.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "photo-palette",
+      "type": "registry:component",
+      "title": "UILeap Photo Palette",
+      "description": "Extract a color palette from a photo in React. See how much of the visible crop each color covers, sample a pixel and check text contrast before copying a hex code.",
+      "categories": [
+        "Pickers"
+      ],
+      "docs": "Read https://uileap.dev/components/photo-palette/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "React photo palette",
+          "image color extractor",
+          "color contrast"
+        ],
+        "tags": [
+          "Pickers",
+          "photo-palette"
+        ],
+        "docs": "https://uileap.dev/components/photo-palette",
+        "markdown": "https://uileap.dev/components/photo-palette/markdown",
+        "whenToUse": "Use Photo Palette in a theme editor or media library when a designer needs colors from the actual crop behind a page header or product card.",
+        "whenNotToUse": "Use Color Picker for a known brand color. This browser preview estimates color groups and cannot verify print accuracy or text laid over a varied background.",
+        "keyboard": "Use the arrow keys on the counter, photo or swatches. Press Enter to take a color or toggle a highlight. Delete removes a focused pin.",
+        "motion": "Coverage bars resize as the palette changes. Select a swatch to fade other groups to gray. Holding the photo restores full color. Matching pixels flow into their segment of the bar on selection or sampling. Reduced motion skips the burst and applies changes immediately.",
+        "accessibility": "Swatches announce hex codes, shares and pinned status. The picker reports its position. Contrast uses WCAG relative luminance and checks the unrounded ratio against 4.5 for normal text. The displayed value rounds down to one decimal.",
+        "performance": "Group up to 90,000 sampled pixels in the browser. Fully transparent samples are skipped. A point pick reads the source image at that location. Revoke object URLs when you replace them.",
+        "responsive": "The card grows to 472 px. It reserves the image ratio during loading. Larger palettes wrap to two rows and narrow layouts fit as many swatches as the available width allows.",
+        "props": [
+          {
+            "name": "src",
+            "type": "string",
+            "initial": "Required",
+            "description": "Load an image URL, data URL or local object URL."
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "initial": "Required",
+            "description": "Describe the image for assistive technology."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "initial": "Colors from this photo",
+            "description": "Name the palette."
+          },
+          {
+            "name": "ratio",
+            "type": "number",
+            "initial": "4 / 3",
+            "description": "Divide visible width by height for a centered crop."
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "initial": "—",
+            "description": "Control the requested color count."
+          },
+          {
+            "name": "defaultCount",
+            "type": "number",
+            "initial": "5",
+            "description": "Set the initial group count."
+          },
+          {
+            "name": "onCountChange",
+            "type": "(count: number) => void",
+            "initial": "—",
+            "description": "Receive a clamped target from 3 through 8."
+          },
+          {
+            "name": "value",
+            "type": "PhotoColor[]",
+            "initial": "—",
+            "description": "Control the displayed colors and their shares."
+          },
+          {
+            "name": "defaultValue",
+            "type": "PhotoColor[]",
+            "initial": "[]",
+            "description": "Show saved colors on initial render."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(colors: PhotoColor[]) => void",
+            "initial": "—",
+            "description": "Receive extracted or edited colors, including pinned locations."
+          },
+          {
+            "name": "picked",
+            "type": "string | null",
+            "initial": "—",
+            "description": "Highlight a hex value or pass null to show the full photo."
+          },
+          {
+            "name": "defaultPicked",
+            "type": "string | null",
+            "initial": "null",
+            "description": "Set an initial highlight."
+          },
+          {
+            "name": "onPick",
+            "type": "(color: string | null) => void",
+            "initial": "—",
+            "description": "Receive the requested highlight or null."
+          },
+          {
+            "name": "onCopied",
+            "type": "(color: string) => void",
+            "initial": "—",
+            "description": "Receive the hex value after clipboard success."
+          },
+          {
+            "name": "onUpload",
+            "type": "(file: File) => void",
+            "initial": "—",
+            "description": "Show Choose photo. Read the chosen file in the host and update src."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "Identity",
+            "description": "Translate palette labels. Pass localized alt text."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "Empty",
+            "description": "Add a class to the card."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/photo-palette/photo-palette.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/photo-palette/photo-palette.tsx"
+        },
+        {
+          "path": "ui/free/button/button.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/button/button.tsx"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/button/button.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/button/button.module.css"
+        },
+        {
+          "path": "ui/free/card/card.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/card/card.tsx"
+        },
+        {
+          "path": "ui/free/card/card.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/card/card.module.css"
+        },
+        {
+          "path": "ui/free/copy-button/copy-button.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/copy-button/copy-button.tsx"
+        },
+        {
+          "path": "ui/free/copy-button/copy-button.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/copy-button/copy-button.module.css"
+        },
+        {
+          "path": "ui/free/interaction.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/interaction.tsx"
+        },
+        {
+          "path": "ui/free/photo-palette/colors.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/free/photo-palette/colors.ts"
+        },
+        {
+          "path": "ui/free/photo-palette/photo-palette.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/photo-palette/photo-palette.css"
+        },
+        {
+          "path": "ui/LICENSE.txt",
+          "type": "registry:file",
+          "target": "@components/uileap/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "index-scrubber",
+      "type": "registry:component",
+      "title": "UILeap Index Scrubber",
+      "description": "Jump through a React contact list using an alphabet index. Drag the letter rail, press a group heading for larger targets or type a letter while the rail has focus.",
+      "categories": [
+        "Navigation"
+      ],
+      "docs": "Read https://uileap.dev/components/index-scrubber/markdown before integration.",
+      "meta": {
+        "tier": "free",
+        "kind": "component",
+        "keywords": [
+          "React index scrubber",
+          "alphabetical contacts",
+          "A-Z index"
+        ],
+        "tags": [
+          "Navigation",
+          "index-scrubber"
+        ],
+        "docs": "https://uileap.dev/components/index-scrubber",
+        "markdown": "https://uileap.dev/components/index-scrubber/markdown",
+        "whenToUse": "Use Index Scrubber for a contact directory or catalog where people recognize a name and want to browse neighboring entries. Group contacts by surname while showing their full names.",
+        "whenNotToUse": "Use a combobox for a known search term or a virtualized search list for a large remote directory. This component expects local data and uses an English A–Z index.",
+        "keyboard": "Focus the letter rail and use Up, Down, Home, End or a letter key. Enter on a group heading opens the grid. Escape closes it.",
+        "motion": "The list tracks the pointer directly. A large letter appears beside the rail and fades after release. Reduced motion removes the scale and fade. The preview tour pauses at A, M and S.",
+        "accessibility": "The vertical slider announces a group and its count after dragging. Typing a missing letter or calling jump for it announces an empty group without moving the list. Dragging snaps to the nearest populated letter. The grid offers large buttons for people who cannot drag.",
+        "performance": "The list groups and sorts when the array reference changes and renders every item. Keep the array stable and avoid heavy custom rows for long directories.",
+        "responsive": "The card grows to 442 px. Below 410 px in height the rail abbreviates alternate letters. Below 290 px it shows every fourth letter and the active group. Hidden labels still respond to dragging.",
+        "props": [
+          {
+            "name": "items",
+            "type": "readonly IndexItem[]",
+            "initial": "Required",
+            "description": "Supply an unsorted local collection with unique IDs."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "initial": "Contacts",
+            "description": "Name the directory and its rail."
+          },
+          {
+            "name": "noun",
+            "type": "readonly [string, string]",
+            "initial": "[\"name\", \"names\"]",
+            "description": "Provide singular and plural count labels."
+          },
+          {
+            "name": "row",
+            "type": "(item: IndexItem) => ReactNode",
+            "initial": "—",
+            "description": "Render a custom row. Use data-aside on trailing content that should fade under the preview."
+          },
+          {
+            "name": "height",
+            "type": "string | number",
+            "initial": "440",
+            "description": "Set a pixel height or CSS length such as 60vh. The list reserves at least 98 px inside the card."
+          },
+          {
+            "name": "onLetterChange",
+            "type": "(letter: string) => void",
+            "initial": "—",
+            "description": "Receive a changed group on scroll, jump or drag release."
+          },
+          {
+            "name": "translate",
+            "type": "(s: string) => string",
+            "initial": "Identity",
+            "description": "Translate control labels. Pass localized nouns and data separately."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "initial": "\"\"",
+            "description": "Style the card wrapper."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<IndexScrubberHandle>",
+            "initial": "—",
+            "description": "Call jump(letter) to navigate without moving keyboard focus."
+          }
+        ]
+      },
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "ui/free/index-scrubber/index-scrubber.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/index-scrubber/index-scrubber.tsx"
+        },
+        {
+          "path": "ui/free/card/card.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/card/card.tsx"
+        },
+        {
+          "path": "ui/motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/motion.ts"
+        },
+        {
+          "path": "ui/use-reduced-motion.ts",
+          "type": "registry:lib",
+          "target": "@components/uileap/use-reduced-motion.ts"
+        },
+        {
+          "path": "ui/free/foundation.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/foundation.css"
+        },
+        {
+          "path": "ui/free/card/card.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/card/card.module.css"
+        },
+        {
+          "path": "ui/free/button/button.tsx",
+          "type": "registry:component",
+          "target": "@components/uileap/free/button/button.tsx"
+        },
+        {
+          "path": "ui/free/button/button.module.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/button/button.module.css"
+        },
+        {
+          "path": "ui/free/index-scrubber/index-scrubber.css",
+          "type": "registry:file",
+          "target": "@components/uileap/free/index-scrubber/index-scrubber.css"
         },
         {
           "path": "ui/LICENSE.txt",

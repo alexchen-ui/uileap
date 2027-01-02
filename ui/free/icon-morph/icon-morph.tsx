@@ -223,7 +223,11 @@ export function IconMorphPreview() {
   const [values, set] = useState(types.map((t) => t === "bell")),
     [message, note] = useState(""),
     timer = useRef<number>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const request = useRef(0);
+  useEffect(() => () => {
+    request.current++;
+    clearTimeout(timer.current);
+  }, []);
   const names = [
     ["Menu", "Menu open"],
     ["Paused", "Playing"],
@@ -246,14 +250,17 @@ export function IconMorphPreview() {
   ];
   async function change(i: number) {
     if (i === 3) {
+      const id = ++request.current;
       clearTimeout(timer.current);
       try {
         await navigator.clipboard.writeText(
           "npx shadcn@latest add https://uileap.dev/r/icon-morph.json",
         );
+        if (id !== request.current) return;
         note("Copied install command");
         set((a) => a.map((v, j) => j === 3 || v));
       } catch {
+        if (id !== request.current) return;
         note("Copy failed. Try again.");
         set((a) => a.map((v, j) => (j === 3 ? false : v)));
       }

@@ -71,6 +71,7 @@ export function RulerSlider({
     goal = useRef(index),
     timer = useRef<number | undefined>(undefined),
     drag = useRef<{
+      id: number;
       start: number;
       base: number;
       last: number;
@@ -159,7 +160,7 @@ export function RulerSlider({
         tabIndex={disabled ? -1 : 0}
         className={s.track}
         onKeyDown={(e) => {
-          if (disabled) return;
+          if (disabled || e.defaultPrevented || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
           const delta = e.shiftKey ? wide : 1;
           const d: Record<string, number> = {
             ArrowLeft: -delta,
@@ -173,13 +174,14 @@ export function RulerSlider({
           };
           if (Object.hasOwn(d, e.key)) {
             e.preventDefault();
+            e.stopPropagation();
             settle(goal.current + d[e.key]);
           }
         }}
         onWheel={(e) => {
           if (
             disabled ||
-            drag.current ||
+            drag.current || e.ctrlKey || e.metaKey ||
             Math.abs(e.deltaX) <= Math.abs(e.deltaY)
           )
             return;
@@ -192,10 +194,11 @@ export function RulerSlider({
           );
         }}
         onPointerDown={(e) => {
-          if (disabled || !e.isPrimary || e.button !== 0) return;
+          if (disabled || drag.current || !e.isPrimary || e.button !== 0) return;
           cancel();
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = {
+            id: e.pointerId,
             start: e.clientX,
             last: e.clientX,
             time: e.timeStamp,
@@ -206,7 +209,7 @@ export function RulerSlider({
         }}
         onPointerMove={(e) => {
           const d = drag.current;
-          if (!d || !e.isPrimary) return;
+          if (!d || d.id !== e.pointerId) return;
           const dist = d.start - e.clientX;
           if (!d.moved && Math.abs(dist) < 4) return;
           d.moved = true;
@@ -219,7 +222,7 @@ export function RulerSlider({
         }}
         onPointerUp={(e) => {
           const d = drag.current;
-          if (!d || !e.isPrimary) return;
+          if (!d || d.id !== e.pointerId) return;
           drag.current = null;
           const r = e.currentTarget.getBoundingClientRect();
           settle(
@@ -231,8 +234,8 @@ export function RulerSlider({
               : d.base + (e.clientX - r.left - r.width / 2) / dx,
           );
         }}
-        onLostPointerCapture={() => {
-          if (drag.current) {
+        onLostPointerCapture={(e) => {
+          if (drag.current?.id === e.pointerId) {
             drag.current = null;
             settle(tape.get());
           }

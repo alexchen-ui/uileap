@@ -1,4 +1,5 @@
 "use client";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import { useId, useState, useRef } from "react";
 import { motion } from "motion/react";
 import { presets, instant } from "../../motion";
@@ -14,6 +15,7 @@ export type MentionToken = MentionOption & {
 };
 export type MentionValue = { text: string; mentions: MentionToken[] };
 export type MentionInputProps = {
+  translate?: (s: string) => string;
   people: MentionOption[];
   channels?: MentionOption[];
   onChange?: (value: MentionValue) => void;
@@ -21,6 +23,7 @@ export type MentionInputProps = {
 };
 const empty: MentionValue = { text: "", mentions: [] };
 export function MentionInput({
+  translate = (s) => s,
   people,
   channels = [],
   onChange,
@@ -43,6 +46,7 @@ export function MentionInput({
       )
       .slice(0, 6),
     active = Math.min(index, list.length - 1);
+  const panelRef = useAnchoredPanel(Boolean(match), box);
   function edit(
     start: number,
     end: number,
@@ -113,10 +117,10 @@ export function MentionInput({
           {text.slice(mentions.at(-1)?.end ?? 0)}
           {"\u200b"}
         </div>
-        <Field inline label="Update" id={id}>
+        <Field inline label={translate("Update")} id={id}>
           <textarea
-            placeholder="Write an update…"
-            aria-label="Update"
+            placeholder={translate("Write an update…")}
+            aria-label={translate("Update")}
             id={id}
             ref={box}
             rows={2}
@@ -138,9 +142,18 @@ export function MentionInput({
               edit(a, end, n.slice(a, b));
             }}
             onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing) return;
+              if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.shiftKey) return;
+              if (e.ctrlKey || e.metaKey) {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  post();
+                }
+                return;
+              }
               if (match && e.key === "Escape") {
                 e.preventDefault();
+                e.stopPropagation();
                 move(-1);
                 return;
               }
@@ -150,6 +163,7 @@ export function MentionInput({
                 ["ArrowUp", "ArrowDown", "Enter", "Tab"].includes(e.key)
               ) {
                 e.preventDefault();
+                e.stopPropagation();
                 if (e.key.startsWith("Arrow"))
                   select(
                     (active + (e.key === "ArrowDown" ? 1 : -1) + list.length) %
@@ -166,14 +180,11 @@ export function MentionInput({
                 );
               if (t && a === el.selectionEnd && e.key === "Backspace") {
                 e.preventDefault();
+                e.stopPropagation();
                 edit(t.start, a, "");
                 requestAnimationFrame(() =>
                   el.setSelectionRange(t.start, t.start),
                 );
-              }
-              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                e.preventDefault();
-                post();
               }
             }}
           />
@@ -181,8 +192,9 @@ export function MentionInput({
       </div>
       {match && (
         <motion.div
+          ref={panelRef}
           role="listbox"
-          aria-label={symbol === "@" ? "People" : "Channels"}
+          aria-label={translate(symbol === "@" ? "People" : "Channels")}
           id={id + "list"}
           initial={reduce ? false : { opacity: 0, y: -5 }}
           animate={{ opacity: 1, y: 0 }}
@@ -206,21 +218,21 @@ export function MentionInput({
             </div>
           ))}
           <div role="status" className={s.caption}>
-            {list.length ? list.length + " matches" : "No matches"}
+            {list.length ? translate("{count} matches").replace("{count}", String(list.length)) : translate("No matches")}
           </div>
         </motion.div>
       )}
       <footer>
         <button
           type="button"
-          aria-label="Mention someone"
+          aria-label={translate("Mention someone")}
           onClick={() => insert("@")}
         >
           @
         </button>
         <button
           type="button"
-          aria-label="Add a channel"
+          aria-label={translate("Add a channel")}
           onClick={() => insert("#")}
         >
           #
@@ -231,7 +243,7 @@ export function MentionInput({
           onClick={post}
           disabled={!text.trim()}
         >
-          Post ↑
+          {translate("Post")} ↑
         </button>
       </footer>
     </div>

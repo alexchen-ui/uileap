@@ -44,9 +44,11 @@ export function LoginCentered({
     reduce = useReducedMotion(),
     field = useRef<HTMLInputElement>(null),
     title = useRef<HTMLHeadingElement>(null);
+  const complete = useRef(onComplete);
+  useEffect(() => { complete.current = onComplete; }, [onComplete]);
   useEffect(() => {
     if (step === "email" || step === "code") field.current?.focus();
-    if (step === "done") title.current?.focus();
+    if (step === "done" && document.activeElement === document.body) title.current?.focus({ preventScroll: true });
   }, [step, signup]);
   useEffect(() => {
     if (seconds && step === "code") {
@@ -67,11 +69,11 @@ export function LoginCentered({
     if (step === "waiting") {
       const t = setTimeout(() => {
         go("done");
-        onComplete?.(email, method, signup);
+        complete.current?.(email, method, signup);
       }, 650);
       return () => clearTimeout(t);
     }
-  }, [step, method, email, signup, onComplete]);
+  }, [step, method, email, signup]);
   const otp = step === "code",
     label = otp ? "Verification code" : signup ? "Work email" : "Email";
   return (
@@ -172,7 +174,7 @@ export function LoginCentered({
                 if (otp ? code !== demoCode : !valid(email)) {
                   warn(
                     otp
-                      ? "Check the six digits and try again."
+                      ? "Check the " + demoCode.length + " digits and try again."
                       : "Enter a valid email address.",
                   );
                   field.current?.focus();
@@ -203,7 +205,7 @@ export function LoginCentered({
                   value={otp ? code : email}
                   onChange={(e) => {
                     warn("");
-                    if (otp) set(e.target.value.replace(/\D/g, "").slice(0, 6));
+                    if (otp) set(e.target.value.normalize("NFKC").replace(/\D/g, "").slice(0, demoCode.length));
                     else address(e.target.value);
                   }}
                   aria-invalid={!!error}

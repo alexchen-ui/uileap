@@ -1,4 +1,7 @@
 .root {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -272,6 +275,7 @@
 }
 
 .labelViewport {
+  min-width: 0;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -281,6 +285,9 @@
 }
 
 .labelText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   display: inline-block;
   font: var(--ms-type-label);
   letter-spacing: var(--ms-type-label-tracking);
@@ -293,6 +300,7 @@
 }
 
 .dismissBtn {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;

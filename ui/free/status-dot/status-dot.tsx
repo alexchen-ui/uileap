@@ -24,10 +24,10 @@ export function StatusDot({
   size,
   color,
 }: StatusDotProps) {
-  const x = status.toLowerCase(),
+  const x = status.trim().toLowerCase(),
     reduce = useReducedMotion(),
     live = x === "online" || x === "busy",
-    d = size ?? 10;
+    d = size !== undefined && Number.isFinite(size) && size > 0 ? size : 10;
   return (
     <div className={s.root} style={{ width: "fit-content" }}>
       <motion.span
@@ -42,6 +42,7 @@ export function StatusDot({
             display: "grid",
             position: "relative",
             color: color ?? "currentColor",
+            flex: "none",
             width: d,
             height: d,
           }}

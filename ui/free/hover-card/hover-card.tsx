@@ -37,6 +37,7 @@ export function HoverCard({children,content,side="bottom",align="start",openDela
   const stop=useRef(()=>{
     clearTimeout(pending.current);
     const state=flags.current;
+    pending.current=undefined;
     state.panel=false;
     const doc=trigger.current?.ownerDocument;
     if(!doc)return;
@@ -50,8 +51,17 @@ export function HoverCard({children,content,side="bottom",align="start",openDela
   useEffect(()=>{
     const doc=trigger.current?.ownerDocument;
     const close=stop.current;
+    // Escape during the opening delay must cancel the pending preview too.
+    const cancelPending=(event: KeyboardEvent)=>{
+      if(event.key!=="Escape" || pending.current===undefined || !doc || session(doc).owner===close)return;
+      clearTimeout(pending.current);
+      pending.current=undefined;
+      if(flags.current.target)flags.current.dismissed=true;
+    };
+    doc?.addEventListener("keydown",cancelPending);
     return ()=>{
       clearTimeout(pending.current);
+      doc?.removeEventListener("keydown",cancelPending);
       if(doc && session(doc).owner===close)session(doc).owner=undefined;
     };
   },[]);
@@ -63,6 +73,7 @@ export function HoverCard({children,content,side="bottom",align="start",openDela
     if(s.owner===stop.current || flags.current.dismissed)return;
     const quick=!!s.owner || performance.now()<s.until;
     const reveal=()=>{
+      pending.current=undefined;
       s.owner?.();
       s.owner=stop.current;
       setPhase(quick || phase==="exit"?"quick":"enter");
@@ -75,7 +86,8 @@ export function HoverCard({children,content,side="bottom",align="start",openDela
     const f=flags.current;
     if(f.target || f.panel || f.focus)return;
     clearTimeout(pending.current);
-    pending.current=window.setTimeout(stop.current,closeDelay);
+    pending.current=undefined;
+    if(open)pending.current=window.setTimeout(stop.current,closeDelay);
   }
   const animate=phase==="enter" && !reduced;
   const desc=(children.props as {"aria-describedby"?:string})["aria-describedby"];

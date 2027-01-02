@@ -17,29 +17,40 @@ export function TextMorph({
   id,
 }: TextMorphProps) {
   const line = useRef<HTMLSpanElement>(null),
+    visible = useRef<HTMLSpanElement>(null),
     width = useMotionValue<number | string>("auto"),
     reduced = useReducedMotion();
   useLayoutEffect(() => {
     const el = line.current!;
-    let measured = el.getBoundingClientRect().width;
+    const row = visible.current!;
+    let measured = Math.ceil(el.getBoundingClientRect().width);
+    // Keep short labels on one line while the spring catches up.
+    const fit = () => {
+      row.style.flexWrap = row.clientWidth < measured ? "wrap" : "nowrap";
+    };
     if (reduced || width.get() === "auto") width.jump(measured);
-    else animate(width, measured, presets.morph);
+    else animate(width, measured, { ...presets.morph, onComplete: fit });
     const observer = new ResizeObserver(() => {
-      let next = el.getBoundingClientRect().width;
+      const next = Math.ceil(el.getBoundingClientRect().width);
       if (next !== measured) {
         width.jump(next);
         measured = next;
       }
+      if (!width.isAnimating()) fit();
     });
     observer.observe(el);
+    observer.observe(row);
     return () => {
       width.stop();
       observer.disconnect();
     };
-  }, [children, reduced, width]);
+  }, [children, reduced, width, Tag]);
   const counts = new Map<string, number>();
+  const segments = typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter().segment(children)
+    : [{ segment: children }];
   const chars = Array.from(
-    new Intl.Segmenter().segment(children),
+    segments,
     ({ segment }) => {
       const n = counts.get(segment) ?? 0;
       counts.set(segment, n + 1);
@@ -58,6 +69,9 @@ export function TextMorph({
         }}
       >
         {children}
+        <span ref={line} aria-hidden style={{ position: "absolute", display: "inline-flex", whiteSpace: "pre", width: "max-content" }}>
+          {chars.map(({ key, segment }) => <span key={key}>{segment}</span>)}
+        </span>
       </span>
       <motion.span
         aria-hidden
@@ -69,12 +83,14 @@ export function TextMorph({
         }}
       >
         <span
-          ref={line}
+          ref={visible}
           style={{
             display: "inline-flex",
             position: "relative",
             whiteSpace: "pre",
             width: "max-content",
+            maxWidth: "100%",
+            overflowWrap: "anywhere",
           }}
         >
           <AnimatePresence initial={false} mode="popLayout">

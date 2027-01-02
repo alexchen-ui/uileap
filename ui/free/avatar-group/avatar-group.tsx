@@ -4,6 +4,7 @@ import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { durations, easeOut, instant, presets, timing } from "../../motion";
 import { useReducedMotion } from "../../use-reduced-motion";
+import { useAnchoredPanel } from "../use-anchored-panel";
 import { Avatar, type AvatarStatus } from "../avatar/avatar";
 import "../foundation.css";
 import styles from "./avatar-group.module.css";
@@ -63,7 +64,7 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
     ref,
   ) {
     const reduced = useReducedMotion();
-    const safeMax = Math.max(1, Math.floor(max));
+    const safeMax = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : 4;
     const visible = members.slice(0, safeMax);
     const hidden = members.slice(safeMax);
     const overflowCount = hidden.length;
@@ -80,15 +81,16 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
     const [popoverOpen, setPopoverOpen] = React.useState<boolean>(false);
     const overflowWrapRef = React.useRef<HTMLDivElement | null>(null);
 
+    const panel = useAnchoredPanel(popoverOpen && interactiveOverflow, overflowWrapRef);
     React.useEffect(() => {
-      if (overflowCount === 0 && popoverOpen) {
+      if ((!interactiveOverflow || overflowCount === 0) && popoverOpen) {
         setPopoverOpen(false);
       }
-    }, [overflowCount, popoverOpen]);
+    }, [overflowCount, popoverOpen, interactiveOverflow]);
 
     React.useEffect(() => {
       if (!popoverOpen) return;
-      const onPointerDown = (e: MouseEvent) => {
+      const onPointerDown = (e: Event) => {
         if (
           overflowWrapRef.current &&
           !overflowWrapRef.current.contains(e.target as Node)
@@ -97,12 +99,17 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
         }
       };
       const onKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setPopoverOpen(false);
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        e.preventDefault();
+        setPopoverOpen(false);
+        overflowWrapRef.current?.querySelector("button")?.focus({ preventScroll: true });
       };
-      document.addEventListener("mousedown", onPointerDown);
+      document.addEventListener("pointerdown", onPointerDown);
+      document.addEventListener("focusin", onPointerDown);
       document.addEventListener("keydown", onKeyDown);
       return () => {
-        document.removeEventListener("mousedown", onPointerDown);
+        document.removeEventListener("pointerdown", onPointerDown);
+        document.removeEventListener("focusin", onPointerDown);
         document.removeEventListener("keydown", onKeyDown);
       };
     }, [popoverOpen]);
@@ -316,6 +323,8 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
               <AnimatePresence>
                 {interactiveOverflow && popoverOpen ? (
                   <motion.div
+                    ref={panel}
+                    tabIndex={0}
                     key="overflow-popover"
                     role="dialog"
                     aria-label={overflowAriaLabel}

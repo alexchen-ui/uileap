@@ -79,7 +79,10 @@ export function BillingToggle({
   const measureThumb = useCallback(() => {
     const groupEl = groupRef.current;
     const activeBtn = optionRefs.current.get(value);
-    if (!groupEl || !activeBtn) return;
+    if (!groupEl || !activeBtn) {
+      setThumb(null);
+      return;
+    }
 
     const nextLeft = activeBtn.offsetLeft;
     const nextWidth = activeBtn.offsetWidth;
@@ -103,11 +106,13 @@ export function BillingToggle({
       measureThumb();
     });
     ro.observe(groupEl);
+    optionRefs.current.forEach((button) => ro.observe(button));
     return () => ro.disconnect();
-  }, [measureThumb]);
+  }, [measureThumb, options]);
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
+      if (e.defaultPrevented || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
       const count = options.length;
       if (count <= 1) return;
 
@@ -124,6 +129,10 @@ export function BillingToggle({
 
       if (nextIndex === null) return;
       e.preventDefault();
+      e.stopPropagation();
+      if (["ArrowLeft", "ArrowRight"].includes(e.key) && getComputedStyle(e.currentTarget).direction === "rtl") {
+        nextIndex = (index + count + (e.key === "ArrowLeft" ? 1 : -1)) % count;
+      }
       const target = options[nextIndex];
       if (!target) return;
       onValueChange(target.value);

@@ -12,7 +12,8 @@
     "tier": "free",
     "kind": "component",
     "keywords": [
-      "floating content"
+      "floating content",
+      "anchored help panel"
     ],
     "tags": [
       "Overlays",
@@ -74,7 +75,7 @@
       "path": "ui/free/popover/popover.module.css",
       "type": "registry:file",
       "target": "@components/uileap/free/popover/popover.module.css",
-      "content": ".panel {\n  position: relative;\n  z-index: 1600;\n  width: min(264px, calc(100vw - 24px));\n  max-height: var(--radix-popover-content-available-height);\n  overflow: auto;\n  border: 1px solid var(--ms-free-border);\n  border-radius: 20px;\n  background: var(--ms-free-surface);\n  padding: 16px;\n  box-shadow: var(--studio-depth);\n  animation: show var(--ms-duration-smooth, 240ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));\n  transform-origin: var(--radix-popover-content-transform-origin);\n}\n.panel[data-state=\"closed\"] {\n  animation: hide var(--ms-duration-fast, 140ms) ease-in;\n}\n@keyframes show {\n  from {\n    opacity: 0;\n    transform: translateY(-5px) scale(0.97);\n  }\n}\n@keyframes hide {\n  to {\n    opacity: 0;\n    transform: scale(0.97);\n  }\n}\n"
+      "content": ".panel {\n  position: relative;\n  box-sizing: border-box;\n  overflow-wrap: anywhere;\n  overscroll-behavior: contain;\n  max-width: var(--radix-popover-content-available-width);\n  z-index: 1600;\n  width: min(264px, calc(100vw - 24px));\n  max-height: var(--radix-popover-content-available-height);\n  overflow: auto;\n  border: 1px solid var(--ms-free-border);\n  border-radius: 20px;\n  background: var(--ms-free-surface);\n  padding: 16px;\n  box-shadow: var(--studio-depth);\n  animation: show var(--ms-duration-smooth, 240ms) var(--ms-ease-standard, cubic-bezier(0.22, 1, 0.36, 1));\n  transform-origin: var(--radix-popover-content-transform-origin);\n}\n.panel[data-state=\"closed\"] {\n  animation: hide var(--ms-duration-fast, 140ms) ease-in;\n}\n@keyframes show {\n  from {\n    opacity: 0;\n    transform: translateY(-5px) scale(0.97);\n  }\n}\n@keyframes hide {\n  to {\n    opacity: 0;\n    transform: scale(0.97);\n  }\n}\n"
     },
     {
       "path": "ui/LICENSE.txt",
